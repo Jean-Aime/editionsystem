@@ -1,0 +1,327 @@
+import { useParams, Link } from 'react-router-dom'
+import { resorts, experiences } from '../data/resorts'
+import { ArrowLeft, MapPin } from 'lucide-react'
+
+export default function ResortDetailPage() {
+  const { slug } = useParams<{ slug: string }>()
+  const resort = resorts.find((r) => r.slug === slug)
+
+  if (!resort) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
+        <h1
+          className="font-cormorant text-5xl font-light text-gray-400 mb-4"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        >
+          Resort Not Found
+        </h1>
+        <Link
+          to="/resorts"
+          className="text-xs font-montserrat tracking-widest border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          VIEW ALL RESORTS
+        </Link>
+      </div>
+    )
+  }
+
+  const related = resorts.filter((r) => r.region === resort.region && r.id !== resort.id).slice(0, 3)
+
+  return (
+    <div className="w-full">
+      {/* Full-bleed hero */}
+      <section className="relative w-full h-screen overflow-hidden">
+        <img
+          src={resort.image.replace('w=600&h=420', 'w=1600&h=900')}
+          alt={resort.name}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="relative z-10 flex flex-col items-start justify-end h-full pb-16 px-10 md:px-20 max-w-4xl">
+          <p
+            className="text-xs font-montserrat tracking-widest text-white/70 mb-3 uppercase"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            {resort.category} · {resort.region}
+          </p>
+          <h1
+            className="font-cormorant text-5xl md:text-7xl font-light text-white leading-none mb-4"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            {resort.name}
+          </h1>
+          <div className="flex items-center gap-2 text-white/80 mb-8">
+            <MapPin size={14} />
+            <span
+              className="text-sm font-montserrat tracking-wide"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              {resort.location}
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              to="#"
+              className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-gray-100 transition-all duration-200"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              BOOK NOW
+            </Link>
+            <Link
+              to="#"
+              className="text-xs font-montserrat tracking-widest border border-white text-white px-8 py-3 hover:bg-white hover:text-gray-900 transition-all duration-200"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              VIEW OFFERS
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Breadcrumb + intro */}
+      <section className="max-w-4xl mx-auto px-6 py-14">
+        <div className="flex items-center gap-2 mb-10">
+          <Link
+            to="/resorts"
+            className="flex items-center gap-1.5 text-xs font-montserrat tracking-widest text-stone-400 hover:text-gray-700 transition-colors"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            <ArrowLeft size={12} />
+            ALL RESORTS
+          </Link>
+          <span className="text-stone-300 text-xs">·</span>
+          <span
+            className="text-xs font-montserrat tracking-widest text-gray-900"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            {resort.region}
+          </span>
+        </div>
+
+        <h2
+          className="font-cormorant text-4xl md:text-5xl font-light text-gray-900 mb-6 leading-tight"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        >
+          Welcome to {resort.name}
+        </h2>
+        <p
+          className="text-sm font-montserrat text-stone-600 leading-relaxed mb-4 max-w-2xl"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          {resort.description}
+        </p>
+        <p
+          className="text-sm font-montserrat text-stone-600 leading-relaxed max-w-2xl"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          Here, the line between the resort and the natural world dissolves entirely. Architecture merges with landscape. Every space has been designed to frame the extraordinary beauty that surrounds it — to make you feel not merely present in nature, but part of it.
+        </p>
+      </section>
+
+      {/* Image gallery grid */}
+      <section className="max-w-7xl mx-auto px-6 pb-16">
+        <div className="grid grid-cols-3 gap-3">
+          <div className="col-span-2 row-span-2 overflow-hidden">
+            <img
+              src={resort.image.replace('w=600&h=420', 'w=900&h=600')}
+              alt={resort.name}
+              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              style={{ minHeight: '400px' }}
+            />
+          </div>
+          <div className="overflow-hidden">
+            <img
+              src={`https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500&h=300&fit=crop`}
+              alt="Resort gallery"
+              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              style={{ minHeight: '195px' }}
+            />
+          </div>
+          <div className="overflow-hidden">
+            <img
+              src={`https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=500&h=300&fit=crop`}
+              alt="Resort gallery"
+              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              style={{ minHeight: '195px' }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Key Details Strip */}
+      <section className="bg-stone-50 py-14 px-6">
+        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 text-center">
+          {[
+            { label: 'Region', value: resort.region },
+            { label: 'Category', value: resort.category },
+            { label: 'Location', value: resort.country },
+            { label: 'Type', value: 'All-Inclusive Available' },
+          ].map((detail) => (
+            <div key={detail.label}>
+              <p
+                className="text-xs font-montserrat tracking-widest text-stone-400 uppercase mb-2"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {detail.label}
+              </p>
+              <p
+                className="font-cormorant text-xl font-light text-gray-900"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                {detail.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Experiences at this resort */}
+      <section className="max-w-7xl mx-auto px-6 py-16">
+        <div className="text-center mb-12">
+          <p
+            className="text-xs font-montserrat tracking-widest text-stone-500 mb-3 uppercase"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            At {resort.name}
+          </p>
+          <h2
+            className="font-cormorant text-4xl font-light text-gray-900"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            Exceptional Experiences
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {experiences.map((exp) => (
+            <Link key={exp.id} to={exp.slug} className="group block">
+              <div className="overflow-hidden mb-3">
+                <img
+                  src={exp.image}
+                  alt={exp.title}
+                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <h3
+                className="font-cormorant text-xl font-light text-gray-900 mb-1.5 tracking-widest uppercase"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                {exp.title}
+              </h3>
+              <p
+                className="text-xs font-montserrat text-stone-600 leading-relaxed"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                {exp.description}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Related resorts */}
+      {related.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 pb-20">
+          <div className="flex items-center justify-between mb-10">
+            <div>
+              <p
+                className="text-xs font-montserrat tracking-widest text-stone-500 mb-2 uppercase"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+              >
+                Also in {resort.region}
+              </p>
+              <h2
+                className="font-cormorant text-3xl font-light text-gray-900"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                You Might Also Love
+              </h2>
+            </div>
+            <Link
+              to="/resorts"
+              className="hidden md:flex items-center gap-2 text-xs font-montserrat tracking-widest text-gray-700 hover:text-gray-900 border-b border-gray-700 pb-0.5"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              VIEW ALL
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {related.map((r) => (
+              <Link key={r.id} to={`/resorts/${r.slug}`} className="group block">
+                <div className="overflow-hidden mb-4">
+                  <img
+                    src={r.image}
+                    alt={r.name}
+                    className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <p
+                  className="text-xs font-montserrat tracking-widest text-stone-500 mb-1 uppercase"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  {r.category}
+                </p>
+                <h3
+                  className="font-cormorant text-xl font-semibold text-gray-900 mb-0.5 uppercase tracking-wider"
+                  style={{ fontFamily: "'Cormorant Garamond', serif", letterSpacing: '0.08em' }}
+                >
+                  {r.name}
+                </h3>
+                <p
+                  className="text-xs font-montserrat text-stone-500 tracking-wide uppercase mb-2"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  {r.location}
+                </p>
+                <span
+                  className="text-xs font-montserrat tracking-widest text-gray-900 border-b border-gray-900 pb-0.5"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  EXPLORE MORE
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Booking CTA */}
+      <section className="bg-stone-900 py-20 px-6 text-center">
+        <p
+          className="text-xs font-montserrat tracking-widest text-stone-400 mb-4 uppercase"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          Reserve Your Stay
+        </p>
+        <h2
+          className="font-cormorant text-4xl md:text-5xl font-light text-white mb-5"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        >
+          Begin Your {resort.name} Journey
+        </h2>
+        <p
+          className="text-sm font-montserrat text-stone-400 leading-relaxed mb-8 max-w-md mx-auto"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+        >
+          Our dedicated reservations team is available to help craft your perfect escape.
+        </p>
+        <div className="flex items-center justify-center gap-4">
+          <Link
+            to="#"
+            className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-stone-100 transition-all duration-200"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            BOOK NOW
+          </Link>
+          <Link
+            to="#"
+            className="text-xs font-montserrat tracking-widest border border-stone-600 text-stone-300 px-8 py-3 hover:border-white hover:text-white transition-all duration-200"
+            style={{ fontFamily: "'Montserrat', sans-serif" }}
+          >
+            ENQUIRE
+          </Link>
+        </div>
+      </section>
+    </div>
+  )
+}
