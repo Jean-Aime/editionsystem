@@ -178,7 +178,7 @@ export const articles = [
       'In an age of constant connectivity, true relaxation has become an art form. We explore the science and ritual of deep rest across our most celebrated wellness sanctuaries.',
     image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&h=560&fit=crop',
     readTime: '6 MIN READ',
-    slug: '#',
+    slug: '/journal/unwinding-curiously',
   },
   {
     id: 2,
@@ -188,7 +188,7 @@ export const articles = [
       'From the primordial rainforests of Rwanda to the golden savannahs of East Africa, we journey through the continent\'s most extraordinary wild landscapes.',
     image: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600&h=400&fit=crop',
     readTime: '8 MIN READ',
-    slug: '#',
+    slug: '/journal/dreamlike-wilderness-africa',
   },
   {
     id: 3,
@@ -198,7 +198,7 @@ export const articles = [
       'India dazzles all the senses. Colour, aroma, sound, and taste converge in a country of extraordinary complexity. Here\'s how to experience it as an art form.',
     image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&h=400&fit=crop',
     readTime: '5 MIN READ',
-    slug: '#',
+    slug: '/journal/dreaming-colours-india',
   },
   {
     id: 4,
@@ -208,7 +208,7 @@ export const articles = [
       'Beneath the surface of our island waters lies an ecosystem of breathtaking diversity. Marine biologists and dive masters guide us into the deep unknown.',
     image: 'https://images.unsplash.com/photo-1439405326854-014607f694d7?w=600&h=400&fit=crop',
     readTime: '7 MIN READ',
-    slug: '#',
+    slug: '/journal/underwater-life',
   },
   {
     id: 5,
@@ -218,7 +218,7 @@ export const articles = [
       'Our chefs draw on centuries of local culinary tradition, reimagining indigenous ingredients and techniques for the modern palate. A celebration of gastronomy.',
     image: 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=400&fit=crop',
     readTime: '4 MIN READ',
-    slug: '#',
+    slug: '/journal/best-cuisine',
   },
   {
     id: 6,
@@ -228,7 +228,7 @@ export const articles = [
       'There are places where time moves differently. Where the air itself seems charged with possibility and the soul finds its natural rhythm. We found five of them.',
     image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&h=400&fit=crop',
     readTime: '5 MIN READ',
-    slug: '#',
+    slug: '/journal/somewhere-just-away',
   },
 ]
 

@@ -11,6 +11,8 @@ import JournalPage from './pages/JournalPage'
 import ExperiencesPage from './pages/ExperiencesPage'
 import OffersPage from './pages/OffersPage'
 import ResortDetailPage from './pages/ResortDetailPage'
+import ArticleDetailPage from './pages/ArticleDetailPage'
+import ContactPage from './pages/ContactPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -49,8 +51,10 @@ function AppRoutes() {
             <Route path="/no-results" element={<NoResultsPage />} />
             <Route path="/our-story" element={<OurStoryPage />} />
             <Route path="/journal" element={<JournalPage />} />
+            <Route path="/journal/:slug" element={<ArticleDetailPage />} />
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/offers" element={<OffersPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NoResultsPage />} />
           </Routes>
         </PageWrapper>

@@ -14,13 +14,13 @@ const footerColumns = [
     ],
   },
   {
-    heading: 'About',
+    heading: 'Company',
     links: [
-      { label: 'Our Story', path: '/our-story' },
-      { label: 'Awards', path: '#' },
-      { label: 'Sustainability', path: '#' },
+      { label: 'About Us', path: '/our-story' },
       { label: 'Careers', path: '#' },
       { label: 'Press', path: '#' },
+      { label: 'Sustainability', path: '#' },
+      { label: 'Contact', path: '/contact' },
     ],
   },
   {
