@@ -14,6 +14,7 @@ import ResortDetailPage from './pages/ResortDetailPage'
 import ArticleDetailPage from './pages/ArticleDetailPage'
 import ContactPage from './pages/ContactPage'
 import BookingPage from './pages/BookingPage'
+import SearchResultsPage from './pages/SearchResultsPage'
 
 // Admin Pages
 import AdminOverview from './pages/admin/AdminOverview'
@@ -70,6 +71,7 @@ function AppRoutes() {
             <Route path="/resorts/:slug" element={<ResortDetailPage />} />
             <Route path="/resorts/:slug/book" element={<BookingPage />} />
             <Route path="/curated" element={<CuratedPage />} />
+            <Route path="/search" element={<SearchResultsPage />} />
             <Route path="/no-results" element={<NoResultsPage />} />
             <Route path="/our-story" element={<OurStoryPage />} />
             <Route path="/journal" element={<JournalPage />} />

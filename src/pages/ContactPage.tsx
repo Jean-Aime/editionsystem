@@ -1,7 +1,39 @@
+"use client";
+
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom'
-import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, CheckCircle } from 'lucide-react'
 
 export default function ContactPage() {
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitted(true);
+    window.scrollTo(0, 0);
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center text-center px-6">
+        <div className="w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-8">
+          <CheckCircle size={40} className="text-gray-900" />
+        </div>
+        <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Message Received</p>
+        <h1 className="font-cormorant text-5xl md:text-6xl font-light text-gray-900 mb-6">Thank You for Reaching Out</h1>
+        <p className="text-sm font-montserrat text-stone-600 leading-relaxed max-w-md mx-auto mb-12">
+          Our dedicated team has received your inquiry. We will review your request and get back to you within 24 hours to help plan your extraordinary escape.
+        </p>
+        <Link 
+          to="/" 
+          className="bg-gray-900 text-white px-10 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-all"
+        >
+          RETURN HOME
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
       {/* Hero */}
@@ -52,12 +84,12 @@ export default function ContactPage() {
               Whether you're planning your next escape or simply have a question, we'd love to hear from you.
             </p>
 
-            <form className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label
                     htmlFor="firstName"
-                    className="block text-xs font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
+                    className="block text-[10px] font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     First Name *
@@ -73,7 +105,7 @@ export default function ContactPage() {
                 <div>
                   <label
                     htmlFor="lastName"
-                    className="block text-xs font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
+                    className="block text-[10px] font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     Last Name *
@@ -91,7 +123,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
+                  className="block text-[10px] font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
                   Email Address *
@@ -108,7 +140,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="phone"
-                  className="block text-xs font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
+                  className="block text-[10px] font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
                   Phone Number
@@ -124,7 +156,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="resort"
-                  className="block text-xs font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
+                  className="block text-[10px] font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
                   Interested Resort
@@ -153,7 +185,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="message"
-                  className="block text-xs font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
+                  className="block text-[10px] font-montserrat tracking-widest text-stone-700 mb-2 uppercase"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
                   Message *
@@ -170,7 +202,7 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest bg-gray-900 text-white px-10 py-4 hover:bg-gray-800 transition-all duration-300"
+                className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-widest bg-gray-900 text-white px-10 py-4 hover:bg-gray-800 transition-all duration-300"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
                 SEND MESSAGE
@@ -202,7 +234,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3
-                    className="text-sm font-montserrat tracking-widest text-gray-900 mb-2 uppercase"
+                    className="text-[10px] font-montserrat tracking-widest text-gray-900 mb-2 uppercase"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     Phone
@@ -214,7 +246,7 @@ export default function ContactPage() {
                     +1 (800) 123-4567
                   </p>
                   <p
-                    className="text-xs font-montserrat text-stone-500"
+                    className="text-[10px] font-montserrat text-stone-500"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     Available 24/7
@@ -228,7 +260,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3
-                    className="text-sm font-montserrat tracking-widest text-gray-900 mb-2 uppercase"
+                    className="text-[10px] font-montserrat tracking-widest text-gray-900 mb-2 uppercase"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     Email
@@ -240,7 +272,7 @@ export default function ContactPage() {
                     reservations@mphoeditions.com
                   </p>
                   <p
-                    className="text-xs font-montserrat text-stone-500"
+                    className="text-[10px] font-montserrat text-stone-500"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     We'll respond within 24 hours
@@ -254,7 +286,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3
-                    className="text-sm font-montserrat tracking-widest text-gray-900 mb-2 uppercase"
+                    className="text-[10px] font-montserrat tracking-widest text-gray-900 mb-2 uppercase"
                     style={{ fontFamily: "'Montserrat', sans-serif" }}
                   >
                     Headquarters
@@ -273,7 +305,7 @@ export default function ContactPage() {
             {/* Quick links */}
             <div className="mt-12 pt-12 border-t border-gray-100">
               <h3
-                className="text-sm font-montserrat tracking-widest text-gray-900 mb-6 uppercase"
+                className="text-[10px] font-montserrat tracking-widest text-gray-900 mb-6 uppercase"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
                 Quick Links
@@ -336,7 +368,7 @@ export default function ContactPage() {
           </p>
           <Link
             to="/resorts"
-            className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white px-8 py-3 hover:bg-white hover:text-gray-900 transition-all duration-300"
+            className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-widest border border-white px-8 py-3 hover:bg-white hover:text-gray-900 transition-all duration-300"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
             EXPLORE RESORTS

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Search, Menu, X } from 'lucide-react'
 
 const navLinks = [
@@ -13,8 +13,10 @@ const navLinks = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
 
   const isHome = location.pathname === '/'
 
@@ -24,11 +26,19 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMenuOpen(false)
     setSearchOpen(false)
   }, [location.pathname])
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
+      setSearchOpen(false)
+      setSearchQuery('')
+    }
+  }
 
   const transparent = isHome && !scrolled
   const textColor = transparent ? 'text-white' : 'text-gray-900'
@@ -36,16 +46,13 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Fixed navbar */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           transparent ? 'bg-transparent' : 'bg-white shadow-sm'
         }`}
       >
         <div className="max-w-7xl mx-auto px-6">
-          {/* Main nav row */}
           <div className="flex items-center justify-between h-16">
-            {/* Left */}
             <div className="flex items-center gap-6">
               <button
                 onClick={() => setMenuOpen(true)}
@@ -63,7 +70,6 @@ export default function Navbar() {
               </Link>
             </div>
 
-            {/* Logo — centered */}
             <Link
               to="/"
               className="absolute left-1/2 -translate-x-1/2"
@@ -76,7 +82,6 @@ export default function Navbar() {
               </span>
             </Link>
 
-            {/* Right */}
             <div className="flex items-center gap-5">
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
@@ -95,7 +100,6 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Secondary nav links */}
           <nav className="hidden md:flex items-center justify-center gap-8 pb-3">
             {navLinks.map((link) => (
               <Link
@@ -112,30 +116,31 @@ export default function Navbar() {
           </nav>
         </div>
 
-        {/* Search bar dropdown */}
         {searchOpen && (
-          <div className="bg-white border-t border-gray-200 py-4 px-6 shadow-md">
-            <div className="max-w-2xl mx-auto flex items-center gap-3">
+          <div className="bg-white border-t border-gray-200 py-4 px-6 shadow-md animate-in fade-in slide-in-from-top-2 duration-300">
+            <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto flex items-center gap-3">
               <Search size={16} className="text-gray-400 shrink-0" />
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search resorts, destinations, experiences..."
                 className="flex-1 text-sm font-montserrat text-gray-800 outline-none placeholder-gray-400 bg-transparent"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
                 autoFocus
               />
               <button
+                type="button"
                 onClick={() => setSearchOpen(false)}
                 className="text-gray-400 hover:text-gray-700"
               >
                 <X size={16} />
               </button>
-            </div>
+            </form>
           </div>
         )}
       </header>
 
-      {/* Full-screen mobile menu overlay */}
       {menuOpen && (
         <div className="fixed inset-0 bg-stone-900 z-[60] flex flex-col items-center justify-center">
           <button
