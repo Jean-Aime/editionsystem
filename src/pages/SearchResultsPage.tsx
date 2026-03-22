@@ -1,10 +1,9 @@
 "use client";
 
-import React from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { resorts, articles } from '../data/resorts';
 import ResortCard from '../components/ResortCard';
-import { Search, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function SearchResultsPage() {
   const [searchParams] = useSearchParams();

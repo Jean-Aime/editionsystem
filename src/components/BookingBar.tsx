@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Calendar, Users, ArrowRight } from 'lucide-react';
 
 interface BookingBarProps {

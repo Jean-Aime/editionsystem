@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
-import { Save, X, Upload, Tag, Clock, FileText, Image as ImageIcon } from 'lucide-react';
+import { Save, X, Tag, Clock, Image as ImageIcon } from 'lucide-react';
 import { articles } from '../../data/resorts';
 
 const AdminJournalForm = () => {

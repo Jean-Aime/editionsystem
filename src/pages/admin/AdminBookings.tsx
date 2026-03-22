@@ -1,6 +1,5 @@
 "use client";
 
-import React from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Search, Filter, Download, Eye, CheckCircle, XCircle, Clock } from 'lucide-react';
 

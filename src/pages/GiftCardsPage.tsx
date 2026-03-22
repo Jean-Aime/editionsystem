@@ -1,8 +1,6 @@
 "use client";
 
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { Gift, CreditCard, Mail, Sparkles } from 'lucide-react';
+import { Gift, CreditCard, Mail, Sparkles, Globe } from 'lucide-react';
 
 export default function GiftCardsPage() {
   return (

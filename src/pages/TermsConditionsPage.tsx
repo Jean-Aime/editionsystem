@@ -1,7 +1,5 @@
 "use client";
 
-import React from 'react';
-
 export default function TermsConditionsPage() {
   return (
     <div className="w-full max-w-4xl mx-auto px-6 py-24">

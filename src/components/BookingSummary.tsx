@@ -1,8 +1,7 @@
 "use client";
 
-import React from 'react';
 import { Calendar, Users, MapPin } from 'lucide-react';
-import { Resort } from '../data/resorts';
+import type { Resort } from '../data/resorts';
 
 interface BookingSummaryProps {
   resort: Resort;

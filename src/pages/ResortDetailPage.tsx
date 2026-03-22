@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { resorts, experiences } from '../data/resorts'
-import { ArrowLeft, MapPin, Maximize2, Utensils, Leaf } from 'lucide-react'
+import { ArrowLeft, MapPin, Utensils, Leaf } from 'lucide-react'
 import AvailabilityChecker from '../components/AvailabilityChecker'
 
 export default function ResortDetailPage() {

@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { resorts } from '../data/resorts';
 import BookingSummary from '../components/BookingSummary';
 import { ArrowLeft, ShieldCheck, CreditCard, CheckCircle } from 'lucide-react';
 
 export default function BookingPage() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const resort = resorts.find(r => r.slug === slug);
   const [isSubmitted, setIsSubmitted] = useState(false);
 

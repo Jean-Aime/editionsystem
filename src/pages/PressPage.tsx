@@ -1,7 +1,5 @@
 "use client";
 
-import React from 'react';
-import { Link } from 'react-router-dom';
 import { FileText, Download, Mail, ExternalLink } from 'lucide-react';
 
 const news = [
@@ -9,19 +7,19 @@ const news = [
     date: 'March 15, 2026',
     title: 'Mpho Editions Reethi Rah Named World\'s Best Island Resort',
     category: 'Awards',
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400&fit=crop'
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=420&fit=crop'
   },
   {
     date: 'February 28, 2026',
     title: 'Announcing Our Newest Destination: Mpho Editions Aesthesis',
     category: 'Expansion',
-    image: 'https://images.unsplash.com/photo-1530841377377-3ff06c0ca713?w=600&h=400&fit=crop'
+    image: 'https://images.unsplash.com/photo-1530841377377-3ff06c0ca713?w=600&h=420&fit=crop'
   },
   {
     date: 'January 12, 2026',
     title: 'Mpho Editions Commits to 100% Renewable Energy by 2030',
     category: 'Sustainability',
-    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&h=400&fit=crop'
+    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&h=420&fit=crop'
   }
 ];
 

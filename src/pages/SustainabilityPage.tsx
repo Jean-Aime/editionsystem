@@ -1,8 +1,7 @@
 "use client";
 
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Leaf, Globe, Users, ShieldCheck } from 'lucide-react';
+import { Leaf, Globe, Users } from 'lucide-react';
 
 const pillars = [
   {

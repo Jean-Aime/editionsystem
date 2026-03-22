@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
-import { Save, X, Upload, MapPin, Globe, Tag, DollarSign, Home } from 'lucide-react';
+import { Save, X, Upload, MapPin, Globe, DollarSign, Home } from 'lucide-react';
 import { resorts } from '../../data/resorts';
 
 const AdminResortForm = () => {

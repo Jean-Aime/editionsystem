@@ -1,6 +1,5 @@
 "use client";
 
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
 import { ArrowLeft, Mail, Phone, Calendar, Users, CreditCard, MapPin, CheckCircle, Clock, XCircle } from 'lucide-react';

@@ -1,6 +1,5 @@
 "use client";
 
-import React from 'react';
 import DashboardLayout from './DashboardLayout';
 import { resorts } from '../../data/resorts';
 import { Edit2, Trash2, Plus, Search, Filter } from 'lucide-react';

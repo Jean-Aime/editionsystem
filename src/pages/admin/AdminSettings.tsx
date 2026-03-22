@@ -1,8 +1,7 @@
 "use client";
 
-import React from 'react';
 import DashboardLayout from './DashboardLayout';
-import { Save, Shield, Bell, Globe, User } from 'lucide-react';
+import { Save, Shield, Bell, User } from 'lucide-react';
 
 const AdminSettings = () => {
   return (

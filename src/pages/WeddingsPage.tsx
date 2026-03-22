@@ -1,6 +1,5 @@
 "use client";
 
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Users, Star, Calendar } from 'lucide-react';
 

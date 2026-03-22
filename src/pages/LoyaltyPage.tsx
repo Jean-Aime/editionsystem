@@ -1,8 +1,7 @@
 "use client";
 
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Shield, Crown, Gift } from 'lucide-react';
+import { Star, Shield, Crown } from 'lucide-react';
 
 const tiers = [
   {
