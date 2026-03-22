@@ -29,6 +29,8 @@ export interface Resort {
   availableRooms: number
   suites?: Suite[]
   dining?: Dining[]
+  gallery?: string[]
+  sustainabilityFocus?: string
 }
 
 export const resorts: Resort[] = [
@@ -45,6 +47,13 @@ export const resorts: Resort[] = [
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=420&fit=crop',
     pricePerNight: 2450,
     availableRooms: 12,
+    gallery: [
+      'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&h=600&fit=crop',
+      'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop',
+      'https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?w=800&h=600&fit=crop',
+      'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=800&h=600&fit=crop'
+    ],
+    sustainabilityFocus: 'Our coral nursery at Reethi Rah has successfully transplanted over 5,000 coral colonies back into the house reef, fostering a vibrant marine ecosystem.',
     suites: [
       {
         id: 1,
@@ -93,6 +102,12 @@ export const resorts: Resort[] = [
     image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=420&fit=crop',
     pricePerNight: 1850,
     availableRooms: 8,
+    gallery: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&h=600&fit=crop',
+      'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&h=600&fit=crop',
+      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop'
+    ],
+    sustainabilityFocus: 'Palmilla partners with local organic farms to source 90% of our produce, reducing carbon footprint while supporting the regional agricultural heritage.',
     suites: [
       {
         id: 1,

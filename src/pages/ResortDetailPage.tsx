@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { resorts, experiences } from '../data/resorts'
-import { ArrowLeft, MapPin, Maximize2, Utensils } from 'lucide-react'
+import { ArrowLeft, MapPin, Maximize2, Utensils, Leaf } from 'lucide-react'
 import AvailabilityChecker from '../components/AvailabilityChecker'
 
 export default function ResortDetailPage() {
@@ -124,6 +124,42 @@ export default function ResortDetailPage() {
           Here, the line between the resort and the natural world dissolves entirely. Architecture merges with landscape. Every space has been designed to frame the extraordinary beauty that surrounds it — to make you feel not merely present in nature, but part of it.
         </p>
       </section>
+
+      {/* Visual Gallery Section */}
+      {resort.gallery && resort.gallery.length > 0 && (
+        <section className="w-full px-6 pb-24">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {resort.gallery.map((img, i) => (
+                <div key={i} className={`overflow-hidden ${i === 0 ? 'lg:col-span-2 lg:row-span-2' : ''}`}>
+                  <img 
+                    src={img} 
+                    alt={`${resort.name} Gallery ${i + 1}`} 
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 aspect-square md:aspect-auto"
+                    style={{ minHeight: i === 0 ? '600px' : '292px' }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Sustainability Highlight */}
+      {resort.sustainabilityFocus && (
+        <section className="bg-stone-900 py-20 px-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <Leaf size={32} className="text-stone-500 mx-auto mb-6" />
+            <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Sustainability Highlight</p>
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light text-white mb-8 leading-relaxed italic">
+              "{resort.sustainabilityFocus}"
+            </h2>
+            <Link to="/sustainability" className="text-[10px] font-montserrat tracking-widest text-white border-b border-white pb-1 uppercase hover:opacity-60 transition-opacity">
+              Our Global Commitment
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Suites & Villas Section */}
       {resort.suites && resort.suites.length > 0 && (
