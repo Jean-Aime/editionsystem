@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
-import FadeIn from '../components/FadeIn';
 
 const faqs = [
   {
@@ -37,7 +36,7 @@ export default function FAQsPage() {
     <div className="w-full">
       {/* Hero */}
       <section className="bg-stone-50 py-24 px-6 border-b border-stone-100">
-        <FadeIn className="max-w-3xl mx-auto text-center">
+        <div className="max-w-3xl mx-auto text-center">
           <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Support</p>
           <h1 className="font-cormorant text-6xl md:text-7xl font-light text-gray-900 mb-8">Frequently Asked Questions</h1>
           <div className="relative max-w-md mx-auto">
@@ -48,14 +47,14 @@ export default function FAQsPage() {
               className="w-full border border-stone-200 pl-12 pr-4 py-4 text-xs font-montserrat outline-none focus:border-stone-900 bg-white"
             />
           </div>
-        </FadeIn>
+        </div>
       </section>
 
       {/* FAQ List */}
       <section className="max-w-4xl mx-auto px-6 py-24">
         <div className="space-y-16">
-          {faqs.map((cat, catIdx) => (
-            <FadeIn key={cat.category} delay={catIdx * 0.1}>
+          {faqs.map((cat) => (
+            <div key={cat.category}>
               <h2 className="font-cormorant text-3xl font-light text-gray-900 mb-8 uppercase tracking-widest border-b border-stone-100 pb-4">{cat.category}</h2>
               <div className="space-y-4">
                 {cat.questions.map((item, idx) => {
@@ -79,22 +78,20 @@ export default function FAQsPage() {
                   );
                 })}
               </div>
-            </FadeIn>
+            </div>
           ))}
         </div>
       </section>
 
       {/* Contact CTA */}
       <section className="bg-stone-900 py-24 px-6 text-center">
-        <FadeIn>
-          <h2 className="font-cormorant text-4xl md:text-5xl font-light text-white mb-6">Still Have Questions?</h2>
-          <p className="text-sm font-montserrat text-stone-400 leading-relaxed max-w-md mx-auto mb-10">
-            Our team is available 24/7 to assist you with any inquiries.
-          </p>
-          <Link to="/contact" className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white text-white px-10 py-4 hover:bg-white hover:text-gray-900 transition-all uppercase">
-            Contact Us
-          </Link>
-        </FadeIn>
+        <h2 className="font-cormorant text-4xl md:text-5xl font-light text-white mb-6">Still Have Questions?</h2>
+        <p className="text-sm font-montserrat text-stone-400 leading-relaxed max-w-md mx-auto mb-10">
+          Our team is available 24/7 to assist you with any inquiries.
+        </p>
+        <Link to="/contact" className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white text-white px-10 py-4 hover:bg-white hover:text-gray-900 transition-all uppercase">
+          Contact Us
+        </Link>
       </section>
     </div>
   );
