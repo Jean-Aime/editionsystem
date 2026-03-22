@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { resorts, experiences } from '../data/resorts'
 import { ArrowLeft, MapPin } from 'lucide-react'
+import BookingBar from '../components/BookingBar'
 
 export default function ResortDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -61,13 +62,13 @@ export default function ResortDetailPage() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Link
-              to="#"
+            <a
+              href="#booking"
               className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-gray-100 transition-all duration-200"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               BOOK NOW
-            </Link>
+            </a>
             <Link
               to="#"
               className="text-xs font-montserrat tracking-widest border border-white text-white px-8 py-3 hover:bg-white hover:text-gray-900 transition-all duration-200"
@@ -78,6 +79,11 @@ export default function ResortDetailPage() {
           </div>
         </div>
       </section>
+
+      {/* Booking Bar Section */}
+      <div id="booking" className="max-w-7xl mx-auto px-6 -mt-12 relative z-20">
+        <BookingBar pricePerNight={resort.pricePerNight} />
+      </div>
 
       {/* Breadcrumb + intro */}
       <section className="max-w-4xl mx-auto px-6 py-14">
@@ -156,7 +162,7 @@ export default function ResortDetailPage() {
             { label: 'Region', value: resort.region },
             { label: 'Category', value: resort.category },
             { label: 'Location', value: resort.country },
-            { label: 'Type', value: 'All-Inclusive Available' },
+            { label: 'Availability', value: `${resort.availableRooms} Rooms Left` },
           ].map((detail) => (
             <div key={detail.label}>
               <p
@@ -306,13 +312,13 @@ export default function ResortDetailPage() {
           Our dedicated reservations team is available to help craft your perfect escape.
         </p>
         <div className="flex items-center justify-center gap-4">
-          <Link
-            to="#"
+          <a
+            href="#booking"
             className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-stone-100 transition-all duration-200"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
             BOOK NOW
-          </Link>
+          </a>
           <Link
             to="#"
             className="text-xs font-montserrat tracking-widest border border-stone-600 text-stone-300 px-8 py-3 hover:border-white hover:text-white transition-all duration-200"

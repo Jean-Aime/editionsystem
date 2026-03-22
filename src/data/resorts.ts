@@ -8,6 +8,8 @@ export interface Resort {
   category: string
   description: string
   image: string
+  pricePerNight: number
+  availableRooms: number
 }
 
 export const resorts: Resort[] = [
@@ -22,6 +24,8 @@ export const resorts: Resort[] = [
     description:
       'Set across one of the largest private islands in the Maldives, this is a destination of incomparable beauty. With water villas floating above a crystal lagoon, the resort invites complete immersion in nature.',
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=420&fit=crop',
+    pricePerNight: 2450,
+    availableRooms: 12,
   },
   {
     id: 2,
@@ -34,6 +38,8 @@ export const resorts: Resort[] = [
     description:
       'Where the desert meets the sea on the southern tip of the Baja Peninsula. This legendary resort combines Mexican heritage with modern luxury, offering a rare combination of Sea of Cortés adventure and Pacific Ocean serenity.',
     image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=420&fit=crop',
+    pricePerNight: 1850,
+    availableRooms: 8,
   },
   {
     id: 3,
@@ -46,6 +52,8 @@ export const resorts: Resort[] = [
     description:
       'Nestled between Table Mountain and the sparkling waters of the Victoria & Alfred Waterfront, this urban island resort offers a breathtaking blend of natural wonder, cultural richness and culinary excellence.',
     image: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=600&h=420&fit=crop',
+    pricePerNight: 1200,
+    availableRooms: 15,
   },
   {
     id: 4,
@@ -58,6 +66,8 @@ export const resorts: Resort[] = [
     description:
       'A refined resort of understated glamour, resting on the iconic Palm Jumeirah and fringed by its own private beach. Inspired by the colours and textures of the surrounding sea and sky.',
     image: 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=600&h=420&fit=crop',
+    pricePerNight: 950,
+    availableRooms: 20,
   },
   {
     id: 5,
@@ -70,6 +80,8 @@ export const resorts: Resort[] = [
     description:
       "A sanctuary of rare natural beauty cradled in a secluded valley of the Greater Blue Mountains. Mpho Editions Wolgan Valley is Australia's most acclaimed luxury heritage conservation resort.",
     image: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&h=420&fit=crop',
+    pricePerNight: 2100,
+    availableRooms: 5,
   },
   {
     id: 6,
@@ -82,6 +94,8 @@ export const resorts: Resort[] = [
     description:
       'Nestled in the heart of the Whitsundays, this legendary private island resort offers a retreat surrounded by the magical world of the Great Barrier Reef — a jewel of natural wonder.',
     image: 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=600&h=420&fit=crop',
+    pricePerNight: 1400,
+    availableRooms: 10,
   },
   {
     id: 7,
@@ -94,6 +108,8 @@ export const resorts: Resort[] = [
     description:
       'A rare and uninhabited island, unspoiled by time. Immerse yourself in 14km of powder-white beaches, crystal-clear waters and an extraordinary ecosystem of marine life and tropical greenery.',
     image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&h=420&fit=crop',
+    pricePerNight: 2800,
+    availableRooms: 4,
   },
   {
     id: 8,
@@ -106,6 +122,8 @@ export const resorts: Resort[] = [
     description:
       'The iconic jewel of Mauritius, Le Saint Géran has enchanted guests for decades with its magnificent peninsula setting, legendary hospitality and the warm embrace of the Indian Ocean.',
     image: 'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=600&h=420&fit=crop',
+    pricePerNight: 1600,
+    availableRooms: 18,
   },
   {
     id: 9,
@@ -118,6 +136,8 @@ export const resorts: Resort[] = [
     description:
       'Where the crystal waters of the Adriatic meet dramatic Balkan mountains. This jewel of the Adriatic sits on one of the most spectacular natural harbours in all of Europe.',
     image: 'https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?w=600&h=420&fit=crop',
+    pricePerNight: 1100,
+    availableRooms: 25,
   },
   {
     id: 10,
@@ -130,6 +150,8 @@ export const resorts: Resort[] = [
     description:
       'Set amid ancient rainforest and rolling tea plantations at the edge of Nyungwe Forest National Park, this intimate lodge offers extraordinary access to one of Africa\'s most biodiverse landscapes.',
     image: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600&h=420&fit=crop',
+    pricePerNight: 1950,
+    availableRooms: 6,
   },
   {
     id: 11,
@@ -142,6 +164,8 @@ export const resorts: Resort[] = [
     description:
       'Nestled in the foothills of the Virunga Mountains and surrounded by the Volcanoes National Park, this exclusive sanctuary provides the world\'s most sought-after wildlife encounter.',
     image: 'https://images.unsplash.com/photo-1547483238-f400e65ccd56?w=600&h=420&fit=crop',
+    pricePerNight: 2200,
+    availableRooms: 4,
   },
   {
     id: 12,
@@ -154,6 +178,8 @@ export const resorts: Resort[] = [
     description:
       'Where ancient mythology meets modern elegance along the beautiful Athens Riviera. Set across 72 acres of pristine forest and private beach, Aesthesis celebrates the light, culture and spirit of Greece.',
     image: 'https://images.unsplash.com/photo-1530841377377-3ff06c0ca713?w=600&h=420&fit=crop',
+    pricePerNight: 1350,
+    availableRooms: 14,
   },
   {
     id: 13,
@@ -166,6 +192,8 @@ export const resorts: Resort[] = [
     description:
       'An extraordinary resort rising from the lush jungle canopy above the pristine Nayarit coast. With cliffside villas and treehouses connected by forest walkways, this is nature luxury reimagined.',
     image: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600&h=420&fit=crop',
+    pricePerNight: 2100,
+    availableRooms: 7,
   },
 ]
 
