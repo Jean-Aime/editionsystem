@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Instagram, Facebook, Twitter, Youtube, ArrowRight } from 'lucide-react'
+import { Instagram, Facebook, Twitter, Youtube, ArrowRight, CheckCircle } from 'lucide-react'
 
 const footerColumns = [
   {
@@ -16,17 +16,17 @@ const footerColumns = [
   {
     heading: 'Company',
     links: [
-      { label: 'About Us', path: '/our-story' },
+      { label: 'Our Story', path: '/our-story' },
+      { label: 'Sustainability', path: '/sustainability' },
       { label: 'Careers', path: '#' },
       { label: 'Press', path: '#' },
-      { label: 'Sustainability', path: '#' },
       { label: 'Contact', path: '/contact' },
     ],
   },
   {
     heading: 'Support',
     links: [
-      { label: 'Contact Us', path: '#' },
+      { label: 'Contact Us', path: '/contact' },
       { label: 'FAQs', path: '#' },
       { label: 'Privacy Policy', path: '#' },
       { label: 'Terms & Conditions', path: '#' },
@@ -36,7 +36,7 @@ const footerColumns = [
   {
     heading: 'Membership',
     links: [
-      { label: 'Private Homes', path: '#' },
+      { label: 'Private Homes', path: '/private-homes' },
       { label: 'Loyalty Programme', path: '#' },
       { label: 'Gift Cards', path: '#' },
       { label: 'Weddings', path: '#' },
@@ -47,6 +47,15 @@ const footerColumns = [
 
 export default function Footer() {
   const [email, setEmail] = useState('')
+  const [isSubscribed, setIsSubscribed] = useState(false)
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (email) {
+      setIsSubscribed(true)
+      setEmail('')
+    }
+  }
 
   return (
     <footer className="bg-stone-950 text-white">
@@ -67,22 +76,32 @@ export default function Footer() {
               Receive Stories from the World's Most Extraordinary Places
             </p>
           </div>
-          <div className="flex items-center gap-0 border-b border-stone-600 w-full md:w-80 shrink-0">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email address"
-              className="flex-1 bg-transparent text-xs font-montserrat text-white placeholder-stone-500 outline-none py-2 pr-3"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            />
-            <button
-              className="text-stone-400 hover:text-white transition-colors py-2"
-              aria-label="Subscribe"
-            >
-              <ArrowRight size={16} />
-            </button>
-          </div>
+          
+          {isSubscribed ? (
+            <div className="flex items-center gap-3 text-stone-400 animate-in fade-in duration-500">
+              <CheckCircle size={18} className="text-stone-500" />
+              <span className="text-xs font-montserrat tracking-widest uppercase">Thank you for subscribing</span>
+            </div>
+          ) : (
+            <form onSubmit={handleSubscribe} className="flex items-center gap-0 border-b border-stone-600 w-full md:w-80 shrink-0">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email address"
+                className="flex-1 bg-transparent text-xs font-montserrat text-white placeholder-stone-500 outline-none py-2 pr-3"
+                style={{ fontFamily: "'Montserrat', sans-serif" }}
+                required
+              />
+              <button
+                type="submit"
+                className="text-stone-400 hover:text-white transition-colors py-2"
+                aria-label="Subscribe"
+              >
+                <ArrowRight size={16} />
+              </button>
+            </form>
+          )}
         </div>
       </div>
 

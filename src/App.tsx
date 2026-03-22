@@ -15,6 +15,8 @@ import ArticleDetailPage from './pages/ArticleDetailPage'
 import ContactPage from './pages/ContactPage'
 import BookingPage from './pages/BookingPage'
 import SearchResultsPage from './pages/SearchResultsPage'
+import SustainabilityPage from './pages/SustainabilityPage'
+import PrivateHomesPage from './pages/PrivateHomesPage'
 
 // Admin Pages
 import AdminOverview from './pages/admin/AdminOverview'
@@ -79,6 +81,8 @@ function AppRoutes() {
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/sustainability" element={<SustainabilityPage />} />
+            <Route path="/private-homes" element={<PrivateHomesPage />} />
 
             {/* Admin Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
