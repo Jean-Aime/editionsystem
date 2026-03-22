@@ -17,6 +17,9 @@ import ContactPage from './pages/ContactPage'
 // Admin Pages
 import AdminOverview from './pages/admin/AdminOverview'
 import AdminResorts from './pages/admin/AdminResorts'
+import AdminBookings from './pages/admin/AdminBookings'
+import AdminJournal from './pages/admin/AdminJournal'
+import AdminSettings from './pages/admin/AdminSettings'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -27,7 +30,6 @@ function ScrollToTop() {
 }
 
 const NO_SPACER_ROUTES = ['/', '/journal']
-const ADMIN_ROUTES = ['/admin']
 
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
@@ -70,8 +72,9 @@ function AppRoutes() {
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminOverview />} />
             <Route path="/admin/resorts" element={<AdminResorts />} />
-            <Route path="/admin/bookings" element={<AdminOverview />} /> {/* Placeholder */}
-            <Route path="/admin/journal" element={<AdminOverview />} /> {/* Placeholder */}
+            <Route path="/admin/bookings" element={<AdminBookings />} />
+            <Route path="/admin/journal" element={<AdminJournal />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
             
             <Route path="*" element={<NoResultsPage />} />
           </Routes>
