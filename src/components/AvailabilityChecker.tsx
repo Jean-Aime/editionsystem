@@ -8,6 +8,7 @@ interface AvailabilityCheckerProps {
 }
 
 const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [promoCode, setPromoCode] = useState('');
@@ -17,7 +18,6 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
     const startDay = new Date(year, month - 1, 1).getDay();
     const days = [];
 
-    // Empty slots for previous month
     for (let i = 0; i < startDay; i++) {
       days.push(<div key={`empty-${i}`} className="h-14 md:h-16" />);
     }
@@ -25,8 +25,8 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
     for (let d = 1; d <= daysInMonth; d++) {
       const isPast = month === 3 && d < 21;
       const isContact = month === 3 && d === 21;
-      const isRestricted = month === 4 && d === 4; // Example restriction
-      const price = basePrice + (d * 10); // Mock price variation
+      const isRestricted = month === 4 && d === 4;
+      const price = basePrice + (d * 10);
 
       days.push(
         <div 
@@ -73,11 +73,16 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
       <div className="max-w-7xl mx-auto px-6 py-10">
         <div className="flex flex-wrap items-end justify-between gap-8">
           {/* Dates Selector */}
-          <div className="flex-1 min-w-[240px]">
+          <div 
+            className="flex-1 min-w-[240px] cursor-pointer group"
+            onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+          >
             <label className="block text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase mb-5 font-semibold">Check-in / Check-out</label>
-            <div className="border-b border-blue-600 pb-2 flex justify-between items-center cursor-pointer">
-              <span className="text-[11px] font-montserrat tracking-[0.15em] text-stone-400 font-medium">SELECT DATES</span>
-              <ChevronDown size={16} className="text-blue-600" />
+            <div className={`border-b ${isCalendarOpen ? 'border-blue-600' : 'border-stone-200 group-hover:border-gray-900'} pb-2 flex justify-between items-center transition-colors`}>
+              <span className="text-[11px] font-montserrat tracking-[0.15em] text-stone-400 font-medium">
+                {isCalendarOpen ? 'SELECT DATES' : 'SELECT DATES'}
+              </span>
+              <ChevronDown size={16} className={`${isCalendarOpen ? 'text-blue-600 rotate-180' : 'text-stone-400'} transition-all`} />
             </div>
           </div>
 
@@ -123,71 +128,76 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
         </div>
       </div>
 
-      {/* Date Display Bar */}
-      <div className="bg-[#e2ddd6] py-12">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-6 px-6">
-          <div className="flex-1 bg-white border-[3px] border-gray-900 h-16 flex items-center justify-center">
-            <span className="text-[11px] font-montserrat tracking-[0.25em] text-gray-900 uppercase font-bold">Check-in Date</span>
+      {/* Conditionally Rendered Calendar Section */}
+      {isCalendarOpen && (
+        <div className="animate-in fade-in slide-in-from-top-4 duration-500">
+          {/* Date Display Bar */}
+          <div className="bg-[#e2ddd6] py-12">
+            <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-6 px-6">
+              <div className="flex-1 bg-white border-[3px] border-gray-900 h-16 flex items-center justify-center">
+                <span className="text-[11px] font-montserrat tracking-[0.25em] text-gray-900 uppercase font-bold">Check-in Date</span>
+              </div>
+              <div className="flex-1 bg-white border border-stone-300 h-16 flex items-center justify-center">
+                <span className="text-[11px] font-montserrat tracking-[0.25em] text-stone-400 uppercase font-bold">Check-out Date</span>
+              </div>
+            </div>
           </div>
-          <div className="flex-1 bg-white border border-stone-300 h-16 flex items-center justify-center">
-            <span className="text-[11px] font-montserrat tracking-[0.25em] text-stone-400 uppercase font-bold">Check-out Date</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Calendar Section */}
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="flex items-center justify-between mb-12">
-          <p className="text-[10px] font-montserrat tracking-[0.15em] text-gray-900 font-bold">
-            *PRICES START FROM <span className="text-stone-400 font-medium">(EXCHANGE RATES ARE ESTIMATES)</span>
-          </p>
-          <div className="flex items-center gap-3 cursor-pointer">
-            <span className="text-[10px] font-montserrat tracking-[0.15em] text-stone-600 uppercase font-bold">Currency Converter</span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-blue-600 italic">xe</span>
-              <ChevronDown size={12} className="text-stone-400" />
+          {/* Calendar Section */}
+          <div className="max-w-7xl mx-auto px-6 py-16">
+            <div className="flex items-center justify-between mb-12">
+              <p className="text-[10px] font-montserrat tracking-[0.15em] text-gray-900 font-bold">
+                *PRICES START FROM <span className="text-stone-400 font-medium">(EXCHANGE RATES ARE ESTIMATES)</span>
+              </p>
+              <div className="flex items-center gap-3 cursor-pointer">
+                <span className="text-[10px] font-montserrat tracking-[0.15em] text-stone-600 uppercase font-bold">Currency Converter</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-blue-600 italic">xe</span>
+                  <ChevronDown size={12} className="text-stone-400" />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col md:flex-row gap-20 relative">
+              {renderMonth('March', 3, 2026)}
+              {renderMonth('April', 4, 2026)}
+              
+              <button className="absolute -right-4 top-1/2 -translate-y-1/2 w-10 h-10 border border-stone-300 flex items-center justify-center hover:bg-stone-50 transition-colors bg-white z-10">
+                <ChevronRight size={20} className="text-stone-400" />
+              </button>
+            </div>
+
+            <div className="text-right mt-10">
+              <span className="text-[10px] font-montserrat text-stone-500">All prices are subject to </span>
+              <button className="text-[10px] font-montserrat text-gray-900 underline font-bold">Terms & Conditions</button>
+            </div>
+          </div>
+
+          {/* Legend */}
+          <div className="bg-[#f7f5f2] py-8 border-t border-stone-100">
+            <div className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-x-16 gap-y-6">
+              <div className="flex items-center gap-4">
+                <div className="w-6 h-6 bg-[#e2ddd6]" />
+                <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Selected</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="w-6 h-6 border border-stone-300 bg-white" />
+                <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Available</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="w-6 h-6 border border-stone-400 flex items-center justify-center bg-white">
+                  <span className="text-[10px] text-stone-400">✕</span>
+                </div>
+                <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Please contact the resort</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="w-6 h-6 bg-[#f2d7d5]" />
+                <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Restrictions apply</span>
+              </div>
             </div>
           </div>
         </div>
-
-        <div className="flex flex-col md:flex-row gap-20 relative">
-          {renderMonth('March', 3, 2026)}
-          {renderMonth('April', 4, 2026)}
-          
-          <button className="absolute -right-4 top-1/2 -translate-y-1/2 w-10 h-10 border border-stone-300 flex items-center justify-center hover:bg-stone-50 transition-colors bg-white z-10">
-            <ChevronRight size={20} className="text-stone-400" />
-          </button>
-        </div>
-
-        <div className="text-right mt-10">
-          <span className="text-[10px] font-montserrat text-stone-500">All prices are subject to </span>
-          <button className="text-[10px] font-montserrat text-gray-900 underline font-bold">Terms & Conditions</button>
-        </div>
-      </div>
-
-      {/* Legend */}
-      <div className="bg-[#f7f5f2] py-8 border-t border-stone-100">
-        <div className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-x-16 gap-y-6">
-          <div className="flex items-center gap-4">
-            <div className="w-6 h-6 bg-[#e2ddd6]" />
-            <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Selected</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="w-6 h-6 border border-stone-300 bg-white" />
-            <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Available</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="w-6 h-6 border border-stone-400 flex items-center justify-center bg-white">
-              <span className="text-[10px] text-stone-400">✕</span>
-            </div>
-            <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Please contact the resort</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="w-6 h-6 bg-[#f2d7d5]" />
-            <span className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase font-bold">Restrictions apply</span>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };
