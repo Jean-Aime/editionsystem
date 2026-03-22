@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { resorts, experiences } from '../data/resorts'
-import { ArrowLeft, MapPin } from 'lucide-react'
+import { ArrowLeft, MapPin, Maximize2, Utensils } from 'lucide-react'
 import AvailabilityChecker from '../components/AvailabilityChecker'
 
 export default function ResortDetailPage() {
@@ -125,38 +125,79 @@ export default function ResortDetailPage() {
         </p>
       </section>
 
-      {/* Image gallery grid */}
-      <section className="max-w-7xl mx-auto px-6 pb-16">
-        <div className="grid grid-cols-3 gap-3">
-          <div className="col-span-2 row-span-2 overflow-hidden">
-            <img
-              src={resort.image.replace('w=600&h=420', 'w=900&h=600')}
-              alt={resort.name}
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              style={{ minHeight: '400px' }}
-            />
+      {/* Suites & Villas Section */}
+      {resort.suites && resort.suites.length > 0 && (
+        <section className="bg-stone-50 py-24 px-6">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-16">
+              <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Accommodations</p>
+              <h2 className="font-cormorant text-4xl md:text-5xl font-light text-gray-900 uppercase tracking-wide">Suites & Villas</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              {resort.suites.map((suite) => (
+                <div key={suite.id} className="group bg-white border border-stone-100 shadow-sm overflow-hidden">
+                  <div className="aspect-[16/10] overflow-hidden">
+                    <img src={suite.image} alt={suite.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  </div>
+                  <div className="p-10">
+                    <div className="flex justify-between items-start mb-4">
+                      <h3 className="font-cormorant text-3xl font-light text-gray-900 uppercase tracking-wide">{suite.name}</h3>
+                      <span className="text-[10px] font-montserrat tracking-widest text-stone-400 uppercase">{suite.size}</span>
+                    </div>
+                    <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-8">{suite.description}</p>
+                    <div className="flex flex-wrap gap-4 mb-10">
+                      {suite.features.map((feature) => (
+                        <div key={feature} className="flex items-center gap-2 text-[10px] font-montserrat tracking-widest text-stone-400 uppercase">
+                          <div className="w-1 h-1 bg-stone-300 rounded-full" />
+                          {feature}
+                        </div>
+                      ))}
+                    </div>
+                    <button className="w-full border border-gray-900 text-gray-900 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-gray-900 hover:text-white transition-all">
+                      EXPLORE SUITE
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="overflow-hidden">
-            <img
-              src={`https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500&h=300&fit=crop`}
-              alt="Resort gallery"
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              style={{ minHeight: '195px' }}
-            />
+        </section>
+      )}
+
+      {/* Signature Dining Section */}
+      {resort.dining && resort.dining.length > 0 && (
+        <section className="py-24 px-6">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
+              <div className="max-w-xl">
+                <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Gastronomy</p>
+                <h2 className="font-cormorant text-4xl md:text-5xl font-light text-gray-900 uppercase tracking-wide">Signature Dining</h2>
+              </div>
+              <Link to="/experiences" className="text-[10px] font-montserrat tracking-widest text-gray-900 border-b border-gray-900 pb-1 uppercase">View All Dining</Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              {resort.dining.map((item) => (
+                <div key={item.id} className="flex flex-col md:flex-row gap-8 items-center">
+                  <div className="w-full md:w-1/2 aspect-square overflow-hidden">
+                    <img src={item.image} alt={item.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                  </div>
+                  <div className="w-full md:w-1/2 space-y-4">
+                    <p className="text-[10px] font-montserrat tracking-widest text-stone-400 uppercase">{item.type}</p>
+                    <h3 className="font-cormorant text-3xl font-light text-gray-900 uppercase tracking-wide">{item.name}</h3>
+                    <p className="text-sm font-montserrat text-stone-600 leading-relaxed">{item.description}</p>
+                    <button className="flex items-center gap-2 text-[10px] font-montserrat tracking-widest text-gray-900 border-b border-gray-900 pb-1 uppercase">
+                      Discover More <Utensils size={12} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="overflow-hidden">
-            <img
-              src={`https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=500&h=300&fit=crop`}
-              alt="Resort gallery"
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              style={{ minHeight: '195px' }}
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Key Details Strip */}
-      <section className="bg-stone-50 py-14 px-6">
+      <section className="bg-stone-50 py-14 px-6 border-t border-stone-100">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 text-center">
           {[
             { label: 'Region', value: resort.region },
