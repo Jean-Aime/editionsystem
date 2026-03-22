@@ -13,6 +13,7 @@ import OffersPage from './pages/OffersPage'
 import ResortDetailPage from './pages/ResortDetailPage'
 import ArticleDetailPage from './pages/ArticleDetailPage'
 import ContactPage from './pages/ContactPage'
+import BookingPage from './pages/BookingPage'
 
 // Admin Pages
 import AdminOverview from './pages/admin/AdminOverview'
@@ -39,7 +40,8 @@ const NO_SPACER_ROUTES = ['/', '/journal', '/admin/login']
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
-  const needsSpacer = !NO_SPACER_ROUTES.includes(pathname) && !isAdmin
+  const isBooking = pathname.includes('/book')
+  const needsSpacer = !NO_SPACER_ROUTES.includes(pathname) && !isAdmin && !isBooking
   
   return (
     <>
@@ -53,11 +55,12 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
 function AppRoutes() {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
+  const isBooking = pathname.includes('/book')
 
   return (
     <>
       <ScrollToTop />
-      {!isAdmin && <Navbar />}
+      {!isAdmin && !isBooking && <Navbar />}
       <main className="flex-1">
         <PageWrapper>
           <Routes>
@@ -65,6 +68,7 @@ function AppRoutes() {
             <Route path="/" element={<HomePage />} />
             <Route path="/resorts" element={<ResortsPage />} />
             <Route path="/resorts/:slug" element={<ResortDetailPage />} />
+            <Route path="/resorts/:slug/book" element={<BookingPage />} />
             <Route path="/curated" element={<CuratedPage />} />
             <Route path="/no-results" element={<NoResultsPage />} />
             <Route path="/our-story" element={<OurStoryPage />} />
@@ -92,7 +96,7 @@ function AppRoutes() {
           </Routes>
         </PageWrapper>
       </main>
-      {!isAdmin && <Footer />}
+      {!isAdmin && !isBooking && <Footer />}
     </>
   )
 }

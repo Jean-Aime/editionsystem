@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Minus, Plus } from 'lucide-react';
 
 interface AvailabilityCheckerProps {
@@ -8,6 +9,8 @@ interface AvailabilityCheckerProps {
 }
 
 const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
+  const navigate = useNavigate();
+  const { slug } = useParams();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
@@ -18,7 +21,7 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
   const [endDate, setEndDate] = useState<Date | null>(null);
 
   const handleDateClick = (day: number, month: number, year: number) => {
-    const clickedDate = new Date(year, month - 1, d);
+    const clickedDate = new Date(year, month - 1, day);
     
     if (!startDate || (startDate && endDate)) {
       setStartDate(clickedDate);
@@ -47,6 +50,14 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
   const formatDate = (date: Date | null) => {
     if (!date) return null;
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
+  };
+
+  const handleCheckAvailability = () => {
+    if (startDate && endDate) {
+      navigate(`/resorts/${slug}/book`);
+    } else {
+      setIsCalendarOpen(true);
+    }
   };
 
   const renderMonth = (monthName: string, month: number, year: number, showPrices: boolean = true) => {
@@ -160,14 +171,17 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
             <input 
               type="text" 
               placeholder="ENTER CODE"
-              className="w-full border border-stone-300 h-12 px-4 text-[10px] font-montserrat tracking-[0.15em] outline-none focus:border-gray-900 placeholder:text-stone-300"
+              className="w-full border border-stone-300 h-12 px-4 text-[10px] font-montserrat tracking-[0.15em] outline-none focus:border-stone-900 placeholder:text-stone-300"
               value={promoCode}
               onChange={(e) => setPromoCode(e.target.value)}
             />
           </div>
 
           {/* Main CTA */}
-          <button className="bg-stone-500 text-white px-12 h-12 text-[10px] font-montserrat tracking-[0.25em] hover:bg-stone-600 transition-colors uppercase font-bold">
+          <button 
+            onClick={handleCheckAvailability}
+            className="bg-stone-500 text-white px-12 h-12 text-[10px] font-montserrat tracking-[0.25em] hover:bg-stone-600 transition-colors uppercase font-bold"
+          >
             Check Availability
           </button>
         </div>
