@@ -18,8 +18,8 @@ const footerColumns = [
     links: [
       { label: 'Our Story', path: '/our-story' },
       { label: 'Sustainability', path: '/sustainability' },
-      { label: 'Careers', path: '#' },
-      { label: 'Press', path: '#' },
+      { label: 'Careers', path: '/careers' },
+      { label: 'Press', path: '/press' },
       { label: 'Contact', path: '/contact' },
     ],
   },
@@ -27,10 +27,10 @@ const footerColumns = [
     heading: 'Support',
     links: [
       { label: 'Contact Us', path: '/contact' },
-      { label: 'FAQs', path: '#' },
-      { label: 'Privacy Policy', path: '#' },
-      { label: 'Terms & Conditions', path: '#' },
-      { label: 'Cookie Policy', path: '#' },
+      { label: 'FAQs', path: '/faqs' },
+      { label: 'Privacy Policy', path: '/privacy-policy' },
+      { label: 'Terms & Conditions', path: '/terms-conditions' },
+      { label: 'Cookie Policy', path: '/cookie-policy' },
     ],
   },
   {
@@ -38,7 +38,7 @@ const footerColumns = [
     links: [
       { label: 'Private Homes', path: '/private-homes' },
       { label: 'Loyalty Programme', path: '/loyalty' },
-      { label: 'Gift Cards', path: '#' },
+      { label: 'Gift Cards', path: '/gift-cards' },
       { label: 'Weddings', path: '/weddings' },
       { label: 'Groups & Events', path: '/weddings' },
     ],

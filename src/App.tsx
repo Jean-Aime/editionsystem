@@ -19,6 +19,13 @@ import SustainabilityPage from './pages/SustainabilityPage'
 import PrivateHomesPage from './pages/PrivateHomesPage'
 import WeddingsPage from './pages/WeddingsPage'
 import LoyaltyPage from './pages/LoyaltyPage'
+import CareersPage from './pages/CareersPage'
+import PressPage from './pages/PressPage'
+import FAQsPage from './pages/FAQsPage'
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
+import TermsConditionsPage from './pages/TermsConditionsPage'
+import CookiePolicyPage from './pages/CookiePolicyPage'
+import GiftCardsPage from './pages/GiftCardsPage'
 
 // Admin Pages
 import AdminOverview from './pages/admin/AdminOverview'
@@ -87,6 +94,13 @@ function AppRoutes() {
             <Route path="/private-homes" element={<PrivateHomesPage />} />
             <Route path="/weddings" element={<WeddingsPage />} />
             <Route path="/loyalty" element={<LoyaltyPage />} />
+            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/press" element={<PressPage />} />
+            <Route path="/faqs" element={<FAQsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-conditions" element={<TermsConditionsPage />} />
+            <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+            <Route path="/gift-cards" element={<GiftCardsPage />} />
 
             {/* Admin Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
