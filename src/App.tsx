@@ -21,6 +21,8 @@ import AdminResortForm from './pages/admin/AdminResortForm'
 import AdminBookings from './pages/admin/AdminBookings'
 import AdminBookingDetail from './pages/admin/AdminBookingDetail'
 import AdminJournal from './pages/admin/AdminJournal'
+import AdminJournalForm from './pages/admin/AdminJournalForm'
+import AdminExperiences from './pages/admin/AdminExperiences'
 import AdminSettings from './pages/admin/AdminSettings'
 import AdminLogin from './pages/admin/AdminLogin'
 
@@ -37,7 +39,6 @@ const NO_SPACER_ROUTES = ['/', '/journal', '/admin/login']
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
-  const isLogin = pathname === '/admin/login'
   const needsSpacer = !NO_SPACER_ROUTES.includes(pathname) && !isAdmin
   
   return (
@@ -52,7 +53,6 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
 function AppRoutes() {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
-  const isLogin = pathname === '/admin/login'
 
   return (
     <>
@@ -83,6 +83,9 @@ function AppRoutes() {
             <Route path="/admin/bookings" element={<AdminBookings />} />
             <Route path="/admin/bookings/:id" element={<AdminBookingDetail />} />
             <Route path="/admin/journal" element={<AdminJournal />} />
+            <Route path="/admin/journal/new" element={<AdminJournalForm />} />
+            <Route path="/admin/journal/edit/:slug" element={<AdminJournalForm />} />
+            <Route path="/admin/experiences" element={<AdminExperiences />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             
             <Route path="*" element={<NoResultsPage />} />
