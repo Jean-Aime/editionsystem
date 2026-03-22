@@ -1,8 +1,10 @@
 "use client";
 
+import FadeIn from '../components/FadeIn';
+
 export default function CookiePolicyPage() {
   return (
-    <div className="w-full max-w-4xl mx-auto px-6 py-24">
+    <FadeIn className="w-full max-w-4xl mx-auto px-6 py-24">
       <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Legal</p>
       <h1 className="font-cormorant text-5xl md:text-6xl font-light text-gray-900 mb-12">Cookie Policy</h1>
       
@@ -34,6 +36,6 @@ export default function CookiePolicyPage() {
 
         <p className="pt-12 border-t border-stone-100 text-[10px] uppercase tracking-widest text-stone-400">Last Updated: January 2026</p>
       </div>
-    </div>
+    </FadeIn>
   );
 }
