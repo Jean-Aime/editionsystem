@@ -14,6 +14,10 @@ import ResortDetailPage from './pages/ResortDetailPage'
 import ArticleDetailPage from './pages/ArticleDetailPage'
 import ContactPage from './pages/ContactPage'
 
+// Admin Pages
+import AdminOverview from './pages/admin/AdminOverview'
+import AdminResorts from './pages/admin/AdminResorts'
+
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -23,10 +27,13 @@ function ScrollToTop() {
 }
 
 const NO_SPACER_ROUTES = ['/', '/journal']
+const ADMIN_ROUTES = ['/admin']
 
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
-  const needsSpacer = !NO_SPACER_ROUTES.includes(pathname)
+  const isAdmin = pathname.startsWith('/admin')
+  const needsSpacer = !NO_SPACER_ROUTES.includes(pathname) && !isAdmin
+  
   return (
     <>
       {/* Spacer to push content below fixed navbar on standard pages */}
@@ -37,13 +44,17 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation()
+  const isAdmin = pathname.startsWith('/admin')
+
   return (
     <>
       <ScrollToTop />
-      <Navbar />
+      {!isAdmin && <Navbar />}
       <main className="flex-1">
         <PageWrapper>
           <Routes>
+            {/* Public Routes */}
             <Route path="/" element={<HomePage />} />
             <Route path="/resorts" element={<ResortsPage />} />
             <Route path="/resorts/:slug" element={<ResortDetailPage />} />
@@ -55,11 +66,18 @@ function AppRoutes() {
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/contact" element={<ContactPage />} />
+
+            {/* Admin Routes */}
+            <Route path="/admin" element={<AdminOverview />} />
+            <Route path="/admin/resorts" element={<AdminResorts />} />
+            <Route path="/admin/bookings" element={<AdminOverview />} /> {/* Placeholder */}
+            <Route path="/admin/journal" element={<AdminOverview />} /> {/* Placeholder */}
+            
             <Route path="*" element={<NoResultsPage />} />
           </Routes>
         </PageWrapper>
       </main>
-      <Footer />
+      {!isAdmin && <Footer />}
     </>
   )
 }
