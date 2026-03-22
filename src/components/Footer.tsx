@@ -37,10 +37,10 @@ const footerColumns = [
     heading: 'Membership',
     links: [
       { label: 'Private Homes', path: '/private-homes' },
-      { label: 'Loyalty Programme', path: '#' },
+      { label: 'Loyalty Programme', path: '/loyalty' },
       { label: 'Gift Cards', path: '#' },
-      { label: 'Weddings', path: '#' },
-      { label: 'Groups & Events', path: '#' },
+      { label: 'Weddings', path: '/weddings' },
+      { label: 'Groups & Events', path: '/weddings' },
     ],
   },
 ]
