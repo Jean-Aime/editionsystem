@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { resorts, experiences } from '../data/resorts'
 import { ArrowLeft, MapPin } from 'lucide-react'
-import BookingBar from '../components/BookingBar'
+import AvailabilityChecker from '../components/AvailabilityChecker'
 
 export default function ResortDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -63,11 +63,11 @@ export default function ResortDetailPage() {
           </div>
           <div className="flex items-center gap-4">
             <a
-              href="#booking"
+              href="#availability"
               className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-gray-100 transition-all duration-200"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
-              BOOK NOW
+              CHECK AVAILABILITY
             </a>
             <Link
               to="#"
@@ -80,13 +80,13 @@ export default function ResortDetailPage() {
         </div>
       </section>
 
-      {/* Booking Bar Section */}
-      <div id="booking" className="max-w-7xl mx-auto px-6 -mt-12 relative z-20">
-        <BookingBar pricePerNight={resort.pricePerNight} />
+      {/* Availability Checker Section */}
+      <div id="availability" className="w-full border-t border-stone-200">
+        <AvailabilityChecker basePrice={resort.pricePerNight} />
       </div>
 
       {/* Breadcrumb + intro */}
-      <section className="max-w-4xl mx-auto px-6 py-14">
+      <section className="max-w-4xl mx-auto px-6 py-20">
         <div className="flex items-center gap-2 mb-10">
           <Link
             to="/resorts"
@@ -313,7 +313,7 @@ export default function ResortDetailPage() {
         </p>
         <div className="flex items-center justify-center gap-4">
           <a
-            href="#booking"
+            href="#availability"
             className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-stone-100 transition-all duration-200"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
