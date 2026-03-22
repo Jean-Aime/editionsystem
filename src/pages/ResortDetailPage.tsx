@@ -82,11 +82,7 @@ export default function ResortDetailPage() {
 
       {/* Availability Checker Section */}
       <div id="availability" className="w-full border-t border-stone-200">
-        <AvailabilityChecker 
-          basePrice={resort.pricePerNight} 
-          resortId={resort.id}
-          resortName={resort.name}
-        />
+        <AvailabilityChecker basePrice={resort.pricePerNight} />
       </div>
 
       {/* Breadcrumb + intro */}
