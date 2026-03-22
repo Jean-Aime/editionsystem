@@ -84,7 +84,7 @@ const AdminSettings = () => {
           </button>
         </div>
       </div>
-    </DashboardLayout>
+    </div>
   );
 };
 
