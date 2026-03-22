@@ -2,23 +2,28 @@
 
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, Minus, Plus } from 'lucide-react';
+import { useManagementSystem } from '../hooks/useManagementSystem';
 
 interface AvailabilityCheckerProps {
   basePrice: number;
+  resortId?: number;
+  resortName?: string;
 }
 
-const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
+const AvailabilityChecker = ({ basePrice, resortId = 0, resortName = "Resort" }: AvailabilityCheckerProps) => {
+  const { addBooking } = useManagementSystem();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [promoCode, setPromoCode] = useState('');
+  const [isBooking, setIsBooking] = useState(false);
   
   // Selection State
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
 
   const handleDateClick = (day: number, month: number, year: number) => {
-    const clickedDate = new Date(year, month - 1, d);
+    const clickedDate = new Date(year, month - 1, day);
     
     if (!startDate || (startDate && endDate)) {
       setStartDate(clickedDate);
@@ -29,6 +34,38 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
       setStartDate(clickedDate);
       setEndDate(null);
     }
+  };
+
+  const handleCheckAvailability = () => {
+    if (!startDate || !endDate) {
+      alert("Please select your travel dates.");
+      return;
+    }
+
+    setIsBooking(true);
+    
+    // Calculate total price (mock calculation: nights * basePrice)
+    const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const totalPrice = diffDays * basePrice;
+
+    // Save to management system
+    addBooking({
+      resortId,
+      resortName,
+      checkIn: formatDate(startDate) || "",
+      checkOut: formatDate(endDate) || "",
+      adults,
+      children,
+      totalPrice
+    });
+
+    setTimeout(() => {
+      setIsBooking(false);
+      alert(`Booking Confirmed for ${resortName}!\nDates: ${formatDate(startDate)} - ${formatDate(endDate)}\nTotal: $${totalPrice.toLocaleString()}`);
+      setStartDate(null);
+      setEndDate(null);
+    }, 1500);
   };
 
   const isSelected = (d: number, m: number, y: number) => {
@@ -167,8 +204,12 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
           </div>
 
           {/* Main CTA */}
-          <button className="bg-stone-500 text-white px-12 h-12 text-[10px] font-montserrat tracking-[0.25em] hover:bg-stone-600 transition-colors uppercase font-bold">
-            Check Availability
+          <button 
+            onClick={handleCheckAvailability}
+            disabled={isBooking}
+            className="bg-stone-500 text-white px-12 h-12 text-[10px] font-montserrat tracking-[0.25em] hover:bg-stone-600 transition-colors uppercase font-bold disabled:opacity-50"
+          >
+            {isBooking ? 'Processing...' : 'Check Availability'}
           </button>
         </div>
       </div>
