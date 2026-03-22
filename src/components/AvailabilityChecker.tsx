@@ -12,6 +12,42 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [promoCode, setPromoCode] = useState('');
+  
+  // Selection State
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
+
+  const handleDateClick = (day: number, month: number, year: number) => {
+    const clickedDate = new Date(year, month - 1, d);
+    
+    if (!startDate || (startDate && endDate)) {
+      setStartDate(clickedDate);
+      setEndDate(null);
+    } else if (clickedDate > startDate) {
+      setEndDate(clickedDate);
+    } else {
+      setStartDate(clickedDate);
+      setEndDate(null);
+    }
+  };
+
+  const isSelected = (d: number, m: number, y: number) => {
+    const current = new Date(y, m - 1, d);
+    if (startDate && current.getTime() === startDate.getTime()) return true;
+    if (endDate && current.getTime() === endDate.getTime()) return true;
+    return false;
+  };
+
+  const isInRange = (d: number, m: number, y: number) => {
+    if (!startDate || !endDate) return false;
+    const current = new Date(y, m - 1, d);
+    return current > startDate && current < endDate;
+  };
+
+  const formatDate = (date: Date | null) => {
+    if (!date) return null;
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
+  };
 
   const renderMonth = (monthName: string, month: number, year: number, showPrices: boolean = true) => {
     const daysInMonth = new Date(year, month, 0).getDate();
@@ -23,21 +59,30 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
     }
 
     for (let d = 1; d <= daysInMonth; d++) {
-      const isPast = month === 3 && d < 21;
+      const isPast = month === 3 && d < 21; // Mocking past dates for March
       const isContact = month === 3 && d === 21;
       const isRestricted = month === 4 && d === 4;
       const price = basePrice + (d * 10);
+      
+      const selected = isSelected(d, month, year);
+      const inRange = isInRange(d, month, year);
 
       days.push(
         <div 
           key={d} 
-          className={`h-14 md:h-16 border-t border-stone-100 flex flex-col items-center justify-center cursor-pointer transition-colors hover:bg-stone-50 ${isPast ? 'opacity-20 pointer-events-none' : ''} ${isRestricted ? 'bg-red-50' : ''}`}
+          onClick={() => !isPast && !isContact && handleDateClick(d, month, year)}
+          className={`h-14 md:h-16 border-t border-stone-100 flex flex-col items-center justify-center cursor-pointer transition-colors relative
+            ${isPast ? 'opacity-20 pointer-events-none' : 'hover:bg-stone-50'} 
+            ${isRestricted ? 'bg-red-50' : ''}
+            ${selected ? 'bg-[#e2ddd6]!' : ''}
+            ${inRange ? 'bg-[#f7f5f2]' : ''}
+          `}
         >
-          <span className="text-[11px] font-montserrat font-semibold text-gray-900">{d}</span>
+          <span className={`text-[11px] font-montserrat font-semibold ${selected ? 'text-gray-900' : 'text-gray-900'}`}>{d}</span>
           {showPrices && !isContact && !isPast && (
             <div className="flex flex-col items-center mt-0.5">
-              <span className="text-[7px] font-montserrat text-stone-400 uppercase leading-none">USD</span>
-              <span className="text-[9px] font-montserrat font-bold text-stone-600 leading-none">{Math.round(price).toLocaleString()}</span>
+              <span className={`text-[7px] font-montserrat uppercase leading-none ${selected ? 'text-stone-600' : 'text-stone-400'}`}>USD</span>
+              <span className={`text-[9px] font-montserrat font-bold leading-none ${selected ? 'text-gray-900' : 'text-stone-600'}`}>{Math.round(price).toLocaleString()}</span>
             </div>
           )}
           {isContact && (
@@ -80,7 +125,7 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
             <label className="block text-[10px] font-montserrat tracking-[0.2em] text-gray-900 uppercase mb-5 font-semibold">Check-in / Check-out</label>
             <div className={`border-b ${isCalendarOpen ? 'border-blue-600' : 'border-stone-200 group-hover:border-gray-900'} pb-2 flex justify-between items-center transition-colors`}>
               <span className="text-[11px] font-montserrat tracking-[0.15em] text-stone-400 font-medium">
-                {isCalendarOpen ? 'SELECT DATES' : 'SELECT DATES'}
+                {startDate && endDate ? `${formatDate(startDate)} - ${formatDate(endDate)}` : 'SELECT DATES'}
               </span>
               <ChevronDown size={16} className={`${isCalendarOpen ? 'text-blue-600 rotate-180' : 'text-stone-400'} transition-all`} />
             </div>
@@ -134,11 +179,15 @@ const AvailabilityChecker = ({ basePrice }: AvailabilityCheckerProps) => {
           {/* Date Display Bar */}
           <div className="bg-[#e2ddd6] py-12">
             <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-6 px-6">
-              <div className="flex-1 bg-white border-[3px] border-gray-900 h-16 flex items-center justify-center">
-                <span className="text-[11px] font-montserrat tracking-[0.25em] text-gray-900 uppercase font-bold">Check-in Date</span>
+              <div className={`flex-1 bg-white h-16 flex items-center justify-center transition-all ${startDate ? 'border-[3px] border-gray-900' : 'border border-stone-300'}`}>
+                <span className={`text-[11px] font-montserrat tracking-[0.25em] uppercase font-bold ${startDate ? 'text-gray-900' : 'text-stone-400'}`}>
+                  {startDate ? formatDate(startDate) : 'Check-in Date'}
+                </span>
               </div>
-              <div className="flex-1 bg-white border border-stone-300 h-16 flex items-center justify-center">
-                <span className="text-[11px] font-montserrat tracking-[0.25em] text-stone-400 uppercase font-bold">Check-out Date</span>
+              <div className={`flex-1 bg-white h-16 flex items-center justify-center transition-all ${endDate ? 'border-[3px] border-gray-900' : 'border border-stone-300'}`}>
+                <span className={`text-[11px] font-montserrat tracking-[0.25em] uppercase font-bold ${endDate ? 'text-gray-900' : 'text-stone-400'}`}>
+                  {endDate ? formatDate(endDate) : 'Check-out Date'}
+                </span>
               </div>
             </div>
           </div>
