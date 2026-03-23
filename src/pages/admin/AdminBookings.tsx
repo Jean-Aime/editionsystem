@@ -1,18 +1,113 @@
-"use client";
-
+import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
-import { Search, Filter, Download, Eye, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Search, Filter, Download, Eye, CheckCircle, XCircle, Clock, Edit2, Trash2 } from 'lucide-react';
+import { api } from '../../services/api';
+import { useNavigate } from 'react-router-dom';
 
-const bookings = [
-  { id: 'BK-1001', guest: 'Alexander Wright', resort: 'Reethi Rah', checkIn: '2026-03-12', checkOut: '2026-03-18', status: 'Confirmed', amount: '$14,700' },
-  { id: 'BK-1002', guest: 'Elena Rodriguez', resort: 'Palmilla', checkIn: '2026-04-05', checkOut: '2026-04-12', status: 'Pending', amount: '$12,950' },
-  { id: 'BK-1003', guest: 'Marcus Chen', resort: 'The Palm', checkIn: '2026-03-20', checkOut: '2026-03-25', status: 'Confirmed', amount: '$4,750' },
-  { id: 'BK-1004', guest: 'Sarah Jenkins', resort: 'Cape Town', checkIn: '2026-05-01', checkOut: '2026-05-07', status: 'Cancelled', amount: '$7,200' },
-  { id: 'BK-1005', guest: 'David Miller', resort: 'Wolgan Valley', checkIn: '2026-06-10', checkOut: '2026-06-15', status: 'Confirmed', amount: '$10,500' },
-  { id: 'BK-1006', guest: 'Sophia Loren', resort: 'Portonovi', checkIn: '2026-07-22', checkOut: '2026-07-29', status: 'Pending', amount: '$7,700' },
-];
+interface Booking {
+  id: string;
+  bookingNumber: string;
+  user: { firstName: string; lastName: string; email: string };
+  resort: { name: string; slug: string };
+  checkInDate: string;
+  checkOutDate: string;
+  status: string;
+  totalAmount: string;
+  nights: number;
+}
 
 const AdminBookings = () => {
+  const navigate = useNavigate();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  useEffect(() => {
+    fetchBookings();
+  }, [statusFilter]);
+
+  const fetchBookings = async () => {
+    try {
+      setLoading(true);
+      const filters: any = {};
+      if (statusFilter) filters.status = statusFilter;
+      
+      const response = await api.getAllBookings(filters);
+      setBookings(response.data.bookings || []);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (id: string, newStatus: string) => {
+    try {
+      await api.updateBookingStatus(id, newStatus);
+      fetchBookings();
+    } catch (err: any) {
+      alert('Failed to update status: ' + err.message);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to cancel this booking?')) return;
+    
+    try {
+      await api.updateBookingStatus(id, 'CANCELLED');
+      fetchBookings();
+    } catch (err: any) {
+      alert('Failed to cancel booking: ' + err.message);
+    }
+  };
+
+  const filteredBookings = bookings.filter(booking => 
+    booking.bookingNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    `${booking.user.firstName} ${booking.user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'CONFIRMED': return 'bg-emerald-50 text-emerald-600';
+      case 'PENDING': return 'bg-amber-50 text-amber-600';
+      case 'CHECKED_IN': return 'bg-blue-50 text-blue-600';
+      case 'CHECKED_OUT': return 'bg-purple-50 text-purple-600';
+      case 'CANCELLED': return 'bg-red-50 text-red-600';
+      case 'NO_SHOW': return 'bg-gray-50 text-gray-600';
+      default: return 'bg-stone-50 text-stone-600';
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'CONFIRMED': return <CheckCircle size={12} className="text-emerald-500" />;
+      case 'PENDING': return <Clock size={12} className="text-amber-500" />;
+      case 'CANCELLED': return <XCircle size={12} className="text-red-500" />;
+      default: return <Clock size={12} className="text-stone-500" />;
+    }
+  };
+
+  if (loading) {
+    return (
+      <DashboardLayout title="Booking Management">
+        <div className="flex items-center justify-center h-64">
+          <p className="text-sm font-montserrat text-stone-400">Loading bookings...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <DashboardLayout title="Booking Management">
+        <div className="bg-red-50 border border-red-200 p-4">
+          <p className="text-sm font-montserrat text-red-600">{error}</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
   return (
     <DashboardLayout title="Booking Management">
       <div className="bg-white border border-stone-200 shadow-sm">
@@ -24,19 +119,24 @@ const AdminBookings = () => {
               <input 
                 type="text" 
                 placeholder="Search by guest or ID..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-stone-200 text-xs font-montserrat outline-none focus:border-stone-900 transition-colors"
               />
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 border border-stone-200 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-50 transition-all">
-              <Filter size={14} />
-              Filter
-            </button>
+            <select 
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-4 py-2 border border-stone-200 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-50 transition-all"
+            >
+              <option value="">All Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="CHECKED_IN">Checked In</option>
+              <option value="CHECKED_OUT">Checked Out</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
           </div>
-          
-          <button className="flex items-center gap-2 px-6 py-2.5 border border-stone-200 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-50 transition-all">
-            <Download size={14} />
-            Export CSV
-          </button>
         </div>
 
         {/* Table */}
@@ -54,60 +154,78 @@ const AdminBookings = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {bookings.map((booking) => (
-                <tr key={booking.id} className="hover:bg-stone-50 transition-colors">
-                  <td className="px-6 py-4">
-                    <p className="text-xs font-montserrat font-bold text-gray-900">{booking.id}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-xs font-montserrat text-gray-900">{booking.guest}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-xs font-montserrat text-stone-600">{booking.resort}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-[10px] font-montserrat text-stone-500 uppercase tracking-wider">
-                      {booking.checkIn} — {booking.checkOut}
-                    </p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-xs font-montserrat font-bold text-gray-900">{booking.amount}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      {booking.status === 'Confirmed' && <CheckCircle size={12} className="text-emerald-500" />}
-                      {booking.status === 'Pending' && <Clock size={12} className="text-amber-500" />}
-                      {booking.status === 'Cancelled' && <XCircle size={12} className="text-red-500" />}
-                      <span className={`text-[9px] font-montserrat font-bold uppercase px-2 py-1 rounded-full ${
-                        booking.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-600' :
-                        booking.status === 'Pending' ? 'bg-amber-50 text-amber-600' :
-                        'bg-red-50 text-red-600'
-                      }`}>
-                        {booking.status}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="p-2 text-stone-400 hover:text-gray-900 transition-colors" title="View Details">
-                      <Eye size={14} />
-                    </button>
+              {filteredBookings.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-8 text-center">
+                    <p className="text-sm font-montserrat text-stone-400">No bookings found</p>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredBookings.map((booking) => (
+                  <tr key={booking.id} className="hover:bg-stone-50 transition-colors">
+                    <td className="px-6 py-4">
+                      <p className="text-xs font-montserrat font-bold text-gray-900">{booking.bookingNumber}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="text-xs font-montserrat text-gray-900">{booking.user.firstName} {booking.user.lastName}</p>
+                      <p className="text-[10px] font-montserrat text-stone-400">{booking.user.email}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="text-xs font-montserrat text-stone-600">{booking.resort.name}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="text-[10px] font-montserrat text-stone-500 uppercase tracking-wider">
+                        {new Date(booking.checkInDate).toLocaleDateString()} — {new Date(booking.checkOutDate).toLocaleDateString()}
+                      </p>
+                      <p className="text-[9px] font-montserrat text-stone-400">{booking.nights} nights</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="text-xs font-montserrat font-bold text-gray-900">${Number(booking.totalAmount).toLocaleString()}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <select
+                        value={booking.status}
+                        onChange={(e) => handleStatusChange(booking.id, e.target.value)}
+                        className={`text-[9px] font-montserrat font-bold uppercase px-2 py-1 rounded-full border-0 ${getStatusColor(booking.status)}`}
+                      >
+                        <option value="PENDING">Pending</option>
+                        <option value="CONFIRMED">Confirmed</option>
+                        <option value="CHECKED_IN">Checked In</option>
+                        <option value="CHECKED_OUT">Checked Out</option>
+                        <option value="CANCELLED">Cancelled</option>
+                        <option value="NO_SHOW">No Show</option>
+                      </select>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button 
+                          onClick={() => navigate(`/admin/bookings/${booking.id}`)}
+                          className="p-2 text-stone-400 hover:text-blue-600 transition-colors" 
+                          title="View Details"
+                        >
+                          <Eye size={14} />
+                        </button>
+                        <button 
+                          onClick={() => handleDelete(booking.id)}
+                          className="p-2 text-stone-400 hover:text-red-600 transition-colors" 
+                          title="Cancel Booking"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
         {/* Pagination */}
         <div className="p-6 border-t border-stone-100 flex items-center justify-between">
-          <p className="text-[10px] font-montserrat text-stone-400 uppercase tracking-widest">Showing 1 to {bookings.length} of 124 entries</p>
-          <div className="flex items-center gap-2">
-            <button className="px-3 py-1 border border-stone-200 text-[10px] font-montserrat text-stone-400 uppercase">Prev</button>
-            <button className="px-3 py-1 bg-stone-900 text-white text-[10px] font-montserrat uppercase">1</button>
-            <button className="px-3 py-1 border border-stone-200 text-[10px] font-montserrat text-stone-900 uppercase">2</button>
-            <button className="px-3 py-1 border border-stone-200 text-[10px] font-montserrat text-stone-900 uppercase">3</button>
-            <button className="px-3 py-1 border border-stone-200 text-[10px] font-montserrat text-stone-900 uppercase">Next</button>
-          </div>
+          <p className="text-[10px] font-montserrat text-stone-400 uppercase tracking-widest">
+            Showing {filteredBookings.length} of {bookings.length} entries
+          </p>
         </div>
       </div>
     </DashboardLayout>

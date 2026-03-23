@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { AuthProvider } from './contexts/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
@@ -123,19 +125,19 @@ function AppRoutes() {
             <Route path="/cookie-policy" element={<CookiePolicyPage />} />
             <Route path="/gift-cards" element={<GiftCardsPage />} />
 
-            {/* Admin Routes */}
+            {/* Admin Routes - Protected */}
             <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminOverview />} />
-            <Route path="/admin/resorts" element={<AdminResorts />} />
-            <Route path="/admin/resorts/new" element={<AdminResortForm />} />
-            <Route path="/admin/resorts/edit/:slug" element={<AdminResortForm />} />
-            <Route path="/admin/bookings" element={<AdminBookings />} />
-            <Route path="/admin/bookings/:id" element={<AdminBookingDetail />} />
-            <Route path="/admin/journal" element={<AdminJournal />} />
-            <Route path="/admin/journal/new" element={<AdminJournalForm />} />
-            <Route path="/admin/journal/edit/:slug" element={<AdminJournalForm />} />
-            <Route path="/admin/experiences" element={<AdminExperiences />} />
-            <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminOverview /></ProtectedRoute>} />
+            <Route path="/admin/resorts" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminResorts /></ProtectedRoute>} />
+            <Route path="/admin/resorts/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
+            <Route path="/admin/resorts/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
+            <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookings /></ProtectedRoute>} />
+            <Route path="/admin/bookings/:id" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookingDetail /></ProtectedRoute>} />
+            <Route path="/admin/journal" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournal /></ProtectedRoute>} />
+            <Route path="/admin/journal/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />
+            <Route path="/admin/journal/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />
+            <Route path="/admin/experiences" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminExperiences /></ProtectedRoute>} />
+            <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminSettings /></ProtectedRoute>} />
             
             <Route path="*" element={<NoResultsPage />} />
           </Routes>
@@ -148,11 +150,13 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="min-h-screen flex flex-col">
-        <AppRoutes />
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen flex flex-col">
+          <AppRoutes />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

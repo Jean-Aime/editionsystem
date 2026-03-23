@@ -1,0 +1,620 @@
+// This is your Prisma schema file for MySQL
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USER MANAGEMENT & AUTHENTICATION
+// ============================================
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+  FRONT_DESK
+  HOUSEKEEPING
+  MAINTENANCE
+  GUEST
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  firstName     String
+  lastName      String
+  phone         String?
+  role          UserRole @default(GUEST)
+  isActive      Boolean  @default(true)
+  lastLogin     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  bookings      Booking[]
+  guestProfile  GuestProfile?
+  staffProfile  StaffProfile?
+  reviews       Review[]
+  payments      Payment[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model GuestProfile {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  dateOfBirth       DateTime?
+  nationality       String?
+  passportNumber    String?
+  address           String?  @db.Text
+  city              String?
+  country           String?
+  postalCode        String?
+  
+  // Preferences
+  dietaryRestrictions String? @db.Text
+  roomPreferences     String? @db.Text
+  specialRequests     String? @db.Text
+  
+  // Loyalty
+  loyaltyPoints     Int      @default(0)
+  loyaltyTier       String   @default("Silver")
+  isVIP             Boolean  @default(false)
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("guest_profiles")
+}
+
+model StaffProfile {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  employeeId    String   @unique
+  department    String
+  position      String
+  hireDate      DateTime
+  salary        Decimal? @db.Decimal(10, 2)
+  
+  resortId      String?
+  resort        Resort?  @relation(fields: [resortId], references: [id])
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  assignedTasks HousekeepingTask[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@index([resortId])
+  @@map("staff_profiles")
+}
+
+// ============================================
+// RESORT & PROPERTY MANAGEMENT
+// ============================================
+
+model Resort {
+  id                  String   @id @default(uuid())
+  slug                String   @unique
+  name                String
+  location            String
+  country             String
+  region              String
+  category            String
+  description         String   @db.Text
+  image               String
+  
+  // Contact & Address
+  address             String?  @db.Text
+  city                String?
+  postalCode          String?
+  phone               String?
+  email               String?
+  
+  // Amenities & Features
+  amenities           String?  @db.Text // JSON array
+  gallery             String?  @db.Text // JSON array
+  sustainabilityFocus String?  @db.Text
+  
+  // Settings
+  checkInTime         String   @default("15:00")
+  checkOutTime        String   @default("11:00")
+  currency            String   @default("USD")
+  taxRate             Decimal  @default(0) @db.Decimal(5, 2)
+  
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relations
+  rooms               Room[]
+  bookings            Booking[]
+  dining              Dining[]
+  experiences         Experience[]
+  staff               StaffProfile[]
+  reviews             Review[]
+
+  @@index([slug])
+  @@index([country])
+  @@index([region])
+  @@map("resorts")
+}
+
+// ============================================
+// ROOM & SUITE MANAGEMENT
+// ============================================
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+  BLOCKED
+}
+
+model Room {
+  id              String     @id @default(uuid())
+  resortId        String
+  resort          Resort     @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  
+  roomNumber      String
+  name            String
+  type            String     // Suite, Villa, Standard, etc.
+  size            String     // "241 sqm"
+  description     String     @db.Text
+  image           String
+  
+  // Capacity
+  maxAdults       Int        @default(2)
+  maxChildren     Int        @default(2)
+  maxOccupancy    Int        @default(4)
+  
+  // Pricing
+  basePrice       Decimal    @db.Decimal(10, 2)
+  
+  // Features & Amenities
+  features        String?    @db.Text // JSON array
+  bedType         String?
+  viewType        String?
+  floor           Int?
+  
+  // Status
+  status          RoomStatus @default(AVAILABLE)
+  isActive        Boolean    @default(true)
+  
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  // Relations
+  bookings        BookingRoom[]
+  housekeepingTasks HousekeepingTask[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@unique([resortId, roomNumber])
+  @@index([resortId])
+  @@index([status])
+  @@map("rooms")
+}
+
+// ============================================
+// BOOKING & RESERVATION SYSTEM
+// ============================================
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum BookingSource {
+  DIRECT
+  BOOKING_COM
+  EXPEDIA
+  AIRBNB
+  AGENT
+  PHONE
+  WALK_IN
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  bookingNumber   String        @unique
+  
+  // Guest Information
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  
+  // Resort
+  resortId        String
+  resort          Resort        @relation(fields: [resortId], references: [id])
+  
+  // Dates
+  checkInDate     DateTime
+  checkOutDate    DateTime
+  nights          Int
+  
+  // Guests
+  adults          Int           @default(1)
+  children        Int           @default(0)
+  
+  // Pricing
+  subtotal        Decimal       @db.Decimal(10, 2)
+  taxAmount       Decimal       @db.Decimal(10, 2)
+  discountAmount  Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount     Decimal       @db.Decimal(10, 2)
+  
+  // Status & Source
+  status          BookingStatus @default(PENDING)
+  source          BookingSource @default(DIRECT)
+  
+  // Additional Info
+  specialRequests String?       @db.Text
+  notes           String?       @db.Text
+  
+  // Timestamps
+  confirmedAt     DateTime?
+  checkedInAt     DateTime?
+  checkedOutAt    DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  rooms           BookingRoom[]
+  payments        Payment[]
+  charges         Charge[]
+  review          Review?
+
+  @@index([userId])
+  @@index([resortId])
+  @@index([status])
+  @@index([checkInDate])
+  @@index([checkOutDate])
+  @@map("bookings")
+}
+
+model BookingRoom {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id])
+  
+  pricePerNight Decimal @db.Decimal(10, 2)
+  
+  createdAt   DateTime @default(now())
+
+  @@index([bookingId])
+  @@index([roomId])
+  @@map("booking_rooms")
+}
+
+// ============================================
+// PAYMENT SYSTEM
+// ============================================
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  PAYPAL
+  BANK_TRANSFER
+  CASH
+  STRIPE
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  bookingId       String
+  booking         Booking       @relation(fields: [bookingId], references: [id])
+  
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("USD")
+  
+  method          PaymentMethod
+  status          PaymentStatus @default(PENDING)
+  
+  // Payment Gateway
+  stripePaymentId String?       @unique
+  stripeChargeId  String?
+  
+  // Transaction Details
+  transactionId   String?       @unique
+  receiptUrl      String?
+  
+  // Refund
+  refundAmount    Decimal?      @db.Decimal(10, 2)
+  refundedAt      DateTime?
+  
+  failureReason   String?       @db.Text
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([bookingId])
+  @@index([userId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ============================================
+// ADDITIONAL CHARGES (POS)
+// ============================================
+
+enum ChargeType {
+  ROOM_SERVICE
+  RESTAURANT
+  SPA
+  MINIBAR
+  LAUNDRY
+  ACTIVITY
+  OTHER
+}
+
+model Charge {
+  id          String     @id @default(uuid())
+  bookingId   String
+  booking     Booking    @relation(fields: [bookingId], references: [id])
+  
+  type        ChargeType
+  description String
+  amount      Decimal    @db.Decimal(10, 2)
+  quantity    Int        @default(1)
+  
+  isPaid      Boolean    @default(false)
+  
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([bookingId])
+  @@map("charges")
+}
+
+// ============================================
+// HOUSEKEEPING MANAGEMENT
+// ============================================
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model HousekeepingTask {
+  id          String       @id @default(uuid())
+  roomId      String
+  room        Room         @relation(fields: [roomId], references: [id])
+  
+  assignedTo  String?
+  staff       StaffProfile? @relation(fields: [assignedTo], references: [id])
+  
+  taskType    String       // "Daily Cleaning", "Checkout Cleaning", "Deep Clean"
+  status      TaskStatus   @default(PENDING)
+  priority    TaskPriority @default(MEDIUM)
+  
+  notes       String?      @db.Text
+  
+  scheduledFor DateTime
+  startedAt   DateTime?
+  completedAt DateTime?
+  
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([roomId])
+  @@index([assignedTo])
+  @@index([status])
+  @@map("housekeeping_tasks")
+}
+
+// ============================================
+// MAINTENANCE MANAGEMENT
+// ============================================
+
+model MaintenanceRequest {
+  id          String       @id @default(uuid())
+  roomId      String
+  room        Room         @relation(fields: [roomId], references: [id])
+  
+  assignedTo  String?
+  staff       StaffProfile? @relation(fields: [assignedTo], references: [id])
+  
+  title       String
+  description String       @db.Text
+  status      TaskStatus   @default(PENDING)
+  priority    TaskPriority @default(MEDIUM)
+  
+  reportedBy  String?
+  
+  estimatedCost Decimal?   @db.Decimal(10, 2)
+  actualCost    Decimal?   @db.Decimal(10, 2)
+  
+  scheduledFor DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([roomId])
+  @@index([assignedTo])
+  @@index([status])
+  @@map("maintenance_requests")
+}
+
+// ============================================
+// DINING & EXPERIENCES
+// ============================================
+
+model Dining {
+  id          String   @id @default(uuid())
+  resortId    String
+  resort      Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  
+  name        String
+  type        String   // "Fine Dining", "Casual", "Bar", etc.
+  description String   @db.Text
+  image       String
+  
+  cuisine     String?
+  openingHours String? @db.Text // JSON
+  
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([resortId])
+  @@map("dining")
+}
+
+model Experience {
+  id          String   @id @default(uuid())
+  resortId    String
+  resort      Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
+  
+  name        String
+  category    String   // "SPA", "ADVENTURE", "WELLNESS", etc.
+  description String   @db.Text
+  image       String
+  
+  duration    String?
+  price       Decimal? @db.Decimal(10, 2)
+  
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([resortId])
+  @@map("experiences")
+}
+
+// ============================================
+// REVIEWS & RATINGS
+// ============================================
+
+model Review {
+  id          String   @id @default(uuid())
+  bookingId   String   @unique
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  resortId    String
+  resort      Resort   @relation(fields: [resortId], references: [id])
+  
+  rating      Int      // 1-5
+  title       String?
+  comment     String?  @db.Text
+  
+  // Detailed Ratings
+  cleanlinessRating Int?
+  serviceRating     Int?
+  locationRating    Int?
+  valueRating       Int?
+  
+  isPublished Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([resortId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+// ============================================
+// JOURNAL/BLOG
+// ============================================
+
+model Article {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  
+  title       String
+  category    String
+  description String   @db.Text
+  content     String   @db.LongText
+  image       String
+  
+  authorId    String?
+  readTime    String   @default("5 MIN READ")
+  
+  isPublished Boolean  @default(false)
+  publishedAt DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+  @@index([category])
+  @@map("articles")
+}
+
+// ============================================
+// OFFERS & PROMOTIONS
+// ============================================
+
+model Offer {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  
+  title       String
+  description String   @db.Text
+  
+  discountType String  // "PERCENTAGE", "FIXED"
+  discountValue Decimal @db.Decimal(10, 2)
+  
+  minNights   Int?
+  minAmount   Decimal? @db.Decimal(10, 2)
+  
+  validFrom   DateTime
+  validUntil  DateTime
+  
+  maxUses     Int?
+  usedCount   Int      @default(0)
+  
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([code])
+  @@map("offers")
+}

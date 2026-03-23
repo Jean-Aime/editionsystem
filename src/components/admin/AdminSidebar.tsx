@@ -1,6 +1,7 @@
 "use client";
 
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { 
   LayoutDashboard, 
   Palmtree, 
@@ -8,7 +9,8 @@ import {
   FileText, 
   Settings, 
   LogOut,
-  ChevronRight
+  ChevronRight,
+  User
 } from 'lucide-react';
 
 const menuItems = [
@@ -20,6 +22,13 @@ const menuItems = [
 
 const AdminSidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/admin/login');
+  };
 
   return (
     <aside className="w-64 bg-stone-950 text-white h-screen sticky top-0 flex flex-col border-r border-stone-800">
@@ -56,6 +65,25 @@ const AdminSidebar = () => {
       </nav>
 
       <div className="p-6 border-t border-stone-800 space-y-4">
+        {/* User Info */}
+        {user && (
+          <div className="px-4 py-3 bg-stone-900 rounded-sm">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-8 h-8 bg-stone-800 rounded-full flex items-center justify-center">
+                <User size={16} className="text-stone-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-montserrat text-white truncate">
+                  {user.firstName} {user.lastName}
+                </p>
+                <p className="text-[9px] font-montserrat text-stone-500 uppercase tracking-wider">
+                  {user.role.replace('_', ' ')}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <Link
           to="/admin/settings"
           className="flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-white transition-colors"
@@ -63,7 +91,10 @@ const AdminSidebar = () => {
           <Settings size={18} />
           <span className="text-xs font-montserrat tracking-widest uppercase">Settings</span>
         </Link>
-        <button className="w-full flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-red-400 transition-colors">
+        <button 
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-red-400 transition-colors"
+        >
           <LogOut size={18} />
           <span className="text-xs font-montserrat tracking-widest uppercase">Sign Out</span>
         </button>

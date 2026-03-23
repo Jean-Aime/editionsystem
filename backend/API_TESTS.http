@@ -1,0 +1,186 @@
+# API Testing Examples
+# Use with REST Client VS Code extension or Postman
+
+### Variables
+@baseUrl = http://localhost:5000/api
+@token = YOUR_JWT_TOKEN_HERE
+
+### Health Check
+GET {{baseUrl}}/health
+
+### ============================================
+### AUTHENTICATION
+### ============================================
+
+### Register New User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123",
+  "firstName": "Test",
+  "lastName": "User",
+  "phone": "+1234567890",
+  "role": "GUEST"
+}
+
+### Login Admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@editionsystem.com",
+  "password": "admin123"
+}
+
+### Login Guest
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "guest@example.com",
+  "password": "guest123"
+}
+
+### Get Profile (Protected)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+
+### Update Profile (Protected)
+PUT {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Updated",
+  "lastName": "Name",
+  "phone": "+9876543210"
+}
+
+### ============================================
+### RESORTS
+### ============================================
+
+### Get All Resorts
+GET {{baseUrl}}/resorts
+
+### Get Resorts by Region
+GET {{baseUrl}}/resorts?region=INDIAN OCEAN
+
+### Get Resort by Slug
+GET {{baseUrl}}/resorts/reethi-rah-maldives
+
+### Create Resort (Admin Only)
+POST {{baseUrl}}/resorts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "slug": "test-resort",
+  "name": "Test Resort",
+  "location": "Test Location",
+  "country": "Test Country",
+  "region": "EUROPE",
+  "category": "LUXURY",
+  "description": "A beautiful test resort",
+  "image": "https://example.com/image.jpg",
+  "city": "Test City",
+  "phone": "+1234567890",
+  "email": "test@resort.com",
+  "taxRate": 10
+}
+
+### ============================================
+### BOOKINGS
+### ============================================
+
+### Check Availability
+GET {{baseUrl}}/bookings/availability?resortId=RESORT_ID&checkInDate=2026-06-01&checkOutDate=2026-06-05&adults=2&children=0
+
+### Create Booking (Protected)
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "resortId": "RESORT_ID_HERE",
+  "roomIds": ["ROOM_ID_1", "ROOM_ID_2"],
+  "checkInDate": "2026-06-01",
+  "checkOutDate": "2026-06-05",
+  "adults": 2,
+  "children": 0,
+  "specialRequests": "Late check-in please"
+}
+
+### Get My Bookings (Protected)
+GET {{baseUrl}}/bookings/my-bookings
+Authorization: Bearer {{token}}
+
+### Get Booking by ID (Protected)
+GET {{baseUrl}}/bookings/BOOKING_ID
+Authorization: Bearer {{token}}
+
+### Get All Bookings (Admin Only)
+GET {{baseUrl}}/bookings
+Authorization: Bearer {{token}}
+
+### Get Bookings by Status (Admin Only)
+GET {{baseUrl}}/bookings?status=CONFIRMED
+Authorization: Bearer {{token}}
+
+### Update Booking Status (Admin Only)
+PATCH {{baseUrl}}/bookings/BOOKING_ID/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### ============================================
+### PAYMENTS
+### ============================================
+
+### Create Payment Intent (Protected)
+POST {{baseUrl}}/payments/create-intent
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bookingId": "BOOKING_ID_HERE"
+}
+
+### Confirm Payment (Protected)
+POST {{baseUrl}}/payments/confirm
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "paymentId": "PAYMENT_ID_HERE",
+  "stripePaymentId": "pi_xxxxxxxxxxxxx"
+}
+
+### Get Payments by Booking (Protected)
+GET {{baseUrl}}/payments/booking/BOOKING_ID
+Authorization: Bearer {{token}}
+
+### Refund Payment (Admin Only)
+POST {{baseUrl}}/payments/PAYMENT_ID/refund
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 100.00,
+  "reason": "requested_by_customer"
+}
+
+### ============================================
+### NOTES
+### ============================================
+
+# 1. Replace {{token}} with actual JWT token from login response
+# 2. Replace RESORT_ID, ROOM_ID, BOOKING_ID, PAYMENT_ID with actual IDs
+# 3. Get IDs from Prisma Studio: npm run prisma:studio
+# 4. Admin endpoints require ADMIN, SUPER_ADMIN, or MANAGER role
+# 5. All dates should be in ISO format: YYYY-MM-DD
