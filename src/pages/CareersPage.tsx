@@ -13,7 +13,7 @@ export default function CareersPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative w-full h-[70vh] overflow-hidden">
+      <section className="relative w-full h-screen overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&h=800&fit=crop"
           alt="Careers at Mpho Editions"

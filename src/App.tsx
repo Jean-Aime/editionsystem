@@ -47,17 +47,38 @@ function ScrollToTop() {
   return null
 }
 
-const NO_SPACER_ROUTES = ['/', '/journal', '/admin/login']
+const HERO_ROUTES = [
+  '/', 
+  '/resorts', 
+  '/curated', 
+  '/our-story', 
+  '/journal', 
+  '/experiences', 
+  '/offers', 
+  '/contact', 
+  '/sustainability', 
+  '/private-homes', 
+  '/weddings', 
+  '/loyalty', 
+  '/careers', 
+  '/press', 
+  '/faqs', 
+  '/gift-cards'
+]
 
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
   const isBooking = pathname.includes('/book')
-  const needsSpacer = !NO_SPACER_ROUTES.includes(pathname) && !isAdmin && !isBooking
+  const isResortDetail = pathname.startsWith('/resorts/') && !isBooking
+  const isArticleDetail = pathname.startsWith('/journal/')
+  
+  const hasHero = HERO_ROUTES.includes(pathname) || isResortDetail || isArticleDetail
+  const needsSpacer = !hasHero && !isAdmin && !isBooking && pathname !== '/admin/login'
   
   return (
     <>
-      {/* Spacer to push content below fixed navbar on standard pages */}
+      {/* Spacer to push content below fixed navbar only on pages WITHOUT a hero */}
       {needsSpacer && <div className="h-[104px]" aria-hidden="true" />}
       {children}
     </>

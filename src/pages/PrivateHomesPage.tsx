@@ -13,7 +13,7 @@ export default function PrivateHomesPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative w-full h-[70vh] overflow-hidden">
+      <section className="relative w-full h-screen overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&h=900&fit=crop"
           alt="Mpho Editions Private Homes"

@@ -23,7 +23,7 @@ export default function SustainabilityPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative w-full h-[70vh] overflow-hidden">
+      <section className="relative w-full h-screen overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&h=900&fit=crop"
           alt="Sustainability at Mpho Editions"

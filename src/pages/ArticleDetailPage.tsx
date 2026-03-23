@@ -31,7 +31,7 @@ export default function ArticleDetailPage() {
   return (
     <div className="w-full">
       {/* Hero image */}
-      <section className="relative w-full h-[75vh] overflow-hidden">
+      <section className="relative w-full h-screen overflow-hidden">
         <img
           src={article.image.replace('w=600&h=400', 'w=1600&h=900').replace('w=800&h=560', 'w=1600&h=900')}
           alt={article.title}

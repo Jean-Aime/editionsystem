@@ -10,6 +10,25 @@ const navLinks = [
   { label: 'OUR STORY', path: '/our-story' },
 ]
 
+const HERO_ROUTES = [
+  '/', 
+  '/resorts', 
+  '/curated', 
+  '/our-story', 
+  '/journal', 
+  '/experiences', 
+  '/offers', 
+  '/contact', 
+  '/sustainability', 
+  '/private-homes', 
+  '/weddings', 
+  '/loyalty', 
+  '/careers', 
+  '/press', 
+  '/faqs', 
+  '/gift-cards'
+]
+
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -18,7 +37,9 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const isHome = location.pathname === '/'
+  const isResortDetail = location.pathname.startsWith('/resorts/') && !location.pathname.includes('/book')
+  const isArticleDetail = location.pathname.startsWith('/journal/')
+  const hasHero = HERO_ROUTES.includes(location.pathname) || isResortDetail || isArticleDetail
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 60)
@@ -40,7 +61,7 @@ export default function Navbar() {
     }
   }
 
-  const transparent = isHome && !scrolled
+  const transparent = hasHero && !scrolled
   const textColor = transparent ? 'text-white' : 'text-gray-900'
   const borderColor = transparent ? 'border-white' : 'border-gray-800'
 

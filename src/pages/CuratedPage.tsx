@@ -18,7 +18,7 @@ export default function CuratedPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative w-full h-[70vh] overflow-hidden">
+      <section className="relative w-full h-screen overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=1600&h=900&fit=crop"
           alt="Curated for You"

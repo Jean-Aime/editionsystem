@@ -23,7 +23,7 @@ export default function LoyaltyPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative w-full h-[70vh] overflow-hidden">
+      <section className="relative w-full h-screen overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&h=900&fit=crop"
           alt="Editions Circle Loyalty Programme"
