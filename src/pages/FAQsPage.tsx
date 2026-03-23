@@ -3,30 +3,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import FadeIn from '../components/FadeIn'
 
 const faqs = [
   {
     category: 'Reservations',
     questions: [
-      { q: 'How do I make a reservation?', a: 'You can book directly through our website by selecting your desired resort and dates, or by contacting our global reservations team at +1 (800) 123-4567.' },
-      { q: 'What is your cancellation policy?', a: 'Cancellation policies vary by resort and rate type. Generally, cancellations made 30 days prior to arrival are fully refundable. Please check your specific booking terms for details.' },
-      { q: 'Do you offer airport transfers?', a: 'Yes, all Mpho Editions resorts offer private airport transfers. Depending on the location, this may be via luxury car, speedboat, or seaplane.' }
+      { q: 'How do I make a reservation?', a: 'You can book directly through our website by selecting your desired resort and dates.' },
     ]
   },
-  {
-    category: 'Experiences',
-    questions: [
-      { q: 'Can I book experiences before I arrive?', a: 'Absolutely. We encourage guests to book spa treatments, dining experiences, and excursions in advance through our pre-arrival concierge service.' },
-      { q: 'Are your resorts family-friendly?', a: 'Most of our resorts are family-friendly and feature our signature KidsOnly club. However, some properties or specific areas within resorts may be adults-only to ensure tranquility.' }
-    ]
-  },
-  {
-    category: 'Sustainability',
-    questions: [
-      { q: 'How do you support local communities?', a: 'We prioritize local employment, source ingredients from nearby producers, and fund community projects in education and healthcare through our sustainability foundation.' },
-      { q: 'Are your resorts plastic-free?', a: 'We have eliminated single-use plastics across all our resorts, including straws, bottles, and bathroom amenities.' }
-    ]
-  }
 ];
 
 export default function FAQsPage() {
@@ -35,18 +20,34 @@ export default function FAQsPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="bg-stone-50 py-24 px-6 border-b border-stone-100">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Support</p>
-          <h1 className="font-cormorant text-6xl md:text-7xl font-light text-gray-900 mb-8">Frequently Asked Questions</h1>
-          <div className="relative max-w-md mx-auto">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
-            <input 
-              type="text" 
-              placeholder="Search for answers..." 
-              className="w-full border border-stone-200 pl-12 pr-4 py-4 text-xs font-montserrat outline-none focus:border-stone-900 bg-white"
-            />
-          </div>
+      <section className="relative w-full h-[70vh] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1600&h=900&fit=crop"
+          alt="FAQs"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
+          <FadeIn delay={0.2}>
+            <p className="text-xs font-montserrat tracking-widest mb-5 opacity-60 uppercase">
+              Support
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.4}>
+            <h1 className="font-cormorant text-5xl md:text-7xl font-light leading-tight mb-6">
+              Frequently Asked Questions
+            </h1>
+          </FadeIn>
+          <FadeIn delay={0.6}>
+            <div className="relative max-w-md mx-auto w-full">
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
+              <input 
+                type="text" 
+                placeholder="Search for answers..." 
+                className="w-full border border-white/20 pl-12 pr-4 py-4 text-xs font-montserrat outline-none focus:border-white bg-white/10 backdrop-blur-sm text-white placeholder:text-white/50"
+              />
+            </div>
+          </FadeIn>
         </div>
       </section>
 
@@ -81,17 +82,6 @@ export default function FAQsPage() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Contact CTA */}
-      <section className="bg-stone-900 py-24 px-6 text-center">
-        <h2 className="font-cormorant text-4xl md:text-5xl font-light text-white mb-6">Still Have Questions?</h2>
-        <p className="text-sm font-montserrat text-stone-400 leading-relaxed max-w-md mx-auto mb-10">
-          Our team is available 24/7 to assist you with any inquiries.
-        </p>
-        <Link to="/contact" className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white text-white px-10 py-4 hover:bg-white hover:text-gray-900 transition-all uppercase">
-          Contact Us
-        </Link>
       </section>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { Link } from 'react-router-dom';
 import { Leaf, Globe, Users } from 'lucide-react';
+import FadeIn from '../components/FadeIn'
 
 const pillars = [
   {
@@ -16,12 +17,6 @@ const pillars = [
     description: 'True luxury is rooted in genuine human connection. We partner with local communities to provide education, healthcare, and sustainable livelihoods, ensuring that our presence brings lasting positive impact.',
     image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&h=600&fit=crop'
   },
-  {
-    icon: Globe,
-    title: 'Conscious Operations',
-    description: 'We strive for zero-waste operations and carbon neutrality. Our resorts utilize renewable energy, eliminate single-use plastics, and source ingredients from our own organic gardens and local producers.',
-    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&h=600&fit=crop'
-  }
 ];
 
 export default function SustainabilityPage() {
@@ -34,13 +29,23 @@ export default function SustainabilityPage() {
           alt="Sustainability at Mpho Editions"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/30" />
+        <div className="absolute inset-0 bg-black/55" />
         <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
-          <p className="text-[10px] font-montserrat tracking-[0.3em] mb-4 uppercase">Our Commitment</p>
-          <h1 className="font-cormorant text-6xl md:text-8xl font-light leading-none mb-6">Extraordinary<br />Responsibility</h1>
-          <p className="text-sm font-montserrat text-white/80 leading-relaxed max-w-xl">
-            Protecting the world's most fragile and beautiful places is not just our duty — it is our purpose.
-          </p>
+          <FadeIn delay={0.2}>
+            <p className="text-xs font-montserrat tracking-widest mb-5 opacity-60 uppercase">
+              Our Commitment
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.4}>
+            <h1 className="font-cormorant text-5xl md:text-7xl font-light leading-tight mb-6">
+              Extraordinary Responsibility
+            </h1>
+          </FadeIn>
+          <FadeIn delay={0.6}>
+            <p className="text-sm font-montserrat text-white/75 leading-relaxed max-w-xl mx-auto">
+              Protecting the world's most fragile and beautiful places is not just our duty — it is our purpose.
+            </p>
+          </FadeIn>
         </div>
       </section>
 
@@ -51,7 +56,7 @@ export default function SustainabilityPage() {
         </h2>
         <div className="w-12 h-px bg-stone-300 mx-auto mb-8" />
         <p className="text-sm font-montserrat text-stone-600 leading-relaxed max-w-2xl mx-auto">
-          At Mpho Editions, sustainability is woven into the very fabric of our hospitality. It informs how we build, how we serve, and how we engage with the world. We believe that luxury and responsibility are not mutually exclusive, but rather deeply interdependent.
+          At Mpho Editions, sustainability is woven into the very fabric of our hospitality. It informs how we build, how we serve, and how we engage with the world.
         </p>
       </section>
 
@@ -68,44 +73,12 @@ export default function SustainabilityPage() {
               <div className="flex-1 space-y-6">
                 <pillar.icon size={32} className="text-stone-400" />
                 <h3 className="font-cormorant text-4xl font-light text-gray-900 uppercase tracking-wide">{pillar.title}</h3>
-                <p className="text-sm font-montserrat text-stone-600 leading-relaxed">
-                  {pillar.description}
-                </p>
-                <Link to="#" className="inline-block text-[10px] font-montserrat tracking-widest text-gray-900 border-b border-gray-900 pb-1 hover:opacity-60 transition-opacity uppercase">
-                  Learn More
-                </Link>
+                <p className="text-sm font-montserrat text-stone-600 leading-relaxed">{pillar.description}</p>
+                <Link to="#" className="inline-block text-[10px] font-montserrat tracking-widest text-gray-900 border-b border-gray-900 pb-1 uppercase">Learn More</Link>
               </div>
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Impact Stats */}
-      <section className="bg-stone-900 py-24 px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
-          {[
-            { label: 'Coral Colonies Planted', value: '12,000+' },
-            { label: 'Single-Use Plastic Free', value: '100%' },
-            { label: 'Renewable Energy', value: '65%' },
-            { label: 'Local Employment', value: '85%' },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <p className="font-cormorant text-4xl text-white mb-2">{stat.value}</p>
-              <p className="text-[10px] font-montserrat tracking-widest text-stone-500 uppercase">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="py-24 px-6 text-center bg-stone-50">
-        <h2 className="font-cormorant text-4xl md:text-5xl font-light text-gray-900 mb-6">Join Our Journey</h2>
-        <p className="text-sm font-montserrat text-stone-600 leading-relaxed max-w-md mx-auto mb-10">
-          Discover how you can contribute to our conservation efforts during your next stay.
-        </p>
-        <Link to="/resorts" className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest bg-gray-900 text-white px-10 py-4 hover:bg-stone-800 transition-all uppercase">
-          Explore Resorts
-        </Link>
       </section>
     </div>
   );

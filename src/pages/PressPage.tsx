@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText, Download, Mail, ExternalLink } from 'lucide-react';
+import FadeIn from '../components/FadeIn'
 
 const news = [
   {
@@ -9,31 +10,35 @@ const news = [
     category: 'Awards',
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=420&fit=crop'
   },
-  {
-    date: 'February 28, 2026',
-    title: 'Announcing Our Newest Destination: Mpho Editions Aesthesis',
-    category: 'Expansion',
-    image: 'https://images.unsplash.com/photo-1530841377377-3ff06c0ca713?w=600&h=420&fit=crop'
-  },
-  {
-    date: 'January 12, 2026',
-    title: 'Mpho Editions Commits to 100% Renewable Energy by 2030',
-    category: 'Sustainability',
-    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&h=420&fit=crop'
-  }
 ];
 
 export default function PressPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="bg-stone-50 py-24 px-6 border-b border-stone-100">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Media Center</p>
-          <h1 className="font-cormorant text-6xl md:text-7xl font-light text-gray-900 mb-6">Press & News</h1>
-          <p className="text-sm font-montserrat text-stone-600 leading-relaxed max-w-xl mx-auto">
-            The latest stories, announcements, and media assets from the world of Mpho Editions.
-          </p>
+      <section className="relative w-full h-[70vh] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1600&h=900&fit=crop"
+          alt="Press & News"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
+          <FadeIn delay={0.2}>
+            <p className="text-xs font-montserrat tracking-widest mb-5 opacity-60 uppercase">
+              Media Center
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.4}>
+            <h1 className="font-cormorant text-5xl md:text-7xl font-light leading-tight mb-6">
+              Press & News
+            </h1>
+          </FadeIn>
+          <FadeIn delay={0.6}>
+            <p className="text-sm font-montserrat text-white/75 leading-relaxed max-w-xl mx-auto">
+              The latest stories, announcements, and media assets from the world of Mpho Editions.
+            </p>
+          </FadeIn>
         </div>
       </section>
 
@@ -53,47 +58,6 @@ export default function PressPage() {
               </button>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Media Kit */}
-      <section className="bg-stone-950 text-white py-24 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
-          <div>
-            <h2 className="font-cormorant text-4xl md:text-5xl font-light mb-6 uppercase tracking-wide">Media Kit</h2>
-            <p className="text-sm font-montserrat text-stone-400 leading-relaxed mb-10">
-              Download our comprehensive media kit, including high-resolution brand assets, resort photography, and executive biographies.
-            </p>
-            <div className="space-y-4">
-              {[
-                { label: 'Brand Guidelines & Logos', size: '12 MB' },
-                { label: 'Resort Photography Collection', size: '245 MB' },
-                { label: 'Executive Biographies', size: '4 MB' },
-                { label: 'Sustainability Report 2025', size: '8 MB' },
-              ].map((file) => (
-                <div key={file.label} className="flex items-center justify-between p-4 border border-stone-800 hover:bg-stone-900 transition-colors cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <FileText size={18} className="text-stone-500" />
-                    <span className="text-xs font-montserrat tracking-widest uppercase">{file.label}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-stone-500">
-                    <span className="text-[10px] font-montserrat">{file.size}</span>
-                    <Download size={14} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="bg-stone-900 p-12 border border-stone-800">
-            <Mail size={32} className="text-stone-500 mb-6" />
-            <h3 className="font-cormorant text-3xl font-light mb-4 uppercase tracking-wide">Media Inquiries</h3>
-            <p className="text-sm font-montserrat text-stone-400 leading-relaxed mb-8">
-              For all press inquiries, interview requests, or filming permissions, please contact our global communications team.
-            </p>
-            <a href="mailto:press@mphoeditions.com" className="text-lg font-cormorant text-white border-b border-white pb-1 hover:opacity-60 transition-opacity">
-              press@mphoeditions.com
-            </a>
-          </div>
         </div>
       </section>
     </div>

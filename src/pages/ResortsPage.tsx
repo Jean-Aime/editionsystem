@@ -1,8 +1,11 @@
+"use client";
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ResortCard from '../components/ResortCard'
 import { resorts } from '../data/resorts'
 import { SlidersHorizontal, X } from 'lucide-react'
+import FadeIn from '../components/FadeIn'
 
 const regions = ['ALL', 'AFRICA', 'ASIA', 'CARIBBEAN', 'INDIAN OCEAN', 'MIDDLE EAST', 'EUROPE', 'AMERICAS']
 const categories = ['ALL', 'ISLAND ESCAPE', 'BEACHFRONT RESORT', 'WILDERNESS RETREAT', 'CITY & NATURE', 'URBAN OASIS', 'COASTAL HIDEAWAY', 'FOREST RETREAT', 'WILDLIFE SANCTUARY', 'JUNGLE RETREAT']
@@ -26,32 +29,29 @@ export default function ResortsPage() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative w-full h-[55vh] overflow-hidden">
+      <section className="relative w-full h-[70vh] overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1600&h=700&fit=crop"
+          src="https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1600&h=900&fit=crop"
           alt="Mpho Editions Resorts"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/60" />
-        <div className="relative z-10 flex flex-col items-center justify-end h-full text-center text-white pb-14 px-6">
-          <p
-            className="text-xs font-montserrat tracking-widest mb-3 opacity-75 uppercase"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            Our Collection
-          </p>
-          <h1
-            className="font-cormorant text-5xl md:text-6xl font-light leading-tight mb-3"
-            style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          >
-            Extraordinary Resorts
-          </h1>
-          <p
-            className="text-sm font-montserrat text-white/80 leading-relaxed max-w-lg"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            Sixteen singular destinations. Six continents. One unwavering standard of excellence.
-          </p>
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
+          <FadeIn delay={0.2}>
+            <p className="text-xs font-montserrat tracking-widest mb-5 opacity-60 uppercase">
+              Our Collection
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.4}>
+            <h1 className="font-cormorant text-5xl md:text-7xl font-light leading-tight mb-6">
+              Extraordinary Resorts
+            </h1>
+          </FadeIn>
+          <FadeIn delay={0.6}>
+            <p className="text-sm font-montserrat text-white/75 leading-relaxed max-w-lg mx-auto">
+              Sixteen singular destinations. Six continents. One unwavering standard of excellence.
+            </p>
+          </FadeIn>
         </div>
       </section>
 
@@ -185,42 +185,8 @@ export default function ResortsPage() {
             >
               CLEAR ALL FILTERS
             </button>
-            <div className="mt-10">
-              <Link
-                to="/no-results"
-                className="text-xs font-montserrat tracking-widest text-stone-400 hover:text-gray-700 underline"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
-                View our Sorry page
-              </Link>
-            </div>
           </div>
         )}
-      </section>
-
-      {/* Bottom CTA */}
-      <section className="relative w-full h-80 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1530841377377-3ff06c0ca713?w=1600&h=500&fit=crop"
-          alt="Explore more"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
-          <h3
-            className="font-cormorant text-4xl font-light mb-5"
-            style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          >
-            Not Sure Where to Begin?
-          </h3>
-          <Link
-            to="/curated"
-            className="text-xs font-montserrat tracking-widest border border-white px-8 py-3 hover:bg-white hover:text-gray-900 transition-all duration-300"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            LET US CURATE FOR YOU
-          </Link>
-        </div>
       </section>
     </div>
   )

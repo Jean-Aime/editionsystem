@@ -1,7 +1,10 @@
+"use client";
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ResortCard from '../components/ResortCard'
 import { resorts } from '../data/resorts'
+import FadeIn from '../components/FadeIn'
 
 const regions = ['ALL', 'AFRICA', 'ASIA', 'CARIBBEAN', 'INDIAN OCEAN', 'MIDDLE EAST', 'EUROPE', 'AMERICAS']
 
@@ -14,7 +17,34 @@ export default function CuratedPage() {
 
   return (
     <div className="w-full">
-      {/* Region filter tabs — right at the top, matches Image 1 layout */}
+      {/* Hero */}
+      <section className="relative w-full h-[70vh] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=1600&h=900&fit=crop"
+          alt="Curated for You"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
+          <FadeIn delay={0.2}>
+            <p className="text-xs font-montserrat tracking-widest mb-5 opacity-60 uppercase">
+              Handpicked for You
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.4}>
+            <h1 className="font-cormorant text-5xl md:text-7xl font-light leading-tight mb-6">
+              Curated Just for You
+            </h1>
+          </FadeIn>
+          <FadeIn delay={0.6}>
+            <p className="text-sm font-montserrat text-white/75 leading-relaxed max-w-lg mx-auto">
+              Each Mpho Editions resort is a destination unto itself — a rare convergence of spectacular nature, extraordinary architecture, and unmatched personal service.
+            </p>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* Region filter tabs */}
       <div className="w-full border-b border-gray-200 bg-white sticky top-[104px] z-30">
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-6 py-4 overflow-x-auto">
           {regions.map((region) => (
@@ -33,60 +63,6 @@ export default function CuratedPage() {
           ))}
         </div>
       </div>
-
-      {/* Page heading */}
-      <div className="py-10 text-center px-6 max-w-3xl mx-auto">
-        <p
-          className="text-xs font-montserrat tracking-widest text-stone-500 mb-3 uppercase"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Handpicked for You
-        </p>
-        <h1
-          className="font-cormorant text-5xl md:text-6xl font-light text-gray-900 mb-5 leading-tight"
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
-        >
-          Curated Just for You
-        </h1>
-        <p
-          className="text-sm font-montserrat text-stone-600 leading-relaxed max-w-2xl mx-auto"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Each Mpho Editions resort is a destination unto itself — a rare convergence of spectacular nature,
-          extraordinary architecture, and unmatched personal service. These are the places we have selected just for you.
-        </p>
-      </div>
-
-      {/* Hero banner image */}
-      <section className="w-full h-[480px] overflow-hidden relative">
-        <img
-          src="https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=1600&h=700&fit=crop"
-          alt="Mpho Editions Winter Escape"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-        <div className="absolute bottom-10 left-10 text-white">
-          <p
-            className="text-xs font-montserrat tracking-widest mb-2 opacity-80 uppercase"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            Featured Escape
-          </p>
-          <h2
-            className="font-cormorant text-4xl font-light leading-tight mb-4"
-            style={{ fontFamily: "'Cormorant Garamond', serif" }}
-          >
-            Unmissable Winter &amp;<br />Snow Weekends
-          </h2>
-          <Link
-            to="#"
-            className="text-xs font-montserrat tracking-widest border border-white px-6 py-2 hover:bg-white hover:text-gray-900 transition-all duration-200 inline-block"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            EXPLORE MORE
-          </Link>
-        </div>
-      </section>
 
       {/* Resort grid */}
       <section className="max-w-7xl mx-auto px-6 py-16">
