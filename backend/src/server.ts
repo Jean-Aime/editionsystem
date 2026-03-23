@@ -9,6 +9,8 @@ import authRoutes from './routes/authRoutes';
 import resortRoutes from './routes/resortRoutes';
 import bookingRoutes from './routes/bookingRoutes';
 import paymentRoutes from './routes/paymentRoutes';
+import userRoutes from './routes/userRoutes';
+import articleRoutes from './routes/articleRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -51,6 +53,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/resorts', resortRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/articles', articleRoutes);
 
 // ============================================
 // ERROR HANDLING

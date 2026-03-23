@@ -40,6 +40,9 @@ import AdminJournalForm from './pages/admin/AdminJournalForm'
 import AdminExperiences from './pages/admin/AdminExperiences'
 import AdminSettings from './pages/admin/AdminSettings'
 import AdminLogin from './pages/admin/AdminLogin'
+import AdminUsers from './pages/admin/AdminUsers'
+import AdminPayments from './pages/admin/AdminPayments'
+import AdminTestPage from './pages/admin/AdminTestPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -128,11 +131,14 @@ function AppRoutes() {
             {/* Admin Routes - Protected */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminOverview /></ProtectedRoute>} />
+            <Route path="/admin/test" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminTestPage /></ProtectedRoute>} />
             <Route path="/admin/resorts" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminResorts /></ProtectedRoute>} />
             <Route path="/admin/resorts/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
             <Route path="/admin/resorts/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
             <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookings /></ProtectedRoute>} />
             <Route path="/admin/bookings/:id" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookingDetail /></ProtectedRoute>} />
+            <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminUsers /></ProtectedRoute>} />
+            <Route path="/admin/payments" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminPayments /></ProtectedRoute>} />
             <Route path="/admin/journal" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournal /></ProtectedRoute>} />
             <Route path="/admin/journal/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />
             <Route path="/admin/journal/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />

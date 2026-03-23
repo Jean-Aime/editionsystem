@@ -25,24 +25,24 @@ enum UserRole {
 }
 
 model User {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  password      String
-  firstName     String
-  lastName      String
-  phone         String?
-  role          UserRole @default(GUEST)
-  isActive      Boolean  @default(true)
-  lastLogin     DateTime?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  firstName String
+  lastName  String
+  phone     String?
+  role      UserRole  @default(GUEST)
+  isActive  Boolean   @default(true)
+  lastLogin DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   // Relations
-  bookings      Booking[]
-  guestProfile  GuestProfile?
-  staffProfile  StaffProfile?
-  reviews       Review[]
-  payments      Payment[]
+  bookings     Booking[]
+  guestProfile GuestProfile?
+  staffProfile StaffProfile?
+  reviews      Review[]
+  payments     Payment[]
 
   @@index([email])
   @@index([role])
@@ -50,53 +50,53 @@ model User {
 }
 
 model GuestProfile {
-  id                String   @id @default(uuid())
-  userId            String   @unique
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  dateOfBirth       DateTime?
-  nationality       String?
-  passportNumber    String?
-  address           String?  @db.Text
-  city              String?
-  country           String?
-  postalCode        String?
-  
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dateOfBirth    DateTime?
+  nationality    String?
+  passportNumber String?
+  address        String?   @db.Text
+  city           String?
+  country        String?
+  postalCode     String?
+
   // Preferences
   dietaryRestrictions String? @db.Text
   roomPreferences     String? @db.Text
   specialRequests     String? @db.Text
-  
+
   // Loyalty
-  loyaltyPoints     Int      @default(0)
-  loyaltyTier       String   @default("Silver")
-  isVIP             Boolean  @default(false)
-  
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  loyaltyPoints Int     @default(0)
+  loyaltyTier   String  @default("Silver")
+  isVIP         Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("guest_profiles")
 }
 
 model StaffProfile {
-  id            String   @id @default(uuid())
-  userId        String   @unique
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  employeeId    String   @unique
-  department    String
-  position      String
-  hireDate      DateTime
-  salary        Decimal? @db.Decimal(10, 2)
-  
-  resortId      String?
-  resort        Resort?  @relation(fields: [resortId], references: [id])
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  employeeId String   @unique
+  department String
+  position   String
+  hireDate   DateTime
+  salary     Decimal? @db.Decimal(10, 2)
+
+  resortId String?
+  resort   Resort? @relation(fields: [resortId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Relations
-  assignedTasks HousekeepingTask[]
+  assignedTasks       HousekeepingTask[]
   maintenanceRequests MaintenanceRequest[]
 
   @@index([resortId])
@@ -108,45 +108,45 @@ model StaffProfile {
 // ============================================
 
 model Resort {
-  id                  String   @id @default(uuid())
-  slug                String   @unique
-  name                String
-  location            String
-  country             String
-  region              String
-  category            String
-  description         String   @db.Text
-  image               String
-  
+  id          String @id @default(uuid())
+  slug        String @unique
+  name        String
+  location    String
+  country     String
+  region      String
+  category    String
+  description String @db.Text
+  image       String
+
   // Contact & Address
-  address             String?  @db.Text
-  city                String?
-  postalCode          String?
-  phone               String?
-  email               String?
-  
+  address    String? @db.Text
+  city       String?
+  postalCode String?
+  phone      String?
+  email      String?
+
   // Amenities & Features
-  amenities           String?  @db.Text // JSON array
-  gallery             String?  @db.Text // JSON array
-  sustainabilityFocus String?  @db.Text
-  
+  amenities           String? @db.Text // JSON array
+  gallery             String? @db.Text // JSON array
+  sustainabilityFocus String? @db.Text
+
   // Settings
-  checkInTime         String   @default("15:00")
-  checkOutTime        String   @default("11:00")
-  currency            String   @default("USD")
-  taxRate             Decimal  @default(0) @db.Decimal(5, 2)
-  
-  isActive            Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  checkInTime  String  @default("15:00")
+  checkOutTime String  @default("11:00")
+  currency     String  @default("USD")
+  taxRate      Decimal @default(0) @db.Decimal(5, 2)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Relations
-  rooms               Room[]
-  bookings            Booking[]
-  dining              Dining[]
-  experiences         Experience[]
-  staff               StaffProfile[]
-  reviews             Review[]
+  rooms       Room[]
+  bookings    Booking[]
+  dining      Dining[]
+  experiences Experience[]
+  staff       StaffProfile[]
+  reviews     Review[]
 
   @@index([slug])
   @@index([country])
@@ -167,41 +167,41 @@ enum RoomStatus {
 }
 
 model Room {
-  id              String     @id @default(uuid())
-  resortId        String
-  resort          Resort     @relation(fields: [resortId], references: [id], onDelete: Cascade)
-  
-  roomNumber      String
-  name            String
-  type            String     // Suite, Villa, Standard, etc.
-  size            String     // "241 sqm"
-  description     String     @db.Text
-  image           String
-  
+  id       String @id @default(uuid())
+  resortId String
+  resort   Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  roomNumber  String
+  name        String
+  type        String // Suite, Villa, Standard, etc.
+  size        String // "241 sqm"
+  description String @db.Text
+  image       String
+
   // Capacity
-  maxAdults       Int        @default(2)
-  maxChildren     Int        @default(2)
-  maxOccupancy    Int        @default(4)
-  
+  maxAdults    Int @default(2)
+  maxChildren  Int @default(2)
+  maxOccupancy Int @default(4)
+
   // Pricing
-  basePrice       Decimal    @db.Decimal(10, 2)
-  
+  basePrice Decimal @db.Decimal(10, 2)
+
   // Features & Amenities
-  features        String?    @db.Text // JSON array
-  bedType         String?
-  viewType        String?
-  floor           Int?
-  
+  features String? @db.Text // JSON array
+  bedType  String?
+  viewType String?
+  floor    Int?
+
   // Status
-  status          RoomStatus @default(AVAILABLE)
-  isActive        Boolean    @default(true)
-  
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  status   RoomStatus @default(AVAILABLE)
+  isActive Boolean    @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Relations
-  bookings        BookingRoom[]
-  housekeepingTasks HousekeepingTask[]
+  bookings            BookingRoom[]
+  housekeepingTasks   HousekeepingTask[]
   maintenanceRequests MaintenanceRequest[]
 
   @@unique([resortId, roomNumber])
@@ -234,53 +234,53 @@ enum BookingSource {
 }
 
 model Booking {
-  id              String        @id @default(uuid())
-  bookingNumber   String        @unique
-  
+  id            String @id @default(uuid())
+  bookingNumber String @unique
+
   // Guest Information
-  userId          String
-  user            User          @relation(fields: [userId], references: [id])
-  
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
   // Resort
-  resortId        String
-  resort          Resort        @relation(fields: [resortId], references: [id])
-  
+  resortId String
+  resort   Resort @relation(fields: [resortId], references: [id])
+
   // Dates
-  checkInDate     DateTime
-  checkOutDate    DateTime
-  nights          Int
-  
+  checkInDate  DateTime
+  checkOutDate DateTime
+  nights       Int
+
   // Guests
-  adults          Int           @default(1)
-  children        Int           @default(0)
-  
+  adults   Int @default(1)
+  children Int @default(0)
+
   // Pricing
-  subtotal        Decimal       @db.Decimal(10, 2)
-  taxAmount       Decimal       @db.Decimal(10, 2)
-  discountAmount  Decimal       @default(0) @db.Decimal(10, 2)
-  totalAmount     Decimal       @db.Decimal(10, 2)
-  
+  subtotal       Decimal @db.Decimal(10, 2)
+  taxAmount      Decimal @db.Decimal(10, 2)
+  discountAmount Decimal @default(0) @db.Decimal(10, 2)
+  totalAmount    Decimal @db.Decimal(10, 2)
+
   // Status & Source
-  status          BookingStatus @default(PENDING)
-  source          BookingSource @default(DIRECT)
-  
+  status BookingStatus @default(PENDING)
+  source BookingSource @default(DIRECT)
+
   // Additional Info
-  specialRequests String?       @db.Text
-  notes           String?       @db.Text
-  
+  specialRequests String? @db.Text
+  notes           String? @db.Text
+
   // Timestamps
-  confirmedAt     DateTime?
-  checkedInAt     DateTime?
-  checkedOutAt    DateTime?
-  cancelledAt     DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  confirmedAt  DateTime?
+  checkedInAt  DateTime?
+  checkedOutAt DateTime?
+  cancelledAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   // Relations
-  rooms           BookingRoom[]
-  payments        Payment[]
-  charges         Charge[]
-  review          Review?
+  rooms    BookingRoom[]
+  payments Payment[]
+  charges  Charge[]
+  review   Review?
 
   @@index([userId])
   @@index([resortId])
@@ -291,16 +291,16 @@ model Booking {
 }
 
 model BookingRoom {
-  id          String   @id @default(uuid())
-  bookingId   String
-  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  
-  roomId      String
-  room        Room     @relation(fields: [roomId], references: [id])
-  
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id])
+
   pricePerNight Decimal @db.Decimal(10, 2)
-  
-  createdAt   DateTime @default(now())
+
+  createdAt DateTime @default(now())
 
   @@index([bookingId])
   @@index([roomId])
@@ -330,35 +330,35 @@ enum PaymentMethod {
 }
 
 model Payment {
-  id              String        @id @default(uuid())
-  bookingId       String
-  booking         Booking       @relation(fields: [bookingId], references: [id])
-  
-  userId          String
-  user            User          @relation(fields: [userId], references: [id])
-  
-  amount          Decimal       @db.Decimal(10, 2)
-  currency        String        @default("USD")
-  
-  method          PaymentMethod
-  status          PaymentStatus @default(PENDING)
-  
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("USD")
+
+  method PaymentMethod
+  status PaymentStatus @default(PENDING)
+
   // Payment Gateway
-  stripePaymentId String?       @unique
+  stripePaymentId String? @unique
   stripeChargeId  String?
-  
+
   // Transaction Details
-  transactionId   String?       @unique
-  receiptUrl      String?
-  
+  transactionId String? @unique
+  receiptUrl    String?
+
   // Refund
-  refundAmount    Decimal?      @db.Decimal(10, 2)
-  refundedAt      DateTime?
-  
-  failureReason   String?       @db.Text
-  
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  refundAmount Decimal?  @db.Decimal(10, 2)
+  refundedAt   DateTime?
+
+  failureReason String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([bookingId])
   @@index([userId])
@@ -381,19 +381,19 @@ enum ChargeType {
 }
 
 model Charge {
-  id          String     @id @default(uuid())
-  bookingId   String
-  booking     Booking    @relation(fields: [bookingId], references: [id])
-  
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
   type        ChargeType
   description String
   amount      Decimal    @db.Decimal(10, 2)
   quantity    Int        @default(1)
-  
-  isPaid      Boolean    @default(false)
-  
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+
+  isPaid Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([bookingId])
   @@map("charges")
@@ -418,25 +418,25 @@ enum TaskPriority {
 }
 
 model HousekeepingTask {
-  id          String       @id @default(uuid())
-  roomId      String
-  room        Room         @relation(fields: [roomId], references: [id])
-  
-  assignedTo  String?
-  staff       StaffProfile? @relation(fields: [assignedTo], references: [id])
-  
-  taskType    String       // "Daily Cleaning", "Checkout Cleaning", "Deep Clean"
-  status      TaskStatus   @default(PENDING)
-  priority    TaskPriority @default(MEDIUM)
-  
-  notes       String?      @db.Text
-  
+  id     String @id @default(uuid())
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id])
+
+  assignedTo String?
+  staff      StaffProfile? @relation(fields: [assignedTo], references: [id])
+
+  taskType String // "Daily Cleaning", "Checkout Cleaning", "Deep Clean"
+  status   TaskStatus   @default(PENDING)
+  priority TaskPriority @default(MEDIUM)
+
+  notes String? @db.Text
+
   scheduledFor DateTime
-  startedAt   DateTime?
-  completedAt DateTime?
-  
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  startedAt    DateTime?
+  completedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([roomId])
   @@index([assignedTo])
@@ -449,29 +449,29 @@ model HousekeepingTask {
 // ============================================
 
 model MaintenanceRequest {
-  id          String       @id @default(uuid())
-  roomId      String
-  room        Room         @relation(fields: [roomId], references: [id])
-  
-  assignedTo  String?
-  staff       StaffProfile? @relation(fields: [assignedTo], references: [id])
-  
+  id     String @id @default(uuid())
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id])
+
+  assignedTo String?
+  staff      StaffProfile? @relation(fields: [assignedTo], references: [id])
+
   title       String
   description String       @db.Text
   status      TaskStatus   @default(PENDING)
   priority    TaskPriority @default(MEDIUM)
-  
-  reportedBy  String?
-  
-  estimatedCost Decimal?   @db.Decimal(10, 2)
-  actualCost    Decimal?   @db.Decimal(10, 2)
-  
+
+  reportedBy String?
+
+  estimatedCost Decimal? @db.Decimal(10, 2)
+  actualCost    Decimal? @db.Decimal(10, 2)
+
   scheduledFor DateTime?
-  startedAt   DateTime?
-  completedAt DateTime?
-  
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  startedAt    DateTime?
+  completedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([roomId])
   @@index([assignedTo])
@@ -484,42 +484,42 @@ model MaintenanceRequest {
 // ============================================
 
 model Dining {
-  id          String   @id @default(uuid())
-  resortId    String
-  resort      Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
-  
+  id       String @id @default(uuid())
+  resortId String
+  resort   Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
   name        String
-  type        String   // "Fine Dining", "Casual", "Bar", etc.
-  description String   @db.Text
+  type        String // "Fine Dining", "Casual", "Bar", etc.
+  description String @db.Text
   image       String
-  
-  cuisine     String?
+
+  cuisine      String?
   openingHours String? @db.Text // JSON
-  
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([resortId])
   @@map("dining")
 }
 
 model Experience {
-  id          String   @id @default(uuid())
-  resortId    String
-  resort      Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
-  
+  id       String @id @default(uuid())
+  resortId String
+  resort   Resort @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
   name        String
-  category    String   // "SPA", "ADVENTURE", "WELLNESS", etc.
-  description String   @db.Text
+  category    String // "SPA", "ADVENTURE", "WELLNESS", etc.
+  description String @db.Text
   image       String
-  
-  duration    String?
-  price       Decimal? @db.Decimal(10, 2)
-  
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  duration String?
+  price    Decimal? @db.Decimal(10, 2)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([resortId])
   @@map("experiences")
@@ -530,30 +530,30 @@ model Experience {
 // ============================================
 
 model Review {
-  id          String   @id @default(uuid())
-  bookingId   String   @unique
-  booking     Booking  @relation(fields: [bookingId], references: [id])
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  
-  resortId    String
-  resort      Resort   @relation(fields: [resortId], references: [id])
-  
-  rating      Int      // 1-5
-  title       String?
-  comment     String?  @db.Text
-  
+  id        String  @id @default(uuid())
+  bookingId String  @unique
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  resortId String
+  resort   Resort @relation(fields: [resortId], references: [id])
+
+  rating  Int // 1-5
+  title   String?
+  comment String? @db.Text
+
   // Detailed Ratings
   cleanlinessRating Int?
   serviceRating     Int?
   locationRating    Int?
   valueRating       Int?
-  
-  isPublished Boolean  @default(false)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  isPublished Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([resortId])
   @@index([userId])
@@ -565,23 +565,23 @@ model Review {
 // ============================================
 
 model Article {
-  id          String   @id @default(uuid())
-  slug        String   @unique
-  
+  id   String @id @default(uuid())
+  slug String @unique
+
   title       String
   category    String
-  description String   @db.Text
-  content     String   @db.LongText
+  description String @db.Text
+  content     String @db.LongText
   image       String
-  
-  authorId    String?
-  readTime    String   @default("5 MIN READ")
-  
-  isPublished Boolean  @default(false)
+
+  authorId String?
+  readTime String  @default("5 MIN READ")
+
+  isPublished Boolean   @default(false)
   publishedAt DateTime?
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([slug])
   @@index([category])
@@ -593,27 +593,27 @@ model Article {
 // ============================================
 
 model Offer {
-  id          String   @id @default(uuid())
-  code        String   @unique
-  
+  id   String @id @default(uuid())
+  code String @unique
+
   title       String
-  description String   @db.Text
-  
-  discountType String  // "PERCENTAGE", "FIXED"
+  description String @db.Text
+
+  discountType  String // "PERCENTAGE", "FIXED"
   discountValue Decimal @db.Decimal(10, 2)
-  
-  minNights   Int?
-  minAmount   Decimal? @db.Decimal(10, 2)
-  
-  validFrom   DateTime
-  validUntil  DateTime
-  
-  maxUses     Int?
-  usedCount   Int      @default(0)
-  
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  minNights Int?
+  minAmount Decimal? @db.Decimal(10, 2)
+
+  validFrom  DateTime
+  validUntil DateTime
+
+  maxUses   Int?
+  usedCount Int  @default(0)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([code])
   @@map("offers")

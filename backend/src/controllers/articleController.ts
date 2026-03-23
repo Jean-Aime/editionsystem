@@ -49,7 +49,7 @@ export const getArticleBySlug = async (req: Request, res: Response): Promise<voi
 
 export const createArticle = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { slug, title, excerpt, content, image, category, author, readTime, isPublished } = req.body;
+    const { slug, title, description, content, image, category, isPublished } = req.body;
 
     if (!slug || !title || !content) {
       throw new AppError('Missing required fields', 400);
@@ -64,12 +64,11 @@ export const createArticle = async (req: Request, res: Response): Promise<void> 
       data: {
         slug,
         title,
-        excerpt,
+        description: description || title,
         content,
-        image,
+        image: image || '',
         category: category || 'TRAVEL',
-        author: author || 'Mpho Editions',
-        readTime: readTime || '5 min read',
+        readTime: '5 min read',
         isPublished: isPublished || false,
       },
     });
@@ -87,15 +86,14 @@ export const createArticle = async (req: Request, res: Response): Promise<void> 
 export const updateArticle = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { title, excerpt, content, image, category, author, readTime, isPublished } = req.body;
+    const { title, description, content, image, category, readTime, isPublished } = req.body;
 
     const updateData: any = {};
     if (title) updateData.title = title;
-    if (excerpt !== undefined) updateData.excerpt = excerpt;
+    if (description) updateData.description = description;
     if (content) updateData.content = content;
     if (image) updateData.image = image;
     if (category) updateData.category = category;
-    if (author) updateData.author = author;
     if (readTime) updateData.readTime = readTime;
     if (isPublished !== undefined) updateData.isPublished = isPublished;
 

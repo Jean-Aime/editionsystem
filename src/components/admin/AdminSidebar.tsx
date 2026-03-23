@@ -10,13 +10,16 @@ import {
   Settings, 
   LogOut,
   ChevronRight,
-  User
+  Users,
+  CreditCard
 } from 'lucide-react';
 
 const menuItems = [
   { label: 'Overview', path: '/admin', icon: LayoutDashboard },
   { label: 'Resorts', path: '/admin/resorts', icon: Palmtree },
   { label: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
+  { label: 'Users', path: '/admin/users', icon: Users },
+  { label: 'Payments', path: '/admin/payments', icon: CreditCard },
   { label: 'Journal', path: '/admin/journal', icon: FileText },
 ];
 
@@ -31,8 +34,8 @@ const AdminSidebar = () => {
   };
 
   return (
-    <aside className="w-64 bg-stone-950 text-white h-screen sticky top-0 flex flex-col border-r border-stone-800">
-      <div className="p-8 border-b border-stone-800">
+    <aside className="w-64 bg-stone-950 text-white h-screen flex flex-col border-r border-stone-800">
+      <div className="p-8 border-b border-stone-800 shrink-0">
         <Link to="/" className="block">
           <span className="font-cormorant text-xl font-light tracking-widest uppercase">Mpho Editions</span>
           <p className="text-[10px] font-montserrat text-stone-500 tracking-[0.2em] mt-1">ADMIN PANEL</p>
@@ -64,36 +67,17 @@ const AdminSidebar = () => {
         })}
       </nav>
 
-      <div className="p-6 border-t border-stone-800 space-y-4">
-        {/* User Info */}
-        {user && (
-          <div className="px-4 py-3 bg-stone-900 rounded-sm">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-8 h-8 bg-stone-800 rounded-full flex items-center justify-center">
-                <User size={16} className="text-stone-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-montserrat text-white truncate">
-                  {user.firstName} {user.lastName}
-                </p>
-                <p className="text-[9px] font-montserrat text-stone-500 uppercase tracking-wider">
-                  {user.role.replace('_', ' ')}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
+      <div className="p-6 border-t border-stone-800 space-y-3 shrink-0">
         <Link
           to="/admin/settings"
-          className="flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-white transition-colors"
+          className="flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-white transition-colors rounded-sm hover:bg-stone-900"
         >
           <Settings size={18} />
           <span className="text-xs font-montserrat tracking-widest uppercase">Settings</span>
         </Link>
         <button 
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-red-400 transition-colors"
+          className="w-full flex items-center gap-3 px-4 py-2 text-stone-400 hover:text-red-400 transition-colors rounded-sm hover:bg-stone-900"
         >
           <LogOut size={18} />
           <span className="text-xs font-montserrat tracking-widest uppercase">Sign Out</span>
