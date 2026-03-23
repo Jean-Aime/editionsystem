@@ -20,27 +20,27 @@ export default function HomePage() {
         
         <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
           <FadeIn delay={0.2}>
-            <p className="text-xs font-montserrat tracking-widest mb-5 opacity-60 uppercase">
+            <p className="text-[10px] md:text-xs font-montserrat tracking-[0.3em] mb-5 opacity-60 uppercase">
               Mpho Editions Resorts
             </p>
           </FadeIn>
           
           <FadeIn delay={0.4}>
-            <h1 className="font-cormorant text-6xl md:text-8xl font-light leading-none mb-8">
-              Extraordinary<br />by Nature
+            <h1 className="font-cormorant text-5xl md:text-7xl lg:text-8xl font-light leading-[1.1] mb-8">
+              Extraordinary<br className="hidden md:block" /> by Nature
             </h1>
           </FadeIn>
           
           <FadeIn delay={0.6}>
-            <p className="text-sm font-montserrat text-white/75 leading-relaxed max-w-md mb-10">
-              Sixteen singular destinations. Six continents.<br />One unwavering standard of the extraordinary.
+            <p className="text-xs md:text-sm font-montserrat text-white/75 leading-relaxed max-w-md mb-10 px-4">
+              Sixteen singular destinations. Six continents.<br className="hidden sm:block" /> One unwavering standard of the extraordinary.
             </p>
           </FadeIn>
           
           <FadeIn delay={0.8}>
             <Link
               to="/resorts"
-              className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white px-10 py-3.5 hover:bg-white hover:text-gray-900 transition-all duration-300"
+              className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] border border-white px-10 py-4 hover:bg-white hover:text-gray-900 transition-all duration-500 uppercase font-bold"
             >
               EXPLORE RESORTS
             </Link>
@@ -53,20 +53,20 @@ export default function HomePage() {
       </section>
 
       {/* Wander with Purpose */}
-      <section className="max-w-2xl mx-auto text-center px-6 py-24">
+      <section className="max-w-4xl mx-auto text-center px-6 py-24 md:py-32">
         <FadeIn>
-          <p className="text-xs font-montserrat tracking-widest text-stone-500 mb-4 uppercase">
+          <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 mb-6 uppercase">
             From the Journal
           </p>
-          <h2 className="font-cormorant text-5xl md:text-6xl font-light text-gray-900 mb-6 leading-tight">
+          <h2 className="font-cormorant text-4xl md:text-6xl font-light text-gray-900 mb-8 leading-tight uppercase tracking-wide">
             Wander with Curiosity
           </h2>
-          <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-8 max-w-lg mx-auto">
+          <p className="text-sm md:text-base font-montserrat text-stone-600 leading-relaxed mb-10 max-w-2xl mx-auto">
             At Mpho Editions, travel is more than movement — it is transformation. Across six continents, we invite you to discover the world's most extraordinary places through the eyes of curiosity, wonder, and genuine human connection.
           </p>
           <Link
             to="/journal"
-            className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all duration-300"
+            className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] border border-gray-900 px-10 py-4 hover:bg-gray-900 hover:text-white transition-all duration-500 uppercase font-bold"
           >
             EXPLORE MORE
           </Link>
@@ -74,52 +74,52 @@ export default function HomePage() {
       </section>
 
       {/* Featured Article */}
-      <section className="max-w-7xl mx-auto px-6 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-0 items-stretch">
-          <FadeIn direction="right" className="bg-stone-50 flex flex-col justify-center px-10 py-14 order-2 md:order-1">
-            <p className="text-xs font-montserrat tracking-widest text-stone-500 mb-4 uppercase">
+      <section className="max-w-7xl mx-auto px-4 md:px-6 pb-24 md:pb-32">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 items-stretch">
+          <FadeIn direction="right" className="bg-stone-50 flex flex-col justify-center px-8 md:px-16 py-16 md:py-24 order-2 lg:order-1">
+            <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 mb-6 uppercase">
               {articles[0].category}
             </p>
-            <h3 className="font-cormorant text-3xl md:text-4xl font-light text-gray-900 mb-5 leading-tight uppercase tracking-wide">
+            <h3 className="font-cormorant text-3xl md:text-5xl font-light text-gray-900 mb-8 leading-tight uppercase tracking-wide">
               {articles[0].title}
             </h3>
-            <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-6">
+            <p className="text-sm md:text-base font-montserrat text-stone-600 leading-relaxed mb-10">
               {articles[0].description}
             </p>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-t border-stone-200 pt-8">
               <Link
                 to={articles[0].slug}
-                className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-0.5"
+                className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-1 uppercase font-bold"
               >
                 EXPLORE MORE
               </Link>
-              <span className="text-xs font-montserrat text-stone-400 tracking-wide">
+              <span className="text-[10px] font-montserrat text-stone-400 tracking-widest uppercase">
                 {articles[0].readTime}
               </span>
             </div>
           </FadeIn>
-          <div className="order-1 md:order-2">
+          <div className="order-1 lg:order-2">
             <RevealImage 
               src={articles[0].image} 
               alt={articles[0].title} 
               aspectRatio="aspect-auto"
-              className="h-full min-h-[480px]"
+              className="h-full min-h-[400px] md:min-h-[600px]"
             />
           </div>
         </div>
       </section>
 
       {/* 3-column Articles Grid */}
-      <section className="max-w-7xl mx-auto px-6 pb-24">
-        <FadeIn className="flex items-center gap-6 mb-12">
-          <div className="flex-1 h-px bg-gray-100" />
-          <span className="text-xs font-montserrat tracking-widest text-stone-400 uppercase">
+      <section className="max-w-7xl mx-auto px-4 md:px-6 pb-24 md:pb-32">
+        <FadeIn className="flex items-center gap-6 mb-16">
+          <div className="flex-1 h-px bg-stone-100" />
+          <span className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase">
             Latest from the Journal
           </span>
-          <div className="flex-1 h-px bg-gray-100" />
+          <div className="flex-1 h-px bg-stone-100" />
         </FadeIn>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
           {articles.slice(1, 4).map((article, idx) => (
             <FadeIn key={article.id} delay={idx * 0.2}>
               <div className="group">
@@ -127,25 +127,25 @@ export default function HomePage() {
                   src={article.image} 
                   alt={article.title} 
                   aspectRatio="aspect-video"
-                  className="mb-6"
+                  className="mb-8"
                 />
-                <p className="text-xs font-montserrat tracking-widest text-stone-500 mb-2 uppercase">
+                <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 mb-4 uppercase">
                   {article.category}
                 </p>
-                <h4 className="font-cormorant text-xl font-light text-gray-900 mb-3 leading-snug uppercase tracking-wide">
+                <h4 className="font-cormorant text-2xl font-light text-gray-900 mb-4 leading-snug uppercase tracking-wide group-hover:text-stone-600 transition-colors">
                   {article.title}
                 </h4>
-                <p className="text-xs font-montserrat text-stone-600 leading-relaxed mb-4 line-clamp-3">
+                <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-6 line-clamp-3">
                   {article.description}
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between border-t border-stone-100 pt-6">
                   <Link
                     to={article.slug}
-                    className="text-xs font-montserrat tracking-widest text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-0.5"
+                    className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-1 uppercase font-bold"
                   >
                     EXPLORE MORE
                   </Link>
-                  <span className="text-xs font-montserrat text-stone-400">
+                  <span className="text-[10px] font-montserrat text-stone-400 tracking-widest uppercase">
                     {article.readTime}
                   </span>
                 </div>
@@ -156,7 +156,7 @@ export default function HomePage() {
       </section>
 
       {/* Globetrotters Banner */}
-      <section className="relative w-full h-[600px] overflow-hidden">
+      <section className="relative w-full h-[500px] md:h-[700px] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&h=700&fit=crop"
           alt="Globetrotters with the Spirit"
@@ -165,38 +165,38 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-black/45" />
         <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
           <FadeIn>
-            <p className="text-xs font-montserrat tracking-widest mb-4 opacity-80 uppercase">
+            <p className="text-[10px] font-montserrat tracking-[0.3em] mb-6 opacity-80 uppercase">
               Mpho Editions Moments
             </p>
-            <h2 className="font-cormorant text-5xl md:text-7xl font-light mb-6 leading-tight">
+            <h2 className="font-cormorant text-4xl md:text-7xl font-light mb-8 leading-tight uppercase tracking-widest">
               Globetrotters with the Spirit
             </h2>
-            <p className="text-sm font-montserrat text-white/80 leading-relaxed mb-10 max-w-md mx-auto">
+            <p className="text-sm md:text-base font-montserrat text-white/80 leading-relaxed mb-12 max-w-xl mx-auto">
               Extraordinary journeys shared by our guests around the world — captured in moments that last a lifetime.
             </p>
             <Link
               to="/curated"
-              className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white px-10 py-3.5 hover:bg-white hover:text-gray-900 transition-all duration-300"
+              className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] border border-white px-12 py-4 hover:bg-white hover:text-gray-900 transition-all duration-500 uppercase font-bold"
             >
               DISCOVER
-              <ArrowRight size={12} />
+              <ArrowRight size={14} />
             </Link>
           </FadeIn>
         </div>
       </section>
 
       {/* Exceptional Experiences */}
-      <section className="max-w-7xl mx-auto px-6 py-24">
-        <FadeIn className="text-center mb-16">
-          <p className="text-xs font-montserrat tracking-widest text-stone-500 mb-4 uppercase">
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-24 md:py-32">
+        <FadeIn className="text-center mb-20">
+          <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 mb-6 uppercase">
             At Mpho Editions
           </p>
-          <h2 className="font-cormorant text-5xl font-light text-gray-900">
+          <h2 className="font-cormorant text-4xl md:text-6xl font-light text-gray-900 uppercase tracking-widest">
             Exceptional Experiences
           </h2>
         </FadeIn>
         
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
           {experiences.map((exp, idx) => (
             <FadeIn key={exp.id} delay={idx * 0.15}>
               <Link to={exp.slug} className="group block">
@@ -204,12 +204,12 @@ export default function HomePage() {
                   src={exp.image} 
                   alt={exp.title} 
                   aspectRatio="aspect-[3/4]"
-                  className="mb-6"
+                  className="mb-8"
                 />
-                <h3 className="font-cormorant text-2xl font-light text-gray-900 mb-2 uppercase tracking-widest">
+                <h3 className="font-cormorant text-2xl font-light text-gray-900 mb-4 uppercase tracking-[0.2em] group-hover:text-stone-500 transition-colors">
                   {exp.title}
                 </h3>
-                <p className="text-xs font-montserrat text-stone-600 leading-relaxed">
+                <p className="text-sm font-montserrat text-stone-600 leading-relaxed">
                   {exp.description}
                 </p>
               </Link>
@@ -219,7 +219,7 @@ export default function HomePage() {
       </section>
 
       {/* On the Horizon CTA */}
-      <section className="relative w-full h-[520px] overflow-hidden">
+      <section className="relative w-full h-[400px] md:h-[600px] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1562690868-60bbe7293e94?w=1600&h=700&fit=crop"
           alt="On the Horizon"
@@ -228,18 +228,18 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-6">
           <FadeIn>
-            <p className="text-xs font-montserrat tracking-widest mb-4 opacity-70 uppercase">
+            <p className="text-[10px] font-montserrat tracking-[0.3em] mb-6 opacity-70 uppercase">
               Coming Soon
             </p>
-            <h2 className="font-cormorant text-5xl md:text-6xl font-light mb-6 leading-tight">
+            <h2 className="font-cormorant text-4xl md:text-6xl font-light mb-8 leading-tight uppercase tracking-widest">
               On the Horizon
             </h2>
-            <p className="text-sm font-montserrat text-white/80 leading-relaxed mb-8 max-w-md mx-auto">
+            <p className="text-sm md:text-base font-montserrat text-white/80 leading-relaxed mb-10 max-w-xl mx-auto">
               A new generation of extraordinary destinations is taking shape. Discover where Mpho Editions is heading next.
             </p>
             <Link
               to="/resorts"
-              className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white px-8 py-3 hover:bg-white hover:text-gray-900 transition-all duration-300"
+              className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] border border-white px-12 py-4 hover:bg-white hover:text-gray-900 transition-all duration-500 uppercase font-bold"
             >
               LEARN MORE
             </Link>

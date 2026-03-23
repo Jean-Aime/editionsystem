@@ -61,18 +61,12 @@ export default function Footer() {
     <footer className="bg-stone-950 text-white">
       {/* Newsletter strip */}
       <div className="border-b border-stone-800">
-        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
-            <p
-              className="text-xs font-montserrat tracking-widest text-stone-400 uppercase mb-1"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+        <div className="max-w-7xl mx-auto px-6 py-12 flex flex-col lg:flex-row items-center lg:items-end justify-between gap-8">
+          <div className="text-center lg:text-left">
+            <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-500 uppercase mb-3">
               Stay Inspired
             </p>
-            <p
-              className="font-cormorant text-2xl font-light text-white"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
-            >
+            <p className="font-cormorant text-2xl md:text-3xl font-light text-white max-w-xl leading-tight">
               Receive Stories from the World's Most Extraordinary Places
             </p>
           </div>
@@ -83,22 +77,21 @@ export default function Footer() {
               <span className="text-xs font-montserrat tracking-widest uppercase">Thank you for subscribing</span>
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="flex items-center gap-0 border-b border-stone-600 w-full md:w-80 shrink-0">
+            <form onSubmit={handleSubscribe} className="flex items-center gap-0 border-b border-stone-700 w-full md:w-96 shrink-0">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email address"
-                className="flex-1 bg-transparent text-xs font-montserrat text-white placeholder-stone-500 outline-none py-2 pr-3"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
+                className="flex-1 bg-transparent text-xs font-montserrat text-white placeholder-stone-600 outline-none py-3 pr-3"
                 required
               />
               <button
                 type="submit"
-                className="text-stone-400 hover:text-white transition-colors py-2"
+                className="text-stone-500 hover:text-white transition-colors py-3"
                 aria-label="Subscribe"
               >
-                <ArrowRight size={16} />
+                <ArrowRight size={18} />
               </button>
             </form>
           )}
@@ -106,23 +99,19 @@ export default function Footer() {
       </div>
 
       {/* Main footer links */}
-      <div className="max-w-7xl mx-auto px-6 py-14">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14">
+      <div className="max-w-7xl mx-auto px-6 py-16 md:py-24">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12 mb-20">
           {footerColumns.map((col) => (
             <div key={col.heading}>
-              <h4
-                className="text-xs font-montserrat tracking-widest text-stone-400 mb-6 uppercase"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
+              <h4 className="text-[10px] font-montserrat tracking-[0.2em] text-stone-500 mb-8 uppercase font-bold">
                 {col.heading}
               </h4>
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       to={link.path}
-                      className="text-sm font-montserrat text-stone-500 hover:text-white transition-colors"
-                      style={{ fontFamily: "'Montserrat', sans-serif" }}
+                      className="text-xs font-montserrat text-stone-400 hover:text-white transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -134,39 +123,33 @@ export default function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-stone-800 pt-10">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="border-t border-stone-900 pt-12">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
             {/* Logo */}
-            <Link to="/" className="order-1 md:order-2">
-              <span
-                className="font-cormorant text-3xl font-light text-white tracking-wide"
-                style={{ fontFamily: "'Cormorant Garamond', serif", letterSpacing: '0.08em' }}
-              >
+            <Link to="/" className="order-1 lg:order-2">
+              <span className="font-cormorant text-3xl font-light text-white tracking-[0.1em]">
                 Mpho Editions
               </span>
             </Link>
 
             {/* Social links */}
-            <div className="flex items-center gap-5 order-2 md:order-1">
-              <a href="#" aria-label="Instagram" className="text-stone-500 hover:text-white transition-colors">
-                <Instagram size={17} />
+            <div className="flex items-center gap-8 order-2 lg:order-1">
+              <a href="#" aria-label="Instagram" className="text-stone-600 hover:text-white transition-colors">
+                <Instagram size={18} />
               </a>
-              <a href="#" aria-label="Facebook" className="text-stone-500 hover:text-white transition-colors">
-                <Facebook size={17} />
+              <a href="#" aria-label="Facebook" className="text-stone-600 hover:text-white transition-colors">
+                <Facebook size={18} />
               </a>
-              <a href="#" aria-label="Twitter" className="text-stone-500 hover:text-white transition-colors">
-                <Twitter size={17} />
+              <a href="#" aria-label="Twitter" className="text-stone-600 hover:text-white transition-colors">
+                <Twitter size={18} />
               </a>
-              <a href="#" aria-label="YouTube" className="text-stone-500 hover:text-white transition-colors">
-                <Youtube size={17} />
+              <a href="#" aria-label="YouTube" className="text-stone-600 hover:text-white transition-colors">
+                <Youtube size={18} />
               </a>
             </div>
 
             {/* Legal */}
-            <p
-              className="text-xs font-montserrat text-stone-600 text-center md:text-right order-3"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
+            <p className="text-[10px] font-montserrat text-stone-700 text-center lg:text-right order-3 tracking-widest uppercase">
               © {new Date().getFullYear()} Mpho Editions Resorts. All rights reserved.
             </p>
           </div>
