@@ -1,0 +1,457 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import DashboardLayout from './DashboardLayout';
+import { Save, X, Upload, ImageIcon } from 'lucide-react';
+import { roomService, uploadService } from '../../services/api';
+
+const AdminRoomForm = () => {
+  const { resortId, id } = useParams();
+  const navigate = useNavigate();
+  const isEditing = !!id;
+
+  const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+  const [uploadMode, setUploadMode] = useState<'url' | 'upload'>('upload');
+  const [formData, setFormData] = useState({
+    resortId: resortId || '',
+    roomNumber: '',
+    name: '',
+    type: 'Suite',
+    size: '',
+    description: '',
+    image: '',
+    maxAdults: 2,
+    maxChildren: 2,
+    maxOccupancy: 4,
+    basePrice: 0,
+    features: '',
+    bedType: 'King',
+    viewType: 'Ocean',
+    floor: 1,
+    status: 'AVAILABLE',
+    isActive: true,
+  });
+
+  useEffect(() => {
+    if (isEditing) {
+      fetchRoom();
+    }
+  }, [id]);
+
+  const fetchRoom = async () => {
+    try {
+      setLoading(true);
+      const response: any = await roomService.getById(id!);
+      const room = response.data.room;
+      setFormData({
+        resortId: room.resortId,
+        roomNumber: room.roomNumber,
+        name: room.name,
+        type: room.type,
+        size: room.size,
+        description: room.description,
+        image: room.image,
+        maxAdults: room.maxAdults,
+        maxChildren: room.maxChildren,
+        maxOccupancy: room.maxOccupancy,
+        basePrice: parseFloat(room.basePrice),
+        features: room.features || '',
+        bedType: room.bedType || 'King',
+        viewType: room.viewType || 'Ocean',
+        floor: room.floor || 1,
+        status: room.status,
+        isActive: room.isActive,
+      });
+    } catch (err: any) {
+      setError('Failed to load room: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      setError('');
+      const response = await uploadService.uploadImage(file);
+      const imageUrl = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${response.data.url}`;
+      setFormData({ ...formData, image: imageUrl });
+    } catch (err: any) {
+      setError('Failed to upload image: ' + err.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const roomData = {
+        ...formData,
+        basePrice: parseFloat(formData.basePrice.toString()),
+      };
+
+      if (isEditing) {
+        await roomService.update(id!, roomData);
+      } else {
+        await roomService.create(roomData);
+      }
+
+      navigate(`/admin/resorts/${resortId}/rooms`);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save room');
+      setLoading(false);
+    }
+  };
+
+  if (loading && isEditing) {
+    return (
+      <DashboardLayout title="Loading...">
+        <div className="flex items-center justify-center h-64">
+          <p className="text-sm font-montserrat text-stone-400">Loading room...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout title={isEditing ? `Edit: ${formData.name}` : 'Add New Room'}>
+      {error && (
+        <div className="bg-red-50 border border-red-200 p-4 mb-6 rounded">
+          <p className="text-sm font-montserrat text-red-600">{error}</p>
+        </div>
+      )}
+      <form onSubmit={handleSubmit} className="max-w-5xl space-y-8">
+        {/* Header Actions */}
+        <div className="flex items-center justify-between bg-white p-6 border border-stone-200 shadow-sm">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => navigate(`/admin/resorts/${resortId}/rooms`)}
+              className="p-2 text-stone-400 hover:text-gray-900 transition-colors"
+            >
+              <X size={20} />
+            </button>
+            <p className="text-xs font-montserrat text-stone-500 uppercase tracking-widest">
+              {isEditing ? 'Modify room details' : 'Create a new accommodation'}
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-stone-900 text-white px-8 py-3 text-[10px] font-montserrat tracking-widest uppercase flex items-center gap-2 hover:bg-stone-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Save size={14} />
+            {loading ? 'Saving...' : isEditing ? 'Update Room' : 'Create Room'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Info */}
+          <div className="lg:col-span-2 space-y-8">
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">
+                Room Information
+              </h3>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Room Number
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.roomNumber}
+                    onChange={(e) => setFormData({ ...formData, roomNumber: e.target.value })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. 101"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Room Name
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. Ocean Villa"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  Description
+                </label>
+                <textarea
+                  rows={6}
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none"
+                  placeholder="Describe the room features and amenities..."
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Type
+                  </label>
+                  <select
+                    value={formData.type}
+                    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 bg-white"
+                  >
+                    <option value="Suite">Suite</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Pavilion">Pavilion</option>
+                    <option value="Residence">Residence</option>
+                    <option value="Standard">Standard</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Size
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.size}
+                    onChange={(e) => setFormData({ ...formData, size: e.target.value })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. 241 sqm"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-6">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Max Adults
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.maxAdults}
+                    onChange={(e) => setFormData({ ...formData, maxAdults: parseInt(e.target.value) })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Max Children
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={formData.maxChildren}
+                    onChange={(e) => setFormData({ ...formData, maxChildren: parseInt(e.target.value) })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                    Max Occupancy
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.maxOccupancy}
+                    onChange={(e) => setFormData({ ...formData, maxOccupancy: parseInt(e.target.value) })}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  Base Price (per night)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={formData.basePrice}
+                  onChange={(e) => setFormData({ ...formData, basePrice: parseFloat(e.target.value) })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  placeholder="e.g. 1850.00"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-8">
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">
+                Room Image
+              </h3>
+
+              <div className="flex items-center gap-2 mb-4">
+                <button
+                  type="button"
+                  onClick={() => setUploadMode('upload')}
+                  className={`px-4 py-2 text-[10px] font-montserrat tracking-widest uppercase transition-all ${
+                    uploadMode === 'upload' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  }`}
+                >
+                  <Upload size={12} className="inline mr-2" />
+                  Upload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUploadMode('url')}
+                  className={`px-4 py-2 text-[10px] font-montserrat tracking-widest uppercase transition-all ${
+                    uploadMode === 'url' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  }`}
+                >
+                  <ImageIcon size={12} className="inline mr-2" />
+                  URL
+                </button>
+              </div>
+
+              {uploadMode === 'upload' ? (
+                <div className="border-2 border-dashed border-stone-300 rounded-lg p-6 text-center hover:border-stone-400 transition-colors">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    id="image-upload"
+                    disabled={uploading}
+                  />
+                  <label htmlFor="image-upload" className="cursor-pointer flex flex-col items-center">
+                    <Upload size={32} className="text-stone-400 mb-3" />
+                    <p className="text-xs font-montserrat text-stone-600 mb-1">
+                      {uploading ? 'Uploading...' : 'Click to upload image'}
+                    </p>
+                    <p className="text-[10px] font-montserrat text-stone-400">PNG, JPG, GIF, WEBP up to 5MB</p>
+                  </label>
+                </div>
+              ) : (
+                <input
+                  type="text"
+                  value={formData.image}
+                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  placeholder="https://images.unsplash.com/..."
+                />
+              )}
+
+              {formData.image && (
+                <div className="mt-4">
+                  <p className="text-[10px] font-montserrat text-stone-400 uppercase mb-2">Preview</p>
+                  <div className="aspect-video w-full overflow-hidden border border-stone-100 rounded">
+                    <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Details</h3>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  Features (JSON Array)
+                </label>
+                <textarea
+                  rows={4}
+                  value={formData.features}
+                  onChange={(e) => setFormData({ ...formData, features: e.target.value })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none"
+                  placeholder='["Private Pool", "Ocean View", "Butler Service"]'
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  Bed Type
+                </label>
+                <input
+                  type="text"
+                  value={formData.bedType}
+                  onChange={(e) => setFormData({ ...formData, bedType: e.target.value })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  placeholder="e.g. King"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  View Type
+                </label>
+                <input
+                  type="text"
+                  value={formData.viewType}
+                  onChange={(e) => setFormData({ ...formData, viewType: e.target.value })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                  placeholder="e.g. Ocean"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  Floor
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.floor}
+                  onChange={(e) => setFormData({ ...formData, floor: parseInt(e.target.value) })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 bg-white"
+                >
+                  <option value="AVAILABLE">Available</option>
+                  <option value="OCCUPIED">Occupied</option>
+                  <option value="CLEANING">Cleaning</option>
+                  <option value="MAINTENANCE">Maintenance</option>
+                  <option value="BLOCKED">Blocked</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.isActive}
+                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                    className="w-4 h-4"
+                  />
+                  <span className="text-[10px] font-montserrat tracking-widest text-stone-600 uppercase">
+                    Active (Available for booking)
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </DashboardLayout>
+  );
+};
+
+export default AdminRoomForm;

@@ -13,9 +13,13 @@ import JournalPage from './pages/JournalPage'
 import ExperiencesPage from './pages/ExperiencesPage'
 import OffersPage from './pages/OffersPage'
 import ResortDetailPage from './pages/ResortDetailPage'
+import RoomDetailPage from './pages/RoomDetailPage'
 import ArticleDetailPage from './pages/ArticleDetailPage'
 import ContactPage from './pages/ContactPage'
 import BookingPage from './pages/BookingPage'
+import BookingFlow from './pages/BookingFlow'
+import BookingConfirmation from './pages/BookingConfirmation'
+import MyBookings from './pages/MyBookings'
 import SearchResultsPage from './pages/SearchResultsPage'
 import SustainabilityPage from './pages/SustainabilityPage'
 import PrivateHomesPage from './pages/PrivateHomesPage'
@@ -33,15 +37,20 @@ import GiftCardsPage from './pages/GiftCardsPage'
 import AdminOverview from './pages/admin/AdminOverview'
 import AdminResorts from './pages/admin/AdminResorts'
 import AdminResortForm from './pages/admin/AdminResortForm'
+import AdminRooms from './pages/admin/AdminRooms'
+import AdminRoomForm from './pages/admin/AdminRoomForm'
 import AdminBookings from './pages/admin/AdminBookings'
 import AdminBookingDetail from './pages/admin/AdminBookingDetail'
+import AdminBookingForm from './pages/admin/AdminBookingForm'
 import AdminJournal from './pages/admin/AdminJournal'
 import AdminJournalForm from './pages/admin/AdminJournalForm'
 import AdminExperiences from './pages/admin/AdminExperiences'
 import AdminSettings from './pages/admin/AdminSettings'
 import AdminLogin from './pages/admin/AdminLogin'
+import TestLogin from './pages/admin/TestLogin'
 import AdminUsers from './pages/admin/AdminUsers'
 import AdminPayments from './pages/admin/AdminPayments'
+import AdminCalendar from './pages/admin/AdminCalendar'
 import AdminTestPage from './pages/admin/AdminTestPage'
 
 function ScrollToTop() {
@@ -106,7 +115,10 @@ function AppRoutes() {
             <Route path="/" element={<HomePage />} />
             <Route path="/resorts" element={<ResortsPage />} />
             <Route path="/resorts/:slug" element={<ResortDetailPage />} />
-            <Route path="/resorts/:slug/book" element={<BookingPage />} />
+            <Route path="/resorts/:slug/rooms/:roomId" element={<RoomDetailPage />} />
+            <Route path="/booking/:slug" element={<BookingFlow />} />
+            <Route path="/booking-confirmation/:id" element={<BookingConfirmation />} />
+            <Route path="/my-bookings" element={<MyBookings />} />
             <Route path="/curated" element={<CuratedPage />} />
             <Route path="/search" element={<SearchResultsPage />} />
             <Route path="/no-results" element={<NoResultsPage />} />
@@ -130,15 +142,21 @@ function AppRoutes() {
 
             {/* Admin Routes - Protected */}
             <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/test-login" element={<TestLogin />} />
             <Route path="/admin" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminOverview /></ProtectedRoute>} />
             <Route path="/admin/test" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminTestPage /></ProtectedRoute>} />
             <Route path="/admin/resorts" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminResorts /></ProtectedRoute>} />
             <Route path="/admin/resorts/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
-            <Route path="/admin/resorts/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
+            <Route path="/admin/resorts/edit/:id" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminResortForm /></ProtectedRoute>} />
+            <Route path="/admin/resorts/:resortId/rooms" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminRooms /></ProtectedRoute>} />
+            <Route path="/admin/resorts/:resortId/rooms/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminRoomForm /></ProtectedRoute>} />
+            <Route path="/admin/resorts/:resortId/rooms/:id" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminRoomForm /></ProtectedRoute>} />
             <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookings /></ProtectedRoute>} />
+            <Route path="/admin/bookings/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookingForm /></ProtectedRoute>} />
             <Route path="/admin/bookings/:id" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FRONT_DESK']}><AdminBookingDetail /></ProtectedRoute>} />
             <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminUsers /></ProtectedRoute>} />
             <Route path="/admin/payments" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminPayments /></ProtectedRoute>} />
+            <Route path="/admin/calendar" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminCalendar /></ProtectedRoute>} />
             <Route path="/admin/journal" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournal /></ProtectedRoute>} />
             <Route path="/admin/journal/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />
             <Route path="/admin/journal/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />

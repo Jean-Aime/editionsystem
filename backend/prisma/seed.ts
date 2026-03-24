@@ -152,14 +152,163 @@ async function main() {
     ];
 
     for (const roomData of roomsData) {
-      await prisma.room.create({
-        data: {
+      await prisma.room.upsert({
+        where: {
+          resortId_roomNumber: {
+            resortId: resort.id,
+            roomNumber: roomData.roomNumber,
+          },
+        },
+        update: {},
+        create: {
           ...roomData,
           resortId: resort.id,
         },
       });
     }
     console.log(`✅ Created ${roomsData.length} rooms for ${resort.name}`);
+
+    // Get all rooms for this resort to add calendar data
+    const rooms = await prisma.room.findMany({
+      where: { resortId: resort.id },
+    });
+
+    // Clear existing calendar data for fresh seed
+    await prisma.roomAvailability.deleteMany({
+      where: { roomId: { in: rooms.map(r => r.id) } },
+    });
+    await prisma.roomPricing.deleteMany({
+      where: { roomId: { in: rooms.map(r => r.id) } },
+    });
+    console.log(`✅ Cleared existing calendar data for ${resort.name}`);
+
+    // Add blocked dates for first room (maintenance and private events)
+    if (rooms[0]) {
+      const today = new Date();
+      
+      // Block dates for maintenance (7 days starting 10 days from now)
+      const maintenanceStart = new Date(today);
+      maintenanceStart.setDate(today.getDate() + 10);
+      
+      for (let i = 0; i < 7; i++) {
+        const blockDate = new Date(maintenanceStart);
+        blockDate.setDate(maintenanceStart.getDate() + i);
+        
+        await prisma.roomAvailability.create({
+          data: {
+            roomId: rooms[0].id,
+            date: blockDate,
+            isAvailable: false,
+            reason: 'Scheduled maintenance and deep cleaning',
+            blockType: 'MAINTENANCE',
+          },
+        });
+      }
+      console.log(`✅ Added maintenance block for ${rooms[0].name}`);
+
+      // Block dates for private event (3 days starting 30 days from now)
+      const eventStart = new Date(today);
+      eventStart.setDate(today.getDate() + 30);
+      
+      for (let i = 0; i < 3; i++) {
+        const blockDate = new Date(eventStart);
+        blockDate.setDate(eventStart.getDate() + i);
+        
+        await prisma.roomAvailability.create({
+          data: {
+            roomId: rooms[0].id,
+            date: blockDate,
+            isAvailable: false,
+            reason: 'Reserved for private corporate event',
+            blockType: 'BLOCKED',
+          },
+        });
+      }
+      console.log(`✅ Added private event block for ${rooms[0].name}`);
+    }
+
+    // Add price overrides for second room (holiday season pricing)
+    if (rooms[1]) {
+      const today = new Date();
+      
+      // High season pricing (14 days starting 20 days from now)
+      const highSeasonStart = new Date(today);
+      highSeasonStart.setDate(today.getDate() + 20);
+      
+      for (let i = 0; i < 14; i++) {
+        const priceDate = new Date(highSeasonStart);
+        priceDate.setDate(highSeasonStart.getDate() + i);
+        
+        await prisma.roomPricing.create({
+          data: {
+            roomId: rooms[1].id,
+            date: priceDate,
+            price: 2500, // Premium pricing for high season
+          },
+        });
+      }
+      console.log(`✅ Added high season pricing for ${rooms[1].name}`);
+
+      // Special weekend pricing (2 weekends)
+      const weekend1 = new Date(today);
+      weekend1.setDate(today.getDate() + 5);
+      
+      for (let i = 0; i < 2; i++) {
+        const priceDate = new Date(weekend1);
+        priceDate.setDate(weekend1.getDate() + i);
+        
+        await prisma.roomPricing.create({
+          data: {
+            roomId: rooms[1].id,
+            date: priceDate,
+            price: 2200, // Weekend premium
+          },
+        });
+      }
+      console.log(`✅ Added weekend pricing for ${rooms[1].name}`);
+    }
+
+    // Add mixed calendar data for third room
+    if (rooms[2]) {
+      const today = new Date();
+      
+      // Block 2 days for renovation
+      const renovationStart = new Date(today);
+      renovationStart.setDate(today.getDate() + 15);
+      
+      for (let i = 0; i < 2; i++) {
+        const blockDate = new Date(renovationStart);
+        blockDate.setDate(renovationStart.getDate() + i);
+        
+        await prisma.roomAvailability.create({
+          data: {
+            roomId: rooms[2].id,
+            date: blockDate,
+            isAvailable: false,
+            reason: 'Bathroom renovation',
+            blockType: 'MAINTENANCE',
+          },
+        });
+      }
+
+      // Add promotional pricing (5 days starting 40 days from now)
+      const promoStart = new Date(today);
+      promoStart.setDate(today.getDate() + 40);
+      
+      for (let i = 0; i < 5; i++) {
+        const priceDate = new Date(promoStart);
+        priceDate.setDate(promoStart.getDate() + i);
+        
+        await prisma.roomPricing.create({
+          data: {
+            roomId: rooms[2].id,
+            date: priceDate,
+            price: 999, // Promotional discount
+          },
+        });
+      }
+      console.log(`✅ Added calendar data for ${rooms[2].name}`);
+    }
 
     // Create dining options
     await prisma.dining.create({

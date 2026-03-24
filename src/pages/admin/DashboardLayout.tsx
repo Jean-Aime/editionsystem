@@ -51,7 +51,7 @@ const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
                 {user?.firstName} {user?.lastName}
               </p>
               <p className="text-[10px] font-montserrat text-stone-400 uppercase tracking-wider">
-                {user?.role.replace('_', ' ')}
+                {user?.role?.replace('_', ' ')}
               </p>
             </div>
             <div className="w-8 h-8 md:w-10 md:h-10 bg-stone-200 rounded-full flex items-center justify-center overflow-hidden border border-stone-300">

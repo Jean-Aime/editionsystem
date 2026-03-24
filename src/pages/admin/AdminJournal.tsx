@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Edit2, Trash2, Plus, Search, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../../services/api';
 
 interface Article {
   id: string;
@@ -32,13 +33,8 @@ const AdminJournal = () => {
   const fetchArticles = async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5000/api/articles', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      const data = await response.json();
-      setArticles(data.data.articles || []);
+      const response: any = await api.getAllArticles();
+      setArticles(response.data.articles || []);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -50,12 +46,7 @@ const AdminJournal = () => {
     if (!confirm('Are you sure you want to delete this article?')) return;
     
     try {
-      await fetch(`http://localhost:5000/api/articles/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
+      await api.deleteArticle(id);
       fetchArticles();
     } catch (err: any) {
       alert('Failed to delete article: ' + err.message);
@@ -64,14 +55,7 @@ const AdminJournal = () => {
 
   const handleTogglePublish = async (id: string, currentStatus: boolean) => {
     try {
-      await fetch(`http://localhost:5000/api/articles/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ isPublished: !currentStatus })
-      });
+      await api.updateArticle(id, { isPublished: !currentStatus });
       fetchArticles();
     } catch (err: any) {
       alert('Failed to update article: ' + err.message);

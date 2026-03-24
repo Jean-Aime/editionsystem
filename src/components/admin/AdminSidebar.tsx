@@ -11,13 +11,15 @@ import {
   LogOut,
   ChevronRight,
   Users,
-  CreditCard
+  CreditCard,
+  Calendar
 } from 'lucide-react';
 
 const menuItems = [
   { label: 'Overview', path: '/admin', icon: LayoutDashboard },
   { label: 'Resorts', path: '/admin/resorts', icon: Palmtree },
   { label: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
+  { label: 'Calendar', path: '/admin/calendar', icon: Calendar },
   { label: 'Users', path: '/admin/users', icon: Users },
   { label: 'Payments', path: '/admin/payments', icon: CreditCard },
   { label: 'Journal', path: '/admin/journal', icon: FileText },

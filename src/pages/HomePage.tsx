@@ -2,11 +2,20 @@
 
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { articles, experiences } from '../data/resorts'
 import FadeIn from '../components/FadeIn'
 import RevealImage from '../components/RevealImage'
+import { useArticles } from '../hooks/useArticles'
+import LoadingSpinner from '../components/LoadingSpinner'
 
 export default function HomePage() {
+  const { articles, loading } = useArticles(true)
+
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  const displayArticles = articles.slice(0, 4)
+
   return (
     <div className="w-full">
       {/* Hero Section */}
@@ -77,34 +86,40 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 md:px-6 pb-24 md:pb-32">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 items-stretch">
           <FadeIn direction="right" className="bg-stone-50 flex flex-col justify-center px-8 md:px-16 py-16 md:py-24 order-2 lg:order-1">
-            <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 mb-6 uppercase">
-              {articles[0].category}
-            </p>
-            <h3 className="font-cormorant text-3xl md:text-5xl font-light text-gray-900 mb-8 leading-tight uppercase tracking-wide">
-              {articles[0].title}
-            </h3>
-            <p className="text-sm md:text-base font-montserrat text-stone-600 leading-relaxed mb-10">
-              {articles[0].description}
-            </p>
-            <div className="flex items-center justify-between border-t border-stone-200 pt-8">
-              <Link
-                to={articles[0].slug}
-                className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-1 uppercase font-bold"
-              >
-                EXPLORE MORE
-              </Link>
-              <span className="text-[10px] font-montserrat text-stone-400 tracking-widest uppercase">
-                {articles[0].readTime}
-              </span>
-            </div>
+            {displayArticles[0] && (
+              <>
+                <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 mb-6 uppercase">
+                  {displayArticles[0].category}
+                </p>
+                <h3 className="font-cormorant text-3xl md:text-5xl font-light text-gray-900 mb-8 leading-tight uppercase tracking-wide">
+                  {displayArticles[0].title}
+                </h3>
+                <p className="text-sm md:text-base font-montserrat text-stone-600 leading-relaxed mb-10">
+                  {displayArticles[0].description}
+                </p>
+                <div className="flex items-center justify-between border-t border-stone-200 pt-8">
+                  <Link
+                    to={`/journal/${displayArticles[0].slug}`}
+                    className="inline-flex items-center gap-2 text-[10px] font-montserrat tracking-[0.2em] text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-1 uppercase font-bold"
+                  >
+                    EXPLORE MORE
+                  </Link>
+                  <span className="text-[10px] font-montserrat text-stone-400 tracking-widest uppercase">
+                    {displayArticles[0].readTime}
+                  </span>
+                </div>
+              </>
+            )}
           </FadeIn>
           <div className="order-1 lg:order-2">
-            <RevealImage 
-              src={articles[0].image} 
-              alt={articles[0].title} 
-              aspectRatio="aspect-auto"
-              className="h-full min-h-[400px] md:min-h-[600px]"
-            />
+            {displayArticles[0] && (
+              <RevealImage 
+                src={displayArticles[0].image} 
+                alt={displayArticles[0].title} 
+                aspectRatio="aspect-auto"
+                className="h-full min-h-[400px] md:min-h-[600px]"
+              />
+            )}
           </div>
         </div>
       </section>
@@ -120,7 +135,7 @@ export default function HomePage() {
         </FadeIn>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
-          {articles.slice(1, 4).map((article, idx) => (
+          {displayArticles.slice(1, 4).map((article, idx) => (
             <FadeIn key={article.id} delay={idx * 0.2}>
               <div className="group">
                 <RevealImage 
@@ -140,7 +155,7 @@ export default function HomePage() {
                 </p>
                 <div className="flex items-center justify-between border-t border-stone-100 pt-6">
                   <Link
-                    to={article.slug}
+                    to={`/journal/${article.slug}`}
                     className="text-[10px] font-montserrat tracking-[0.2em] text-gray-900 hover:opacity-60 transition-opacity border-b border-gray-900 pb-1 uppercase font-bold"
                   >
                     EXPLORE MORE
@@ -197,9 +212,14 @@ export default function HomePage() {
         </FadeIn>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
-          {experiences.map((exp, idx) => (
+          {[
+            { id: 1, title: 'SPA', description: 'Ancient healing rituals meet modern therapies in sanctuaries of sublime serenity.', image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=500&h=600&fit=crop' },
+            { id: 2, title: 'REST', description: 'Sleep, restore and renew in some of the world\'s most extraordinary rooms and suites.', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=500&h=600&fit=crop' },
+            { id: 3, title: 'CANVAS', description: 'Creative expression flourishes at the intersection of art, nature and cultural discovery.', image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=500&h=600&fit=crop' },
+            { id: 4, title: 'DISCOVER', description: 'Adventure begins at your doorstep — from ocean depths to mountain summits.', image: 'https://images.unsplash.com/photo-1682695794816-b60ce00fa33d?w=500&h=600&fit=crop' }
+          ].map((exp, idx) => (
             <FadeIn key={exp.id} delay={idx * 0.15}>
-              <Link to={exp.slug} className="group block">
+              <Link to="/experiences" className="group block">
                 <RevealImage 
                   src={exp.image} 
                   alt={exp.title} 

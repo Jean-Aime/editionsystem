@@ -1,11 +1,22 @@
 import { useParams, Link } from 'react-router-dom'
-import { resorts, experiences } from '../data/resorts'
 import { ArrowLeft, MapPin, Utensils, Leaf } from 'lucide-react'
 import AvailabilityChecker from '../components/AvailabilityChecker'
+import { useResortBySlug, useResorts } from '../hooks/useResorts'
+import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorMessage from '../components/ErrorMessage'
 
 export default function ResortDetailPage() {
   const { slug } = useParams<{ slug: string }>()
-  const resort = resorts.find((r) => r.slug === slug)
+  const { resort, loading, error, refetch } = useResortBySlug(slug || '')
+  const { resorts: allResorts } = useResorts()
+
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} onRetry={refetch} />
+  }
 
   if (!resort) {
     return (
@@ -27,7 +38,20 @@ export default function ResortDetailPage() {
     )
   }
 
-  const related = resorts.filter((r) => r.region === resort.region && r.id !== resort.id).slice(0, 3)
+  const related = allResorts.filter((r) => r.region === resort.region && r.id !== resort.id).slice(0, 3)
+
+  const gallery = resort.gallery ? JSON.parse(resort.gallery) : []
+  const suites = resort.rooms?.map(room => ({
+    id: room.id,
+    name: room.name,
+    size: room.size,
+    description: room.description,
+    image: room.image,
+    features: room.features ? JSON.parse(room.features) : []
+  })) || []
+  const dining = resort.dining || []
+  const basePrice = resort.rooms?.[0]?.basePrice || 0
+  const availableRooms = resort.rooms?.filter(r => r.isActive).length || 0
 
   return (
     <div className="w-full">
@@ -82,7 +106,7 @@ export default function ResortDetailPage() {
 
       {/* Availability Checker Section */}
       <div id="availability" className="w-full border-t border-stone-200">
-        <AvailabilityChecker basePrice={resort.pricePerNight} />
+        <AvailabilityChecker basePrice={Number(basePrice)} />
       </div>
 
       {/* Breadcrumb + intro */}
@@ -126,15 +150,15 @@ export default function ResortDetailPage() {
       </section>
 
       {/* Visual Gallery Section */}
-      {resort.gallery && resort.gallery.length > 0 && (
+      {gallery && gallery.length > 0 && (
         <section className="w-full px-6 pb-24">
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {resort.gallery.map((img, i) => (
+              {gallery.map((img: string, i: number) => (
                 <div key={i} className={`overflow-hidden ${i === 0 ? 'lg:col-span-2 lg:row-span-2' : ''}`}>
-                  <img 
-                    src={img} 
-                    alt={`${resort.name} Gallery ${i + 1}`} 
+                  <img
+                    src={img}
+                    alt={`${resort.name} Gallery ${i + 1}`}
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 aspect-square md:aspect-auto"
                     style={{ minHeight: i === 0 ? '600px' : '292px' }}
                   />
@@ -162,7 +186,7 @@ export default function ResortDetailPage() {
       )}
 
       {/* Suites & Villas Section */}
-      {resort.suites && resort.suites.length > 0 && (
+      {suites && suites.length > 0 && (
         <section className="bg-stone-50 py-24 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
@@ -170,7 +194,7 @@ export default function ResortDetailPage() {
               <h2 className="font-cormorant text-4xl md:text-5xl font-light text-gray-900 uppercase tracking-wide">Suites & Villas</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              {resort.suites.map((suite) => (
+              {suites.map((suite: any) => (
                 <div key={suite.id} className="group bg-white border border-stone-100 shadow-sm overflow-hidden">
                   <div className="aspect-[16/10] overflow-hidden">
                     <img src={suite.image} alt={suite.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
@@ -182,16 +206,19 @@ export default function ResortDetailPage() {
                     </div>
                     <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-8">{suite.description}</p>
                     <div className="flex flex-wrap gap-4 mb-10">
-                      {suite.features.map((feature) => (
+                      {suite.features.map((feature: any) => (
                         <div key={feature} className="flex items-center gap-2 text-[10px] font-montserrat tracking-widest text-stone-400 uppercase">
                           <div className="w-1 h-1 bg-stone-300 rounded-full" />
                           {feature}
                         </div>
                       ))}
                     </div>
-                    <button className="w-full border border-gray-900 text-gray-900 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-gray-900 hover:text-white transition-all">
+                    <Link
+                      to={`/resorts/${resort.slug}/rooms/${suite.id}`}
+                      className="block w-full border border-gray-900 text-gray-900 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-gray-900 hover:text-white transition-all text-center"
+                    >
                       EXPLORE SUITE
-                    </button>
+                    </Link>
                   </div>
                 </div>
               ))}
@@ -201,7 +228,7 @@ export default function ResortDetailPage() {
       )}
 
       {/* Signature Dining Section */}
-      {resort.dining && resort.dining.length > 0 && (
+      {dining && dining.length > 0 && (
         <section className="py-24 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
@@ -212,7 +239,7 @@ export default function ResortDetailPage() {
               <Link to="/experiences" className="text-[10px] font-montserrat tracking-widest text-gray-900 border-b border-gray-900 pb-1 uppercase">View All Dining</Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              {resort.dining.map((item) => (
+              {dining.map((item: any) => (
                 <div key={item.id} className="flex flex-col md:flex-row gap-8 items-center">
                   <div className="w-full md:w-1/2 aspect-square overflow-hidden">
                     <img src={item.image} alt={item.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
@@ -239,7 +266,7 @@ export default function ResortDetailPage() {
             { label: 'Region', value: resort.region },
             { label: 'Category', value: resort.category },
             { label: 'Location', value: resort.country },
-            { label: 'Availability', value: `${resort.availableRooms} Rooms Left` },
+            { label: 'Availability', value: `${availableRooms} Rooms Left` },
           ].map((detail) => (
             <div key={detail.label}>
               <p
@@ -276,12 +303,12 @@ export default function ResortDetailPage() {
           </h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {experiences.map((exp) => (
-            <Link key={exp.id} to={exp.slug} className="group block">
+          {(resort.experiences || []).slice(0, 4).map((exp: any) => (
+            <Link key={exp.id} to="#" className="group block">
               <div className="overflow-hidden mb-3">
                 <img
                   src={exp.image}
-                  alt={exp.title}
+                  alt={exp.name}
                   className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
@@ -289,7 +316,7 @@ export default function ResortDetailPage() {
                 className="font-cormorant text-xl font-light text-gray-900 mb-1.5 tracking-widest uppercase"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
-                {exp.title}
+                {exp.name}
               </h3>
               <p
                 className="text-xs font-montserrat text-stone-600 leading-relaxed"

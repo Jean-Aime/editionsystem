@@ -11,9 +11,11 @@ export interface AuthRequest extends Request {
 
 export const authenticate = (req: AuthRequest, res: Response, next: NextFunction): void => {
   try {
+    console.log('🔐 Auth check for:', req.method, req.path);
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      console.log('❌ No auth header or invalid format');
       res.status(401).json({ error: 'Authentication required' });
       return;
     }
@@ -22,8 +24,10 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
     const decoded = verifyToken(token);
 
     req.user = decoded;
+    console.log('✅ Auth successful for user:', decoded.email);
     next();
   } catch (error) {
+    console.log('❌ Auth failed:', error);
     res.status(401).json({ error: 'Invalid or expired token' });
   }
 };

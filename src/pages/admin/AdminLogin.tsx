@@ -54,14 +54,14 @@ const AdminLogin = () => {
           
           {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border border-red-200 p-4 flex items-start gap-3">
+            <div className="bg-red-50 border border-red-200 p-4 flex items-start gap-3 mb-6">
               <AlertCircle size={16} className="text-red-600 mt-0.5 flex-shrink-0" />
               <p className="text-xs font-montserrat text-red-800">{error}</p>
             </div>
           )}
 
           {/* Info Message */}
-          <div className="bg-blue-50 border border-blue-200 p-4">
+          <div className="bg-blue-50 border border-blue-200 p-4 mb-6">
             <p className="text-[10px] font-montserrat text-blue-800 uppercase tracking-wider mb-2">Demo Credentials:</p>
             <p className="text-xs font-montserrat text-blue-700">Email: admin@editionsystem.com</p>
             <p className="text-xs font-montserrat text-blue-700">Password: admin123</p>

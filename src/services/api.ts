@@ -1,235 +1,292 @@
-const API_URL = 'http://localhost:5000/api';
+import apiClient from '../utils/apiClient';
 
-interface ApiResponse<T = any> {
-  status: string;
-  data?: T;
-  message?: string;
-  error?: string;
-}
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-class ApiService {
-  private getHeaders(includeAuth = false): HeadersInit {
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-    };
+// Auth Services
+export const authService = {
+  login: (email: string, password: string) =>
+    apiClient.post('/api/auth/login', { email, password }),
+  
+  register: (userData: any) =>
+    apiClient.post('/api/auth/register', userData),
+  
+  getProfile: () =>
+    apiClient.get('/api/auth/profile'),
+  
+  updateProfile: (data: any) =>
+    apiClient.put('/api/auth/profile', data),
+};
 
-    if (includeAuth) {
-      const token = localStorage.getItem('token');
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+// Upload Services
+export const uploadService = {
+  uploadImage: async (file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    const token = localStorage.getItem('token');
+    const response = await fetch(`${API_BASE_URL}/api/upload/image`, {
+      method: 'POST',
+      headers: {
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: formData,
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to upload image');
     }
-
-    return headers;
-  }
-
-  private async handleResponse<T>(response: Response): Promise<T> {
-    let data;
+    
+    return response.json();
+  },
+  
+  uploadMultipleImages: async (files: File[]) => {
+    const formData = new FormData();
+    files.forEach(file => formData.append('images', file));
+    
+    const token = localStorage.getItem('token');
     
     try {
-      data = await response.json();
-    } catch (error) {
-      throw new Error('Invalid response from server');
-    }
-
-    if (!response.ok) {
-      throw new Error(data.error || data.message || `Server error: ${response.status}`);
-    }
-
-    return data;
-  }
-
-  private async makeRequest<T>(url: string, options: RequestInit = {}): Promise<T> {
-    try {
-      const response = await fetch(url, {
-        ...options,
+      const response = await fetch(`${API_BASE_URL}/api/upload/images`, {
+        method: 'POST',
         headers: {
-          ...options.headers,
+          ...(token && { Authorization: `Bearer ${token}` }),
         },
+        body: formData,
       });
-      return this.handleResponse<T>(response);
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.message === 'Failed to fetch' || error.name === 'TypeError') {
-        throw new Error('Cannot connect to server. Please make sure the backend is running on http://localhost:5000');
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Upload failed' }));
+        console.error('Upload error response:', errorData);
+        throw new Error(errorData.message || 'Failed to upload images');
       }
-      throw error;
+      
+      return response.json();
+    } catch (error: any) {
+      console.error('Upload fetch error:', error);
+      throw new Error(error.message || 'Failed to upload images');
     }
-  }
+  },
+};
 
-  // Authentication
-  async login(email: string, password: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify({ email, password }),
-    });
-  }
+// Resort Services
+export const resortService = {
+  getAll: () =>
+    apiClient.get('/api/resorts'),
+  
+  getBySlug: (slug: string) =>
+    apiClient.get(`/api/resorts/${slug}`),
+  
+  getRooms: (slug: string) =>
+    apiClient.get(`/api/resorts/${slug}/rooms`),
+  
+  create: (data: any) =>
+    apiClient.post('/api/resorts', data),
+  
+  update: (id: string, data: any) =>
+    apiClient.put(`/api/resorts/${id}`, data),
+  
+  delete: (id: string) =>
+    apiClient.delete(`/api/resorts/${id}`),
+};
 
-  async register(userData: {
-    email: string;
-    password: string;
-    firstName: string;
-    lastName: string;
-    phone?: string;
-  }): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/auth/register`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(userData),
-    });
-  }
+// Booking Services
+export const bookingService = {
+  checkAvailability: (params: any) =>
+    apiClient.get(`/api/bookings/availability?${new URLSearchParams(params)}`),
+  
+  create: (data: any) =>
+    apiClient.post('/api/bookings', data),
+  
+  getMyBookings: () =>
+    apiClient.get('/api/bookings/my-bookings'),
+  
+  getById: (id: string) =>
+    apiClient.get(`/api/bookings/${id}`),
+  
+  getAllBookings: (params?: any) => {
+    const query = params ? `?${new URLSearchParams(params)}` : '';
+    return apiClient.get(`/api/bookings/admin/all${query}`);
+  },
+  
+  updateStatus: (id: string, status: string) =>
+    apiClient.patch(`/api/bookings/${id}/status`, { status }),
+};
 
-  async getProfile(): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/auth/profile`, {
-      headers: this.getHeaders(true),
-    });
-  }
+// Payment Services
+export const paymentService = {
+  createIntent: (data: any) =>
+    apiClient.post('/api/payments/create-intent', data),
+  
+  confirm: (data: any) =>
+    apiClient.post('/api/payments/confirm', data),
+  
+  getByBooking: (bookingId: string) =>
+    apiClient.get(`/api/payments/booking/${bookingId}`),
+  
+  getAll: () =>
+    apiClient.get('/api/payments'),
+  
+  refund: (paymentId: string, data: { amount?: number; reason?: string }) =>
+    apiClient.post(`/api/payments/${paymentId}/refund`, data),
+};
 
-  async updateProfile(userData: {
-    firstName?: string;
-    lastName?: string;
-    phone?: string;
-  }): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/auth/profile`, {
-      method: 'PUT',
-      headers: this.getHeaders(true),
-      body: JSON.stringify(userData),
-    });
-  }
+// User Services
+export const userService = {
+  getAll: () =>
+    apiClient.get('/api/users'),
+  
+  getById: (id: string) =>
+    apiClient.get(`/api/users/${id}`),
+  
+  create: (data: any) =>
+    apiClient.post('/api/users', data),
+  
+  update: (id: string, data: any) =>
+    apiClient.put(`/api/users/${id}`, data),
+  
+  delete: (id: string) =>
+    apiClient.delete(`/api/users/${id}`),
+};
 
+// Article Services
+export const articleService = {
+  getAll: () =>
+    apiClient.get('/api/articles'),
+  
+  getBySlug: (slug: string) =>
+    apiClient.get(`/api/articles/${slug}`),
+  
+  create: (data: any) =>
+    apiClient.post('/api/articles', data),
+  
+  update: (id: string, data: any) =>
+    apiClient.put(`/api/articles/${id}`, data),
+  
+  delete: (id: string) =>
+    apiClient.delete(`/api/articles/${id}`),
+};
+
+// Room Services
+export const roomService = {
+  getByResort: (resortId: string) =>
+    apiClient.get(`/api/rooms/resort/${resortId}`),
+  
+  getById: (id: string) =>
+    apiClient.get(`/api/rooms/${id}`),
+  
+  create: (data: any) =>
+    apiClient.post('/api/rooms', data),
+  
+  update: (id: string, data: any) =>
+    apiClient.put(`/api/rooms/${id}`, data),
+  
+  delete: (id: string) =>
+    apiClient.delete(`/api/rooms/${id}`),
+};
+
+// Calendar Services
+export const calendarService = {
+  blockDates: (data: any) =>
+    apiClient.post('/api/calendar/block', data),
+  
+  getBlockedDates: (roomId: string) => {
+    console.log('Calendar service - getBlockedDates called with roomId:', roomId);
+    return apiClient.get(`/api/calendar/blocks/${roomId}`);
+  },
+  
+  deleteBlock: (id: number) =>
+    apiClient.delete(`/api/calendar/block/${id}`),
+  
+  setPriceOverride: (data: any) =>
+    apiClient.post('/api/calendar/price', data),
+  
+  getPriceOverrides: (roomId: string) => {
+    console.log('Calendar service - getPriceOverrides called with roomId:', roomId);
+    return apiClient.get(`/api/calendar/prices/${roomId}`);
+  },
+  
+  deletePriceOverride: (id: number) =>
+    apiClient.delete(`/api/calendar/price/${id}`),
+  
+  getAvailability: (roomId: number, startDate: string, endDate: string) =>
+    apiClient.get(`/api/calendar/availability?roomId=${roomId}&startDate=${startDate}&endDate=${endDate}`),
+};
+
+// Health Check
+export const healthCheck = () =>
+  apiClient.get('/api/health');
+
+// Dashboard Services
+export const dashboardService = {
+  getStats: () => apiClient.get('/api/dashboard/stats'),
+};
+
+// Legacy API object for backward compatibility
+export const api = {
+  login: authService.login,
+  register: authService.register,
+  getProfile: authService.getProfile,
+  updateProfile: authService.updateProfile,
+  
   // Resorts
-  async getResorts(filters?: {
-    region?: string;
-    country?: string;
-    category?: string;
-  }): Promise<ApiResponse> {
-    const params = new URLSearchParams(filters as any);
-    return this.makeRequest(`${API_URL}/resorts?${params}`);
-  }
-
-  async getResortBySlug(slug: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/resorts/${slug}`);
-  }
-
-  async createResort(resortData: any): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/resorts`, {
-      method: 'POST',
-      headers: this.getHeaders(true),
-      body: JSON.stringify(resortData),
-    });
-  }
-
-  async updateResort(id: string, resortData: any): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/resorts/${id}`, {
-      method: 'PUT',
-      headers: this.getHeaders(true),
-      body: JSON.stringify(resortData),
-    });
-  }
-
-  async deleteResort(id: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/resorts/${id}`, {
-      method: 'DELETE',
-      headers: this.getHeaders(true),
-    });
-  }
-
+  getResorts: resortService.getAll,
+  getResortBySlug: resortService.getBySlug,
+  getResortRooms: resortService.getRooms,
+  createResort: resortService.create,
+  updateResort: resortService.update,
+  deleteResort: resortService.delete,
+  
   // Bookings
-  async checkAvailability(params: {
-    resortId: string;
-    checkInDate: string;
-    checkOutDate: string;
-    adults?: number;
-    children?: number;
-  }): Promise<ApiResponse> {
-    const queryParams = new URLSearchParams(params as any);
-    return this.makeRequest(`${API_URL}/bookings/availability?${queryParams}`);
-  }
-
-  async createBooking(bookingData: {
-    resortId: string;
-    roomIds: string[];
-    checkInDate: string;
-    checkOutDate: string;
-    adults: number;
-    children: number;
-    specialRequests?: string;
-  }): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/bookings`, {
-      method: 'POST',
-      headers: this.getHeaders(true),
-      body: JSON.stringify(bookingData),
-    });
-  }
-
-  async getMyBookings(): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/bookings/my-bookings`, {
-      headers: this.getHeaders(true),
-    });
-  }
-
-  async getBookingById(id: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/bookings/${id}`, {
-      headers: this.getHeaders(true),
-    });
-  }
-
-  async getAllBookings(filters?: {
-    status?: string;
-    resortId?: string;
-    startDate?: string;
-    endDate?: string;
-  }): Promise<ApiResponse> {
-    const params = new URLSearchParams(filters as any);
-    return this.makeRequest(`${API_URL}/bookings?${params}`, {
-      headers: this.getHeaders(true),
-    });
-  }
-
-  async updateBookingStatus(id: string, status: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/bookings/${id}/status`, {
-      method: 'PATCH',
-      headers: this.getHeaders(true),
-      body: JSON.stringify({ status }),
-    });
-  }
-
+  checkAvailability: bookingService.checkAvailability,
+  createBooking: bookingService.create,
+  getMyBookings: bookingService.getMyBookings,
+  getBookingById: bookingService.getById,
+  getAllBookings: bookingService.getAllBookings,
+  updateBookingStatus: bookingService.updateStatus,
+  
   // Payments
-  async createPaymentIntent(bookingId: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/payments/create-intent`, {
-      method: 'POST',
-      headers: this.getHeaders(true),
-      body: JSON.stringify({ bookingId }),
-    });
-  }
+  createPaymentIntent: paymentService.createIntent,
+  confirmPayment: paymentService.confirm,
+  getPaymentByBooking: paymentService.getByBooking,
+  getAllPayments: paymentService.getAll,
+  refundPayment: paymentService.refund,
+  
+  // Users
+  getAllUsers: userService.getAll,
+  getUserById: userService.getById,
+  createUser: userService.create,
+  updateUser: userService.update,
+  deleteUser: userService.delete,
+  
+  // Articles
+  getAllArticles: articleService.getAll,
+  getArticleBySlug: articleService.getBySlug,
+  createArticle: articleService.create,
+  updateArticle: articleService.update,
+  deleteArticle: articleService.delete,
+  
+  // Calendar
+  blockDates: calendarService.blockDates,
+  getBlockedDates: calendarService.getBlockedDates,
+  deleteBlock: calendarService.deleteBlock,
+  setPriceOverride: calendarService.setPriceOverride,
+  getPriceOverrides: calendarService.getPriceOverrides,
+  deletePriceOverride: calendarService.deletePriceOverride,
+  getAvailability: calendarService.getAvailability,
+  
+  // Dashboard
+  getDashboardStats: dashboardService.getStats,
+};
 
-  async confirmPayment(paymentId: string, stripePaymentId: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/payments/confirm`, {
-      method: 'POST',
-      headers: this.getHeaders(true),
-      body: JSON.stringify({ paymentId, stripePaymentId }),
-    });
-  }
-
-  async getPaymentsByBooking(bookingId: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/payments/booking/${bookingId}`, {
-      headers: this.getHeaders(true),
-    });
-  }
-
-  async refundPayment(paymentId: string, amount?: number, reason?: string): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL}/payments/${paymentId}/refund`, {
-      method: 'POST',
-      headers: this.getHeaders(true),
-      body: JSON.stringify({ amount, reason }),
-    });
-  }
-
-  // Health Check
-  async healthCheck(): Promise<ApiResponse> {
-    return this.makeRequest(`${API_URL.replace('/api', '')}/api/health`);
-  }
-}
-
-export const api = new ApiService();
+// Export all services
+export default {
+  auth: authService,
+  resorts: resortService,
+  bookings: bookingService,
+  payments: paymentService,
+  users: userService,
+  articles: articleService,
+  calendar: calendarService,
+  dashboard: dashboardService,
+  healthCheck,
+};

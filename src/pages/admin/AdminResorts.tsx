@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
-import { Edit2, Trash2, Plus, Search } from 'lucide-react';
+import { Edit2, Trash2, Plus, Search, DoorOpen } from 'lucide-react';
 import { api } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 
@@ -152,6 +152,13 @@ const AdminResorts = () => {
                     </td>
                     <td className="px-4 md:px-6 py-3 md:py-4 text-right">
                       <div className="flex items-center justify-end gap-1 md:gap-2">
+                        <button 
+                          onClick={() => navigate(`/admin/resorts/${resort.id}/rooms`)}
+                          className="p-2 text-stone-400 hover:text-green-600 transition-colors" 
+                          title="Manage Rooms"
+                        >
+                          <DoorOpen size={14} />
+                        </button>
                         <button 
                           onClick={() => navigate(`/admin/resorts/edit/${resort.id}`)}
                           className="p-2 text-stone-400 hover:text-blue-600 transition-colors" 

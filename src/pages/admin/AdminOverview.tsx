@@ -66,11 +66,10 @@ const AdminOverview = () => {
                       <p className="text-xs font-montserrat text-stone-500">{booking.dates}</p>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`text-[9px] font-montserrat font-bold uppercase px-2 py-1 rounded-full ${
-                        booking.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-600' :
-                        booking.status === 'Pending' ? 'bg-amber-50 text-amber-600' :
-                        'bg-red-50 text-red-600'
-                      }`}>
+                      <span className={`text-[9px] font-montserrat font-bold uppercase px-2 py-1 rounded-full ${booking.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-600' :
+                          booking.status === 'Pending' ? 'bg-amber-50 text-amber-600' :
+                            'bg-red-50 text-red-600'
+                        }`}>
                         {booking.status}
                       </span>
                     </td>

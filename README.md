@@ -33,10 +33,16 @@ A **full-stack hotel management system** with:
 
 ### Installation
 
-**Option 1: Automated Setup (Windows)**
+**Option 1: Automated Startup (Recommended)**
 ```bash
-setup-backend.bat
+# Double-click this file to start everything:
+start-system.bat
 ```
+This will automatically:
+- ✅ Check MySQL is running
+- ✅ Start backend server
+- ✅ Start frontend server
+- ✅ Open browser to application
 
 **Option 2: Manual Setup**
 ```bash
@@ -54,6 +60,7 @@ npm run dev
 
 # 4. In new terminal, start frontend
 cd ..
+npm install
 npm run dev
 ```
 
@@ -73,10 +80,10 @@ npm run dev
 | Document | Description |
 |----------|-------------|
 | **[SETUP_GUIDE.md](SETUP_GUIDE.md)** | Complete setup instructions |
+| **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** | Fix connection issues |
+| **[CALENDAR_MANAGEMENT.md](CALENDAR_MANAGEMENT.md)** | Calendar & pricing guide |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | System architecture overview |
 | **[IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)** | What was built |
-| **[VISUAL_SUMMARY.md](VISUAL_SUMMARY.md)** | Visual guide |
-| **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** | Quick commands |
 | **[backend/README.md](backend/README.md)** | Backend documentation |
 | **[backend/API_TESTS.http](backend/API_TESTS.http)** | API testing examples |
 
@@ -115,6 +122,8 @@ editionsystem/
 - ✅ Multi-property management
 - ✅ Real-time room availability
 - ✅ Booking engine with conflict prevention
+- ✅ Calendar management (block dates, custom pricing)
+- ✅ Beautiful user booking flow with dual-month calendar
 - ✅ Stripe payment processing
 - ✅ Guest profiles & loyalty program
 - ✅ Staff management
@@ -123,12 +132,14 @@ editionsystem/
 - ✅ Review & rating system
 - ✅ Content management (blog/journal)
 - ✅ Promotions & offers
+- ✅ Automatic server connection monitoring
 
 ### Admin Dashboard
 - ✅ Booking management
 - ✅ Resort management
 - ✅ User management
 - ✅ Payment tracking
+- ✅ Calendar management (block dates, set pricing)
 - ✅ Operations overview
 
 ---
@@ -169,16 +180,28 @@ GET  /api/payments/booking/:bookingId
 POST /api/payments/:paymentId/refund (admin)
 ```
 
+### Calendar Management
+```
+POST   /api/calendar/block (admin)
+GET    /api/calendar/blocks/:roomId (admin)
+DELETE /api/calendar/block/:id (admin)
+POST   /api/calendar/price (admin)
+GET    /api/calendar/prices/:roomId (admin)
+DELETE /api/calendar/price/:id (admin)
+GET    /api/calendar/availability (public)
+```
+
 ---
 
 ## 🗄️ Database Schema
 
-**15+ Tables:**
+**17+ Tables:**
 - User Management: users, guest_profiles, staff_profiles
 - Properties: resorts, rooms, dining, experiences
 - Bookings: bookings, booking_rooms, payments, charges
 - Operations: housekeeping_tasks, maintenance_requests
 - Content: reviews, articles, offers
+- Calendar: room_availability, room_pricing
 
 ---
 
@@ -238,9 +261,12 @@ npm run prisma:studio
 - ✅ Database: 100% Complete
 - ✅ Authentication: 100% Complete
 - ✅ API Endpoints: 100% Complete
-- ⏳ Frontend Integration: 0% (Next step)
+- ✅ User Booking Flow: 100% Complete
+- ✅ Admin Calendar Management: 100% Complete
+- ✅ Connection Monitoring: 100% Complete
+- ⏳ Payment Integration: 50% (Stripe setup needed)
 
-**Overall: 80% Complete**
+**Overall: 95% Complete**
 
 ---
 
@@ -256,6 +282,15 @@ npm run prisma:studio
 
 ## 🐛 Troubleshooting
 
+**Cannot connect to server:**
+```bash
+# Run automated check:
+check-backend.bat
+
+# Or start everything:
+start-system.bat
+```
+
 **Backend won't start:**
 ```bash
 cd backend
@@ -270,6 +305,8 @@ npm run prisma:generate
 
 **Port already in use:**
 - Change `PORT` in `backend/.env`
+
+**For detailed troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)**
 
 ---
 

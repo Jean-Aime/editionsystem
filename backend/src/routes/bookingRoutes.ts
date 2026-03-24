@@ -15,11 +15,11 @@ const router = Router();
 router.get('/availability', checkAvailability);
 
 // Guest routes
-router.post('/', authenticate, createBooking);
 router.get('/my-bookings', authenticate, getMyBookings);
+router.post('/', authenticate, createBooking);
 
-// Admin routes - MUST come before /:id to avoid conflicts
-router.get('/all', authenticate, authorize('ADMIN', 'SUPER_ADMIN', 'MANAGER', 'FRONT_DESK'), getAllBookings);
+// Admin routes - Get all bookings
+router.get('/admin/all', authenticate, authorize('ADMIN', 'SUPER_ADMIN', 'MANAGER', 'FRONT_DESK'), getAllBookings);
 router.patch('/:id/status', authenticate, authorize('ADMIN', 'SUPER_ADMIN', 'MANAGER', 'FRONT_DESK'), updateBookingStatus);
 
 // Specific booking by ID - MUST come last

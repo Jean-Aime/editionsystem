@@ -1,38 +1,203 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
-import { Save, X, Upload, MapPin, Globe, DollarSign, Home } from 'lucide-react';
-import { resorts } from '../../data/resorts';
+import { Save, X, Upload, MapPin, Globe, Image as ImageIcon } from 'lucide-react';
+import { api, uploadService } from '../../services/api';
 
 const AdminResortForm = () => {
-  const { slug } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const isEditing = !!slug;
-  const resort = isEditing ? resorts.find(r => r.slug === slug) : null;
+  const isEditing = !!id;
 
+  const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [error, setError] = useState('');
+  const [uploadMode, setUploadMode] = useState<'url' | 'upload'>('upload');
+  const [galleryMode, setGalleryMode] = useState<'url' | 'upload'>('upload');
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [formData, setFormData] = useState({
-    name: resort?.name || '',
-    location: resort?.location || '',
-    country: resort?.country || '',
-    region: resort?.region || 'INDIAN OCEAN',
-    category: resort?.category || 'ISLAND ESCAPE',
-    description: resort?.description || '',
-    image: resort?.image || '',
-    pricePerNight: resort?.pricePerNight || 0,
-    availableRooms: resort?.availableRooms || 0,
+    name: '',
+    slug: '',
+    location: '',
+    country: '',
+    region: 'INDIAN OCEAN',
+    category: 'ISLAND ESCAPE',
+    description: '',
+    image: '',
+    gallery: '',
+    amenities: '',
+    sustainabilityFocus: '',
+    totalRooms: 0,
+    isActive: true,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // In a real app, this would call your local backend API
-    console.log('Saving resort:', formData);
-    navigate('/admin/resorts');
+  useEffect(() => {
+    if (isEditing) {
+      fetchResort();
+    }
+  }, [id]);
+
+  useEffect(() => {
+    // Parse gallery JSON when formData.gallery changes
+    if (formData.gallery) {
+      try {
+        const parsed = JSON.parse(formData.gallery);
+        if (Array.isArray(parsed)) {
+          setGalleryImages(parsed);
+        }
+      } catch (e) {
+        // Invalid JSON, ignore
+      }
+    } else {
+      setGalleryImages([]);
+    }
+  }, [formData.gallery]);
+
+  const fetchResort = async () => {
+    try {
+      setLoading(true);
+      const response: any = await api.getResorts();
+      const resort = response.data.resorts.find((r: any) => r.id === id);
+      if (resort) {
+        setFormData({
+          name: resort.name || '',
+          slug: resort.slug || '',
+          location: resort.location || '',
+          country: resort.country || '',
+          region: resort.region || 'INDIAN OCEAN',
+          category: resort.category || 'ISLAND ESCAPE',
+          description: resort.description || '',
+          image: resort.image || '',
+          gallery: resort.gallery || '',
+          amenities: resort.amenities || '',
+          sustainabilityFocus: resort.sustainabilityFocus || '',
+          totalRooms: resort.rooms?.length || 0,
+          isActive: resort.isActive ?? true,
+        });
+      }
+    } catch (err: any) {
+      setError('Failed to load resort: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const generateSlug = (name: string) => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
+  const handleNameChange = (name: string) => {
+    setFormData({
+      ...formData,
+      name,
+      slug: isEditing ? formData.slug : generateSlug(name),
+    });
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      setError('');
+      const response = await uploadService.uploadImage(file);
+      const imageUrl = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${response.data.url}`;
+      setFormData({ ...formData, image: imageUrl });
+    } catch (err: any) {
+      setError('Failed to upload image: ' + err.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    try {
+      setUploadingGallery(true);
+      setError('');
+      
+      const fileArray = Array.from(files);
+      const response = await uploadService.uploadMultipleImages(fileArray);
+      
+      const uploadedUrls = response.data.images.map((img: any) => 
+        `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${img.url}`
+      );
+      
+      const newGallery = [...galleryImages, ...uploadedUrls];
+      setGalleryImages(newGallery);
+      setFormData({ ...formData, gallery: JSON.stringify(newGallery) });
+    } catch (err: any) {
+      setError('Failed to upload gallery images: ' + err.message);
+    } finally {
+      setUploadingGallery(false);
+    }
+  };
+
+  const removeGalleryImage = (index: number) => {
+    const newGallery = galleryImages.filter((_, i) => i !== index);
+    setGalleryImages(newGallery);
+    setFormData({ ...formData, gallery: JSON.stringify(newGallery) });
+  };
+
+  const addGalleryUrl = () => {
+    const url = prompt('Enter image URL:');
+    if (url && url.trim()) {
+      const newGallery = [...galleryImages, url.trim()];
+      setGalleryImages(newGallery);
+      setFormData({ ...formData, gallery: JSON.stringify(newGallery) });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const resortData = {
+        ...formData,
+        slug: formData.slug || generateSlug(formData.name),
+      };
+
+      if (isEditing) {
+        await api.updateResort(id!, resortData);
+      } else {
+        await api.createResort(resortData);
+      }
+
+      navigate('/admin/resorts');
+    } catch (err: any) {
+      setError(err.message || 'Failed to save resort');
+      setLoading(false);
+    }
+  };
+
+  if (loading && isEditing) {
+    return (
+      <DashboardLayout title="Loading...">
+        <div className="flex items-center justify-center h-64">
+          <p className="text-sm font-montserrat text-stone-400">Loading resort...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
-    <DashboardLayout title={isEditing ? `Edit: ${resort?.name}` : 'Add New Resort'}>
+    <DashboardLayout title={isEditing ? `Edit: ${formData.name}` : 'Add New Resort'}>
+      {error && (
+        <div className="bg-red-50 border border-red-200 p-4 mb-6 rounded">
+          <p className="text-sm font-montserrat text-red-600">{error}</p>
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="max-w-5xl space-y-8">
         {/* Header Actions */}
         <div className="flex items-center justify-between bg-white p-6 border border-stone-200 shadow-sm">
@@ -50,10 +215,11 @@ const AdminResortForm = () => {
           </div>
           <button 
             type="submit"
-            className="bg-stone-900 text-white px-8 py-3 text-[10px] font-montserrat tracking-widest uppercase flex items-center gap-2 hover:bg-stone-800 transition-all"
+            disabled={loading}
+            className="bg-stone-900 text-white px-8 py-3 text-[10px] font-montserrat tracking-widest uppercase flex items-center gap-2 hover:bg-stone-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save size={14} />
-            {isEditing ? 'Update Resort' : 'Publish Resort'}
+            {loading ? 'Saving...' : (isEditing ? 'Update Resort' : 'Publish Resort')}
           </button>
         </div>
 
@@ -69,11 +235,24 @@ const AdminResortForm = () => {
                   <input 
                     type="text" 
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    onChange={(e) => handleNameChange(e.target.value)}
                     className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
                     placeholder="e.g. Mpho Editions Reethi Rah"
                     required
                   />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Slug (URL)</label>
+                  <input 
+                    type="text" 
+                    value={formData.slug}
+                    onChange={(e) => setFormData({...formData, slug: e.target.value})}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. reethi-rah-maldives"
+                    required
+                  />
+                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Auto-generated from name, but you can customize it</p>
                 </div>
 
                 <div>
@@ -104,6 +283,7 @@ const AdminResortForm = () => {
                       onChange={(e) => setFormData({...formData, location: e.target.value})}
                       className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
                       placeholder="e.g. North Malé Atoll"
+                      required
                     />
                   </div>
                 </div>
@@ -117,6 +297,7 @@ const AdminResortForm = () => {
                       onChange={(e) => setFormData({...formData, country: e.target.value})}
                       className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
                       placeholder="e.g. Maldives"
+                      required
                     />
                   </div>
                 </div>
@@ -151,32 +332,145 @@ const AdminResortForm = () => {
           {/* Sidebar Info */}
           <div className="space-y-8">
             <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
-              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Pricing & Inventory</h3>
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Additional Details</h3>
               
               <div className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Price per Night (USD)</label>
-                  <div className="relative">
-                    <DollarSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                    <input 
-                      type="number" 
-                      value={formData.pricePerNight}
-                      onChange={(e) => setFormData({...formData, pricePerNight: parseInt(e.target.value)})}
-                      className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    />
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-3">Gallery Images</label>
+                  
+                  {/* Gallery Mode Toggle */}
+                  <div className="flex items-center gap-2 mb-4">
+                    <button
+                      type="button"
+                      onClick={() => setGalleryMode('upload')}
+                      className={`px-3 py-1.5 text-[9px] font-montserrat tracking-widest uppercase transition-all ${
+                        galleryMode === 'upload'
+                          ? 'bg-stone-900 text-white'
+                          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                      }`}
+                    >
+                      <Upload size={10} className="inline mr-1" />
+                      Upload
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGalleryMode('url')}
+                      className={`px-3 py-1.5 text-[9px] font-montserrat tracking-widest uppercase transition-all ${
+                        galleryMode === 'url'
+                          ? 'bg-stone-900 text-white'
+                          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                      }`}
+                    >
+                      <ImageIcon size={10} className="inline mr-1" />
+                      URL
+                    </button>
                   </div>
+
+                  {galleryMode === 'upload' ? (
+                    <div className="border-2 border-dashed border-stone-300 rounded p-4 text-center hover:border-stone-400 transition-colors">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleGalleryUpload}
+                        className="hidden"
+                        id="gallery-upload"
+                        disabled={uploadingGallery}
+                      />
+                      <label
+                        htmlFor="gallery-upload"
+                        className="cursor-pointer flex flex-col items-center"
+                      >
+                        <Upload size={24} className="text-stone-400 mb-2" />
+                        <p className="text-[10px] font-montserrat text-stone-600 mb-1">
+                          {uploadingGallery ? 'Uploading...' : 'Upload Gallery Images'}
+                        </p>
+                        <p className="text-[9px] font-montserrat text-stone-400">
+                          Select multiple images
+                        </p>
+                      </label>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={addGalleryUrl}
+                      className="w-full border border-stone-300 rounded p-3 text-[10px] font-montserrat text-stone-600 hover:bg-stone-50 transition-colors"
+                    >
+                      + Add Image URL
+                    </button>
+                  )}
+
+                  {/* Gallery Preview Grid */}
+                  {galleryImages.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-[9px] font-montserrat text-stone-400 uppercase mb-2">
+                        {galleryImages.length} Image{galleryImages.length !== 1 ? 's' : ''}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {galleryImages.map((url, index) => (
+                          <div key={index} className="relative group">
+                            <img
+                              src={url}
+                              alt={`Gallery ${index + 1}`}
+                              className="w-full h-24 object-cover rounded border border-stone-200"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeGalleryImage(index)}
+                              className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                              title="Remove"
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Available Rooms</label>
-                  <div className="relative">
-                    <Home size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Amenities</label>
+                  <textarea 
+                    rows={3}
+                    value={formData.amenities}
+                    onChange={(e) => setFormData({...formData, amenities: e.target.value})}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none"
+                    placeholder='["Spa", "Pool", "Restaurant", "Gym", "Beach Access"]'
+                  />
+                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">JSON array format</p>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Sustainability Focus</label>
+                  <textarea 
+                    rows={3}
+                    value={formData.sustainabilityFocus}
+                    onChange={(e) => setFormData({...formData, sustainabilityFocus: e.target.value})}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none"
+                    placeholder="Describe sustainability initiatives..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Total Rooms/Suites</label>
+                  <input 
+                    type="number" 
+                    min="0"
+                    value={formData.totalRooms}
+                    onChange={(e) => setFormData({...formData, totalRooms: parseInt(e.target.value) || 0})}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. 45"
+                  />
+                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Total number of accommodations</p>
+                </div>
+                <div>
+                  <label className="flex items-center gap-2">
                     <input 
-                      type="number" 
-                      value={formData.availableRooms}
-                      onChange={(e) => setFormData({...formData, availableRooms: parseInt(e.target.value)})}
-                      className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                      type="checkbox" 
+                      checked={formData.isActive}
+                      onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
+                      className="w-4 h-4"
                     />
-                  </div>
+                    <span className="text-[10px] font-montserrat tracking-widest text-stone-600 uppercase">Active (Visible on website)</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -185,20 +479,83 @@ const AdminResortForm = () => {
               <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Media</h3>
               
               <div>
-                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Featured Image URL</label>
-                <div className="relative mb-4">
-                  <Upload size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                  <input 
-                    type="text" 
-                    value={formData.image}
-                    onChange={(e) => setFormData({...formData, image: e.target.value})}
-                    className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    placeholder="https://images.unsplash.com/..."
-                  />
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-3">Featured Image</label>
+                
+                {/* Toggle between Upload and URL */}
+                <div className="flex items-center gap-2 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode('upload')}
+                    className={`px-4 py-2 text-[10px] font-montserrat tracking-widest uppercase transition-all ${
+                      uploadMode === 'upload'
+                        ? 'bg-stone-900 text-white'
+                        : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    }`}
+                  >
+                    <Upload size={12} className="inline mr-2" />
+                    Upload
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode('url')}
+                    className={`px-4 py-2 text-[10px] font-montserrat tracking-widest uppercase transition-all ${
+                      uploadMode === 'url'
+                        ? 'bg-stone-900 text-white'
+                        : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    }`}
+                  >
+                    <ImageIcon size={12} className="inline mr-2" />
+                    URL
+                  </button>
                 </div>
+
+                {uploadMode === 'upload' ? (
+                  <div>
+                    <div className="border-2 border-dashed border-stone-300 rounded-lg p-6 text-center hover:border-stone-400 transition-colors">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                        id="image-upload"
+                        disabled={uploading}
+                      />
+                      <label
+                        htmlFor="image-upload"
+                        className="cursor-pointer flex flex-col items-center"
+                      >
+                        <Upload size={32} className="text-stone-400 mb-3" />
+                        <p className="text-xs font-montserrat text-stone-600 mb-1">
+                          {uploading ? 'Uploading...' : 'Click to upload image'}
+                        </p>
+                        <p className="text-[10px] font-montserrat text-stone-400">
+                          PNG, JPG, GIF, WEBP up to 5MB
+                        </p>
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <Upload size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                    <input
+                      type="text"
+                      value={formData.image}
+                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                      className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                      placeholder="https://images.unsplash.com/..."
+                    />
+                  </div>
+                )}
+
                 {formData.image && (
-                  <div className="aspect-video w-full overflow-hidden border border-stone-100">
-                    <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                  <div className="mt-4">
+                    <p className="text-[10px] font-montserrat text-stone-400 uppercase mb-2">Preview</p>
+                    <div className="aspect-video w-full overflow-hidden border border-stone-100 rounded">
+                      <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                    </div>
+                    <p className="text-[9px] font-montserrat text-stone-400 mt-2 break-all">
+                      {formData.image}
+                    </p>
                   </div>
                 )}
               </div>

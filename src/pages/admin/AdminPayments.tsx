@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Search, DollarSign, RefreshCw, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { api } from '../../services/api';
 
 interface Payment {
   id: string;
@@ -30,13 +31,8 @@ const AdminPayments = () => {
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5000/api/payments', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      const data = await response.json();
-      setPayments(data.data.payments || []);
+      const response: any = await api.getAllPayments();
+      setPayments(response.data.payments || []);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -51,25 +47,12 @@ const AdminPayments = () => {
     if (reason === null) return;
     
     try {
-      const response = await fetch(`http://localhost:5000/api/payments/${paymentId}/refund`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ 
-          amount: amount ? parseFloat(amount) : undefined,
-          reason 
-        })
+      await api.refundPayment(paymentId, {
+        amount: amount ? parseFloat(amount) : undefined,
+        reason 
       });
-      
-      if (response.ok) {
-        alert('Refund processed successfully');
-        fetchPayments();
-      } else {
-        const data = await response.json();
-        alert('Refund failed: ' + data.message);
-      }
+      alert('Refund processed successfully');
+      fetchPayments();
     } catch (err: any) {
       alert('Failed to process refund: ' + err.message);
     }

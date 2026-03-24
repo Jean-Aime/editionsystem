@@ -203,6 +203,8 @@ model Room {
   bookings            BookingRoom[]
   housekeepingTasks   HousekeepingTask[]
   maintenanceRequests MaintenanceRequest[]
+  availability        RoomAvailability[]
+  pricing             RoomPricing[]
 
   @@unique([resortId, roomNumber])
   @@index([resortId])
@@ -617,4 +619,44 @@ model Offer {
 
   @@index([code])
   @@map("offers")
+}
+
+// ============================================
+// ROOM AVAILABILITY & PRICING MANAGEMENT
+// ============================================
+
+model RoomAvailability {
+  id     Int    @id @default(autoincrement())
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  date        DateTime
+  isAvailable Boolean  @default(true)
+  reason      String?  @db.Text
+  blockType   String?  // "BLOCKED", "MAINTENANCE"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([roomId, date])
+  @@index([roomId])
+  @@index([date])
+  @@map("room_availability")
+}
+
+model RoomPricing {
+  id     Int    @id @default(autoincrement())
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  date  DateTime
+  price Decimal  @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([roomId, date])
+  @@index([roomId])
+  @@index([date])
+  @@map("room_pricing")
 }

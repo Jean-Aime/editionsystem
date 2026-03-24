@@ -28,14 +28,8 @@ const AdminUsers = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      // Note: You'll need to add this endpoint to your API
-      const response = await fetch('http://localhost:5000/api/users', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      const data = await response.json();
-      setUsers(data.data.users || []);
+      const response = await api.getAllUsers();
+      setUsers(response.data.users || []);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -47,12 +41,7 @@ const AdminUsers = () => {
     if (!confirm('Are you sure you want to delete this user?')) return;
     
     try {
-      await fetch(`http://localhost:5000/api/users/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
+      await api.deleteUser(id);
       fetchUsers();
     } catch (err: any) {
       alert('Failed to delete user: ' + err.message);

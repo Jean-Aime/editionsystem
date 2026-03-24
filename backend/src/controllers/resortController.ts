@@ -85,7 +85,7 @@ export const getResortBySlug = async (req: Request, res: Response): Promise<void
 
 export const createResort = async (req: Request, res: Response): Promise<void> => {
   try {
-    const resortData = req.body;
+    const { totalRooms, ...resortData } = req.body; // Remove totalRooms field
 
     const resort = await prisma.resort.create({
       data: resortData,
@@ -103,7 +103,7 @@ export const createResort = async (req: Request, res: Response): Promise<void> =
 export const updateResort = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
+    const { totalRooms, ...updateData } = req.body; // Remove totalRooms field
 
     const resort = await prisma.resort.update({
       where: { id: String(id) },

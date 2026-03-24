@@ -46,7 +46,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // Verify token is still valid
         try {
           const response = await api.getProfile();
-          if (response.data?.user) {
+          // Backend returns: { status: 'success', data: { user } }
+          if (response?.data?.user) {
             setUser(response.data.user);
             localStorage.setItem('user', JSON.stringify(response.data.user));
           }
@@ -69,7 +70,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const response = await api.login(email, password);
 
-      if (response.data?.token && response.data?.user) {
+      // Backend returns: { status: 'success', data: { user, token } }
+      if (response?.data?.token && response?.data?.user) {
         const { token: newToken, user: newUser } = response.data;
 
         setToken(newToken);
@@ -81,6 +83,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         throw new Error('Invalid response from server');
       }
     } catch (error: any) {
+      // Handle network errors gracefully
+      if (error.message === 'Failed to fetch' || error.name === 'TypeError') {
+        throw new Error('Unable to connect. Please check if the backend server is running.');
+      }
       throw new Error(error.message || 'Login failed');
     }
   };
@@ -95,7 +101,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const response = await api.register(userData);
 
-      if (response.data?.token && response.data?.user) {
+      // Backend returns: { status: 'success', data: { user, token } }
+      if (response?.data?.token && response?.data?.user) {
         const { token: newToken, user: newUser } = response.data;
 
         setToken(newToken);

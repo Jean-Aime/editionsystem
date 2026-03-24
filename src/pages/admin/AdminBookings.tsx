@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
-import { Search, Filter, Download, Eye, CheckCircle, XCircle, Clock, Edit2, Trash2 } from 'lucide-react';
+import { Search, Filter, Download, Eye, CheckCircle, XCircle, Clock, Edit2, Trash2, Plus } from 'lucide-react';
 import { api } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 
@@ -137,6 +137,14 @@ const AdminBookings = () => {
               <option value="CANCELLED">Cancelled</option>
             </select>
           </div>
+          
+          <button 
+            onClick={() => navigate('/admin/bookings/new')}
+            className="bg-stone-900 text-white px-4 md:px-6 py-2.5 text-[10px] font-montserrat tracking-widest uppercase flex items-center justify-center gap-2 hover:bg-stone-800 transition-all rounded"
+          >
+            <Plus size={14} />
+            Create Booking
+          </button>
         </div>
 
         {/* Table */}

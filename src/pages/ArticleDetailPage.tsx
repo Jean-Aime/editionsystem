@@ -1,10 +1,21 @@
 import { useParams, Link } from 'react-router-dom'
-import { articles } from '../data/resorts'
 import { ArrowLeft, Clock } from 'lucide-react'
+import { useArticleBySlug, useArticles } from '../hooks/useArticles'
+import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorMessage from '../components/ErrorMessage'
 
 export default function ArticleDetailPage() {
   const { slug } = useParams<{ slug: string }>()
-  const article = articles.find((a) => a.slug === `/journal/${slug}`)
+  const { article, loading, error, refetch } = useArticleBySlug(slug || '')
+  const { articles } = useArticles(true)
+
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} onRetry={refetch} />
+  }
 
   if (!article) {
     return (
@@ -27,6 +38,8 @@ export default function ArticleDetailPage() {
   }
 
   const relatedArticles = articles.filter((a) => a.category === article.category && a.id !== article.id).slice(0, 3)
+  
+  const articleContent = article.content || ''
 
   return (
     <div className="w-full">

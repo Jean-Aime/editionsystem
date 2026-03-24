@@ -3,18 +3,29 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ResortCard from '../components/ResortCard'
-import { resorts } from '../data/resorts'
 import { SlidersHorizontal, X } from 'lucide-react'
 import FadeIn from '../components/FadeIn'
+import { useResorts } from '../hooks/useResorts'
+import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorMessage from '../components/ErrorMessage'
 
 const regions = ['ALL', 'AFRICA', 'ASIA', 'CARIBBEAN', 'INDIAN OCEAN', 'MIDDLE EAST', 'EUROPE', 'AMERICAS']
 const categories = ['ALL', 'ISLAND ESCAPE', 'BEACHFRONT RESORT', 'WILDERNESS RETREAT', 'CITY & NATURE', 'URBAN OASIS', 'COASTAL HIDEAWAY', 'FOREST RETREAT', 'WILDLIFE SANCTUARY', 'JUNGLE RETREAT']
 
 export default function ResortsPage() {
+  const { resorts, loading, error, refetch } = useResorts()
   const [activeRegion, setActiveRegion] = useState('ALL')
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [showFilters, setShowFilters] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} onRetry={refetch} />
+  }
 
   const filtered = resorts.filter((r) => {
     const regionMatch = activeRegion === 'ALL' || r.region === activeRegion

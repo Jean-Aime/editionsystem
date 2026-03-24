@@ -2,6 +2,7 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import path from 'path';
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 // Import routes
@@ -11,6 +12,10 @@ import bookingRoutes from './routes/bookingRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import userRoutes from './routes/userRoutes';
 import articleRoutes from './routes/articleRoutes';
+import calendarRoutes from './routes/calendarRoutes';
+import dashboardRoutes from './routes/dashboardRoutes';
+import uploadRoutes from './routes/uploadRoutes';
+import roomRoutes from './routes/roomRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -35,7 +40,15 @@ app.use(express.urlencoded({ extended: true }));
 // Logging
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
+  // Log all requests
+  app.use((req, res, next) => {
+    console.log(`📥 ${req.method} ${req.path}`);
+    next();
+  });
 }
+
+// Serve static files (uploaded images)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // ============================================
 // ROUTES
@@ -51,10 +64,14 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/resorts', resortRoutes);
+app.use('/api/rooms', roomRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/articles', articleRoutes);
+app.use('/api/calendar', calendarRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // ============================================
 // ERROR HANDLING
@@ -67,13 +84,14 @@ app.use(errorHandler);
 // START SERVER
 // ============================================
 
-app.listen(PORT, () => {
-  console.log(`
+const startServer = (port: number | string) => {
+  const server = app.listen(port, () => {
+    console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║
 ║   🏨  EDITION HOTEL MANAGEMENT SYSTEM API                ║
 ║                                                           ║
-║   Server running on: http://localhost:${PORT}              ║
+║   Server running on: http://localhost:${port}              ║
 ║   Environment: ${process.env.NODE_ENV || 'development'}                      ║
 ║   Database: MySQL (Prisma ORM)                           ║
 ║                                                           ║
@@ -83,11 +101,28 @@ app.listen(PORT, () => {
 ║   • POST /api/auth/login                                 ║
 ║   • GET  /api/resorts                                    ║
 ║   • GET  /api/bookings/availability                      ║
-║   • POST /api/bookings                                   ║
-║   • POST /api/payments/create-intent                     ║
+║   • GET  /api/dashboard/stats                            ║
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
-  `);
-});
+    `);
+    
+    if (port != PORT) {
+      console.log(`\n⚠️  WARNING: Default port ${PORT} was in use.`);
+      console.log(`✅  Successfully bound to alternate port ${port} instead.`);
+      console.log(`👉  Please ensure your frontend .env file has VITE_API_URL=http://localhost:${port}\n`);
+    }
+  });
+
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.log(`❌ Port ${port} is in use, trying port ${Number(port) + 1}...`);
+      startServer(Number(port) + 1);
+    } else {
+      console.error('Server error:', err);
+    }
+  });
+};
+
+startServer(PORT);
 
 export default app;
