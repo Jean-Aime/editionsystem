@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
 import { Save, X, Upload, MapPin, Globe, Image as ImageIcon } from 'lucide-react';
-import { api, uploadService } from '../../services/api';
+import { resortService, uploadService } from '../../services/api';
 
 const AdminResortForm = () => {
   const { id } = useParams();
@@ -59,7 +59,7 @@ const AdminResortForm = () => {
   const fetchResort = async () => {
     try {
       setLoading(true);
-      const response: any = await api.getResorts();
+      const response: any = await resortService.getAll();
       const resort = response.data.resorts.find((r: any) => r.id === id);
       if (resort) {
         setFormData({
@@ -169,9 +169,9 @@ const AdminResortForm = () => {
       };
 
       if (isEditing) {
-        await api.updateResort(id!, resortData);
+        await resortService.update(id!, resortData);
       } else {
-        await api.createResort(resortData);
+        await resortService.create(resortData);
       }
 
       navigate('/admin/resorts');

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
-import { Plus, Edit, Trash2, Eye, DoorOpen } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, DoorOpen, DollarSign } from 'lucide-react';
 import { roomService, resortService } from '../../services/api';
 
 interface Room {
@@ -211,6 +211,13 @@ const AdminRooms = () => {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
+                        <Link
+                          to={`/admin/resorts/${resortId}/rooms/${room.id}/pricing`}
+                          className="p-2 text-stone-400 hover:text-green-600 transition-colors"
+                          title="Manage Pricing"
+                        >
+                          <DollarSign size={16} />
+                        </Link>
                         <Link
                           to={`/resorts/${resort?.slug}`}
                           className="p-2 text-stone-400 hover:text-stone-600 transition-colors"

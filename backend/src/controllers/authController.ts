@@ -62,8 +62,11 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       data: { user, token },
     });
   } catch (error) {
-    if (error instanceof AppError) throw error;
-    throw new AppError('Registration failed', 500);
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ status: 'error', message: error.message });
+      return;
+    }
+    res.status(500).json({ status: 'error', message: 'Registration failed' });
   }
 };
 
@@ -119,8 +122,11 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       },
     });
   } catch (error) {
-    if (error instanceof AppError) throw error;
-    throw new AppError('Login failed', 500);
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ status: 'error', message: error.message });
+      return;
+    }
+    res.status(500).json({ status: 'error', message: 'Login failed' });
   }
 };
 
@@ -152,8 +158,11 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
       data: { user },
     });
   } catch (error) {
-    if (error instanceof AppError) throw error;
-    throw new AppError('Failed to fetch profile', 500);
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ status: 'error', message: error.message });
+      return;
+    }
+    res.status(500).json({ status: 'error', message: 'Failed to fetch profile' });
   }
 };
 
@@ -180,6 +189,10 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
       data: { user },
     });
   } catch (error) {
-    throw new AppError('Failed to update profile', 500);
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ status: 'error', message: error.message });
+      return;
+    }
+    res.status(500).json({ status: 'error', message: 'Failed to update profile' });
   }
 };

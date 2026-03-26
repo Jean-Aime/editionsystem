@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { api } from '../services/api';
+import { authService } from '../services/api';
 
 interface User {
   id: string;
@@ -45,7 +45,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         // Verify token is still valid
         try {
-          const response = await api.getProfile();
+          const response = await authService.getProfile();
           // Backend returns: { status: 'success', data: { user } }
           if (response?.data?.user) {
             setUser(response.data.user);
@@ -68,7 +68,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await api.login(email, password);
+      const response = await authService.login(email, password);
 
       // Backend returns: { status: 'success', data: { user, token } }
       if (response?.data?.token && response?.data?.user) {
@@ -99,7 +99,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     phone?: string;
   }) => {
     try {
-      const response = await api.register(userData);
+      const response = await authService.register(userData);
 
       // Backend returns: { status: 'success', data: { user, token } }
       if (response?.data?.token && response?.data?.user) {

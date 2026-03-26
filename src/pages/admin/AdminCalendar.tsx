@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Calendar, DollarSign, Ban, Trash2, Plus } from 'lucide-react';
-import { api } from '../../services/api';
+import { resortService, calendarService } from '../../services/api';
 
 interface Resort {
   id: string;
@@ -77,7 +77,7 @@ const AdminCalendar = () => {
 
   const fetchResorts = async () => {
     try {
-      const response: any = await api.getResorts();
+      const response: any = await resortService.getAll();
       const resortsList = response.data.resorts || [];
       setResorts(resortsList);
 
@@ -95,7 +95,7 @@ const AdminCalendar = () => {
       const resort = resorts.find(r => r.id === selectedResort);
       if (!resort) return;
 
-      const response: any = await api.getResortBySlug(resort.slug);
+      const response: any = await resortService.getBySlug(resort.slug);
       const roomsList = response.data.resort.rooms || [];
       setRooms(roomsList);
 
@@ -111,7 +111,7 @@ const AdminCalendar = () => {
   const fetchDateBlocks = async () => {
     try {
       console.log('Fetching blocked dates for room:', selectedRoom);
-      const response = await api.getBlockedDates(selectedRoom);
+      const response = await calendarService.getBlockedDates(selectedRoom);
       console.log('Blocked dates response:', response);
       setDateBlocks(response.data || []);
     } catch (err) {
@@ -123,7 +123,7 @@ const AdminCalendar = () => {
   const fetchPriceOverrides = async () => {
     try {
       console.log('Fetching price overrides for room:', selectedRoom);
-      const response = await api.getPriceOverrides(selectedRoom);
+      const response = await calendarService.getPriceOverrides(selectedRoom);
       console.log('Price overrides response:', response);
       setPriceOverrides(response.data || []);
     } catch (err) {
@@ -183,7 +183,7 @@ const AdminCalendar = () => {
     if (!confirm('Remove this date block?')) return;
 
     try {
-      await api.deleteBlock(id);
+      await calendarService.deleteBlock(id);
       fetchDateBlocks();
     } catch (err: any) {
       alert('Failed to delete block');
@@ -194,7 +194,7 @@ const AdminCalendar = () => {
     if (!confirm('Remove this price override?')) return;
 
     try {
-      await api.deletePriceOverride(id);
+      await calendarService.deletePriceOverride(id);
       fetchPriceOverrides();
     } catch (err: any) {
       alert('Failed to delete price');

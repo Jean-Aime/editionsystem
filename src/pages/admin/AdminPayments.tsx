@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Search, DollarSign, RefreshCw, CheckCircle, XCircle, Clock } from 'lucide-react';
-import { api } from '../../services/api';
+import { paymentService } from '../../services/api';
 
 interface Payment {
   id: string;
@@ -31,7 +31,7 @@ const AdminPayments = () => {
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const response: any = await api.getAllPayments();
+      const response: any = await paymentService.getAll();
       setPayments(response.data.payments || []);
     } catch (err: any) {
       setError(err.message);

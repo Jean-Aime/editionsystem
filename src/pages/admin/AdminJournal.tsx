@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Edit2, Trash2, Plus, Search, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { api } from '../../services/api';
+import { articleService } from '../../services/api';
 
 interface Article {
   id: string;
@@ -33,7 +33,7 @@ const AdminJournal = () => {
   const fetchArticles = async () => {
     try {
       setLoading(true);
-      const response: any = await api.getAllArticles();
+      const response: any = await articleService.getAll();
       setArticles(response.data.articles || []);
     } catch (err: any) {
       setError(err.message);
@@ -46,7 +46,7 @@ const AdminJournal = () => {
     if (!confirm('Are you sure you want to delete this article?')) return;
     
     try {
-      await api.deleteArticle(id);
+      await articleService.delete(id);
       fetchArticles();
     } catch (err: any) {
       alert('Failed to delete article: ' + err.message);
@@ -55,7 +55,7 @@ const AdminJournal = () => {
 
   const handleTogglePublish = async (id: string, currentStatus: boolean) => {
     try {
-      await api.updateArticle(id, { isPublished: !currentStatus });
+      await articleService.update(id, { isPublished: !currentStatus });
       fetchArticles();
     } catch (err: any) {
       alert('Failed to update article: ' + err.message);

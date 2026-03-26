@@ -239,11 +239,16 @@ async function main() {
         const priceDate = new Date(highSeasonStart);
         priceDate.setDate(highSeasonStart.getDate() + i);
         
+        const endDate = new Date(priceDate);
+        endDate.setDate(priceDate.getDate() + 1);
+        
         await prisma.roomPricing.create({
           data: {
             roomId: rooms[1].id,
-            date: priceDate,
+            startDate: priceDate,
+            endDate: endDate,
             price: 2500, // Premium pricing for high season
+            reason: 'High season premium',
           },
         });
       }
@@ -257,11 +262,16 @@ async function main() {
         const priceDate = new Date(weekend1);
         priceDate.setDate(weekend1.getDate() + i);
         
+        const endDate = new Date(priceDate);
+        endDate.setDate(priceDate.getDate() + 1);
+        
         await prisma.roomPricing.create({
           data: {
             roomId: rooms[1].id,
-            date: priceDate,
+            startDate: priceDate,
+            endDate: endDate,
             price: 2200, // Weekend premium
+            reason: 'Weekend premium',
           },
         });
       }
@@ -299,11 +309,16 @@ async function main() {
         const priceDate = new Date(promoStart);
         priceDate.setDate(promoStart.getDate() + i);
         
+        const endDate = new Date(priceDate);
+        endDate.setDate(priceDate.getDate() + 1);
+        
         await prisma.roomPricing.create({
           data: {
             roomId: rooms[2].id,
-            date: priceDate,
+            startDate: priceDate,
+            endDate: endDate,
             price: 999, // Promotional discount
+            reason: 'Promotional discount',
           },
         });
       }
@@ -336,7 +351,236 @@ async function main() {
     });
   }
 
-  console.log('✅ Database seeding completed successfully!');
+  // ============================================
+  // CREATE BOOKINGS
+  // ============================================
+  console.log('\n📅 Creating bookings...');
+  
+  const allResorts = await prisma.resort.findMany({ include: { rooms: true } });
+  const allUsers = await prisma.user.findMany({ where: { role: 'GUEST' } });
+  
+  if (allResorts.length > 0 && allResorts[0].rooms.length > 0 && allUsers.length > 0) {
+    const today = new Date();
+    
+    // Booking 1: Confirmed booking (past check-in)
+    const booking1CheckIn = new Date(today);
+    booking1CheckIn.setDate(today.getDate() - 5);
+    const booking1CheckOut = new Date(today);
+    booking1CheckOut.setDate(today.getDate() - 2);
+    
+    const booking1 = await prisma.booking.create({
+      data: {
+        user: { connect: { id: allUsers[0].id } },
+        resort: { connect: { id: allResorts[0].id } },
+        bookingNumber: `BK${Date.now()}001`,
+        checkInDate: booking1CheckIn,
+        checkOutDate: booking1CheckOut,
+        nights: 3,
+        adults: 2,
+        children: 0,
+        subtotal: 7350,
+        taxAmount: 0,
+        totalAmount: 7350,
+        status: 'CHECKED_OUT',
+        specialRequests: 'Late checkout requested',
+        rooms: {
+          create: {
+            roomId: allResorts[0].rooms[0].id,
+            pricePerNight: 2450,
+          },
+        },
+      },
+    });
+    console.log('✅ Booking 1 created (CHECKED_OUT)');
+
+    // Booking 2: Current booking (checked in)
+    const booking2CheckIn = new Date(today);
+    booking2CheckIn.setDate(today.getDate() - 1);
+    const booking2CheckOut = new Date(today);
+    booking2CheckOut.setDate(today.getDate() + 3);
+    
+    const booking2 = await prisma.booking.create({
+      data: {
+        user: { connect: { id: allUsers[0].id } },
+        resort: { connect: { id: allResorts[1].id } },
+        bookingNumber: `BK${Date.now()}002`,
+        checkInDate: booking2CheckIn,
+        checkOutDate: booking2CheckOut,
+        nights: 4,
+        adults: 2,
+        children: 1,
+        subtotal: 7400,
+        taxAmount: 0,
+        totalAmount: 7400,
+        status: 'CHECKED_IN',
+        rooms: {
+          create: {
+            roomId: allResorts[1].rooms[0].id,
+            pricePerNight: 1850,
+          },
+        },
+      },
+    });
+    console.log('✅ Booking 2 created (CHECKED_IN)');
+
+    // Booking 3: Future booking (confirmed)
+    const booking3CheckIn = new Date(today);
+    booking3CheckIn.setDate(today.getDate() + 14);
+    const booking3CheckOut = new Date(today);
+    booking3CheckOut.setDate(today.getDate() + 18);
+    
+    const booking3 = await prisma.booking.create({
+      data: {
+        user: { connect: { id: allUsers[0].id } },
+        resort: { connect: { id: allResorts[2].id } },
+        bookingNumber: `BK${Date.now()}003`,
+        checkInDate: booking3CheckIn,
+        checkOutDate: booking3CheckOut,
+        nights: 4,
+        adults: 2,
+        children: 0,
+        subtotal: 4800,
+        taxAmount: 0,
+        totalAmount: 4800,
+        status: 'CONFIRMED',
+        specialRequests: 'Honeymoon package, champagne on arrival',
+        rooms: {
+          create: {
+            roomId: allResorts[2].rooms[0].id,
+            pricePerNight: 1200,
+          },
+        },
+      },
+    });
+    console.log('✅ Booking 3 created (CONFIRMED)');
+
+    // ============================================
+    // CREATE PAYMENTS
+    // ============================================
+    console.log('\n💳 Creating payments...');
+
+    // Payment for booking 1 (completed)
+    await prisma.payment.create({
+      data: {
+        userId: allUsers[0].id,
+        bookingId: booking1.id,
+        amount: 7350,
+        currency: 'USD',
+        status: 'COMPLETED',
+        method: 'CREDIT_CARD',
+        transactionId: `TXN${Date.now()}001`,
+      },
+    });
+
+    // Payment for booking 2 (completed)
+    await prisma.payment.create({
+      data: {
+        userId: allUsers[0].id,
+        bookingId: booking2.id,
+        amount: 7400,
+        currency: 'USD',
+        status: 'COMPLETED',
+        method: 'DEBIT_CARD',
+        transactionId: `TXN${Date.now()}002`,
+      },
+    });
+
+    // Payment for booking 3 (pending)
+    await prisma.payment.create({
+      data: {
+        userId: allUsers[0].id,
+        bookingId: booking3.id,
+        amount: 4800,
+        currency: 'USD',
+        status: 'PENDING',
+        method: 'BANK_TRANSFER',
+        transactionId: `TXN${Date.now()}003`,
+      },
+    });
+
+    console.log('✅ Created 3 payments');
+  }
+
+  // ============================================
+  // CREATE ARTICLES (JOURNAL)
+  // ============================================
+  console.log('\n📰 Creating journal articles...');
+
+  await prisma.article.create({
+    data: {
+      slug: 'maldives-underwater-dining',
+      title: 'Dining Beneath the Waves: The Maldives Underwater Experience',
+      description: 'Discover the magic of dining surrounded by marine life in our exclusive underwater restaurant.',
+      content: 'Imagine savoring exquisite cuisine while schools of tropical fish glide past panoramic windows. Our underwater dining experience in the Maldives offers an unforgettable journey into the depths of luxury. The restaurant, situated 5 meters below sea level, provides 180-degree views of the vibrant coral reef ecosystem. Chef Marcus brings together the finest local seafood with international culinary techniques, creating a menu that celebrates the ocean in every dish.',
+      image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1200&h=800&fit=crop',
+      category: 'DINING',
+      isPublished: true,
+      publishedAt: new Date(),
+    },
+  });
+
+  await prisma.article.create({
+    data: {
+      slug: 'wellness-retreat-cape-town',
+      title: 'Mountain Serenity: Wellness Retreat at Edition Cape Town',
+      description: 'Find balance and rejuvenation with our holistic wellness programs set against Table Mountain.',
+      content: 'Nestled at the foot of Table Mountain, Edition Cape Town offers a transformative wellness experience that harmonizes body, mind, and spirit. Our spa sanctuary features ancient African healing rituals combined with modern therapeutic techniques. From sunrise yoga sessions overlooking the Atlantic to personalized meditation practices in our mountain-view pavilions, every element is designed to restore and revitalize. The wellness menu includes indigenous plant-based treatments, thermal experiences, and nutritional consultations with our resident naturopath.',
+      image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&h=800&fit=crop',
+      category: 'WELLNESS',
+      isPublished: true,
+      publishedAt: new Date(),
+    },
+  });
+
+  await prisma.article.create({
+    data: {
+      slug: 'sustainable-luxury-practices',
+      title: 'Redefining Luxury: Our Commitment to Sustainable Hospitality',
+      description: 'How Edition Hotels is leading the way in eco-conscious luxury travel.',
+      content: 'Luxury and sustainability are no longer mutually exclusive. At Edition Hotels, we have pioneered innovative practices that minimize environmental impact while maximizing guest experience. Our resorts utilize solar energy, implement advanced water conservation systems, and source 80% of ingredients from local organic farms. We have eliminated single-use plastics, established coral restoration programs in the Maldives, and partner with local communities to preserve cultural heritage. This is luxury with purpose - where every stay contributes to the preservation of the destinations we call home.',
+      image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1200&h=800&fit=crop',
+      category: 'SUSTAINABILITY',
+      isPublished: true,
+      publishedAt: new Date(),
+    },
+  });
+
+  await prisma.article.create({
+    data: {
+      slug: 'desert-meets-sea-cabo',
+      title: 'Where Desert Meets Sea: Adventures in Los Cabos',
+      description: 'Explore the unique landscape where the Baja desert cascades into the Pacific Ocean.',
+      content: 'Los Cabos is a land of contrasts, where arid desert terrain meets the azure waters of the Pacific. Edition Palmilla serves as your gateway to extraordinary adventures. Embark on sunrise horseback rides through desert canyons, discover hidden beaches accessible only by kayak, or witness the annual gray whale migration. For the adventurous, we offer private yacht excursions to the iconic Arch of Cabo San Lucas, deep-sea fishing expeditions, and guided hikes through ancient rock formations. As evening falls, enjoy sunset cocktails on our clifftop terrace, where the desert sky ignites in shades of crimson and gold.',
+      image: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=1200&h=800&fit=crop',
+      category: 'EXPERIENCES',
+      isPublished: true,
+      publishedAt: new Date(),
+    },
+  });
+
+  await prisma.article.create({
+    data: {
+      slug: 'art-culture-edition-hotels',
+      title: 'Curated Spaces: Art and Culture at Edition Hotels',
+      description: 'Discover how local artists and artisans shape the unique character of each Edition property.',
+      content: 'Every Edition hotel is a gallery of cultural expression, showcasing the work of local artists and master craftsmen. In Cape Town, our lobby features rotating exhibitions from emerging South African artists. The Maldives resort displays traditional lacquer work and intricate wood carvings created by island artisans. Los Cabos celebrates Mexican heritage through vibrant murals, handwoven textiles, and contemporary sculpture. We believe luxury is enriched by authenticity, and our partnerships with local creative communities ensure that each property tells a unique story while supporting cultural preservation.',
+      image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=1200&h=800&fit=crop',
+      category: 'CULTURE',
+      isPublished: false,
+    },
+  });
+
+  console.log('✅ Created 5 journal articles');
+
+  console.log('\n✅ Database seeding completed successfully!');
+  console.log('\n📊 Summary:');
+  console.log('   - 2 Users (1 admin, 1 guest)');
+  console.log('   - 3 Resorts');
+  console.log('   - 9 Rooms (3 per resort)');
+  console.log('   - Calendar data (pricing & availability blocks)');
+  console.log('   - 3 Bookings');
+  console.log('   - 3 Payments');
+  console.log('   - 5 Journal Articles');
 }
 
 main()

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
 import DateRangeCalendar from '../../components/admin/DateRangeCalendar';
 import { Save, X, Search, Plus, Minus } from 'lucide-react';
-import { api } from '../../services/api';
+import { resortService, bookingService } from '../../services/api';
 
 interface Guest {
   id?: string;
@@ -62,7 +62,7 @@ const AdminBookingForm = () => {
 
   const fetchResorts = async () => {
     try {
-      const response = await api.getResorts();
+      const response = await resortService.getAll();
       setResorts(response.data.resorts || []);
     } catch (err: any) {
       setError(err.message);
@@ -153,7 +153,7 @@ const AdminBookingForm = () => {
         specialRequests
       };
 
-      await api.createBooking(bookingData);
+      await bookingService.create(bookingData);
       alert('Booking created successfully!');
       navigate('/admin/bookings');
     } catch (err: any) {

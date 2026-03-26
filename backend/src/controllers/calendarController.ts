@@ -144,13 +144,13 @@ export const setPriceOverride = async (req: Request, res: Response) => {
     const end = new Date(endDate);
     const overrides = [];
 
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      overrides.push({
-        roomId: String(roomId),
-        date: new Date(d),
-        price: parseFloat(price)
-      });
-    }
+    // Create a single pricing rule for the date range
+    overrides.push({
+      roomId: String(roomId),
+      startDate: new Date(start),
+      endDate: new Date(end),
+      price: parseFloat(price)
+    });
 
     await prisma.roomPricing.createMany({
       data: overrides,
@@ -180,54 +180,15 @@ export const getPriceOverrides = async (req: Request, res: Response) => {
     const prices = await prisma.roomPricing.findMany({
       where: {
         roomId: String(roomId)
-      },
-      orderBy: {
-        date: 'asc'
       }
     });
 
     console.log('📊 Found prices:', prices.length);
-
-    // Group consecutive dates with same price
-    const grouped: any[] = [];
-    let current: any = null;
-
-    prices.forEach(price => {
-      if (!current) {
-        current = {
-          id: price.id,
-          roomId: price.roomId,
-          startDate: price.date,
-          endDate: price.date,
-          price: price.price
-        };
-      } else {
-        const prevDate = new Date(current.endDate);
-        const currDate = new Date(price.date);
-        const diffDays = Math.floor((currDate.getTime() - prevDate.getTime()) / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 1 && current.price === price.price) {
-          current.endDate = price.date;
-        } else {
-          grouped.push(current);
-          current = {
-            id: price.id,
-            roomId: price.roomId,
-            startDate: price.date,
-            endDate: price.date,
-            price: price.price
-          };
-        }
-      }
-    });
-
-    if (current) grouped.push(current);
-
-    console.log('✅ Returning grouped prices:', grouped.length);
+    console.log('✅ Returning prices:', prices.length);
 
     res.json({
       status: 'success',
-      data: grouped
+      data: { prices }
     });
   } catch (error) {
     console.error('❌ Error fetching price overrides:', error);
@@ -245,7 +206,7 @@ export const deletePriceOverride = async (req: Request, res: Response) => {
     const priceId = Array.isArray(id) ? id[0] : id;
 
     await prisma.roomPricing.deleteMany({
-      where: { id: parseInt(priceId) }
+      where: { id: String(priceId) }
     });
 
     res.json({ 
@@ -288,10 +249,14 @@ export const getRoomAvailability = async (req: Request, res: Response) => {
     const pricing = await prisma.roomPricing.findMany({
       where: {
         roomId: String(roomId),
-        date: {
-          gte: new Date(startDate as string),
-          lte: new Date(endDate as string)
-        }
+        OR: [
+          {
+            AND: [
+              { startDate: { lte: new Date(endDate as string) } },
+              { endDate: { gte: new Date(startDate as string) } }
+            ]
+          }
+        ]
       }
     });
 

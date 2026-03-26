@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Search, Filter, Download, Eye, CheckCircle, XCircle, Clock, Edit2, Trash2, Plus } from 'lucide-react';
-import { api } from '../../services/api';
+import { bookingService } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 
 interface Booking {
@@ -34,7 +34,7 @@ const AdminBookings = () => {
       const filters: any = {};
       if (statusFilter) filters.status = statusFilter;
       
-      const response = await api.getAllBookings(filters);
+      const response = await bookingService.getAllBookings(filters);
       setBookings(response.data.bookings || []);
     } catch (err: any) {
       setError(err.message);
@@ -45,7 +45,7 @@ const AdminBookings = () => {
 
   const handleStatusChange = async (id: string, newStatus: string) => {
     try {
-      await api.updateBookingStatus(id, newStatus);
+      await bookingService.updateStatus(id, newStatus);
       fetchBookings();
     } catch (err: any) {
       alert('Failed to update status: ' + err.message);
@@ -56,7 +56,7 @@ const AdminBookings = () => {
     if (!confirm('Are you sure you want to cancel this booking?')) return;
     
     try {
-      await api.updateBookingStatus(id, 'CANCELLED');
+      await bookingService.updateStatus(id, 'CANCELLED');
       fetchBookings();
     } catch (err: any) {
       alert('Failed to cancel booking: ' + err.message);

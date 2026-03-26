@@ -645,18 +645,20 @@ model RoomAvailability {
 }
 
 model RoomPricing {
-  id     Int    @id @default(autoincrement())
-  roomId String
-  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
-  date  DateTime
-  price Decimal  @db.Decimal(10, 2)
+  startDate DateTime
+  endDate   DateTime
+  price     Decimal  @db.Decimal(10, 2)
+  reason    String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([roomId, date])
   @@index([roomId])
-  @@index([date])
+  @@index([startDate])
+  @@index([endDate])
   @@map("room_pricing")
 }

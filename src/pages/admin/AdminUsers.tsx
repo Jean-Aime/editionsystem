@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Edit2, Trash2, Plus, Search, UserCheck, UserX } from 'lucide-react';
-import { api } from '../../services/api';
+import { userService } from '../../services/api';
 
 interface User {
   id: string;
@@ -28,7 +28,7 @@ const AdminUsers = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await api.getAllUsers();
+      const response = await userService.getAll();
       setUsers(response.data.users || []);
     } catch (err: any) {
       setError(err.message);
@@ -41,7 +41,7 @@ const AdminUsers = () => {
     if (!confirm('Are you sure you want to delete this user?')) return;
     
     try {
-      await api.deleteUser(id);
+      await userService.delete(id);
       fetchUsers();
     } catch (err: any) {
       alert('Failed to delete user: ' + err.message);

@@ -1,8 +1,9 @@
-import express, { Application } from 'express';
+import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 import path from 'path';
+// Restart trigger
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 // Import routes
@@ -16,6 +17,7 @@ import calendarRoutes from './routes/calendarRoutes';
 import dashboardRoutes from './routes/dashboardRoutes';
 import uploadRoutes from './routes/uploadRoutes';
 import roomRoutes from './routes/roomRoutes';
+import pricingRoutes from './routes/pricingRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -65,6 +67,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/resorts', resortRoutes);
 app.use('/api/rooms', roomRoutes);
+app.use('/api/pricing', pricingRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/users', userRoutes);

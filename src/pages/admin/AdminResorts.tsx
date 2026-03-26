@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Edit2, Trash2, Plus, Search, DoorOpen } from 'lucide-react';
-import { api } from '../../services/api';
+import { resortService } from '../../services/api';
 import { useNavigate } from 'react-router-dom';
 
 interface Resort {
@@ -29,7 +29,7 @@ const AdminResorts = () => {
   const fetchResorts = async () => {
     try {
       setLoading(true);
-      const response = await api.getResorts();
+      const response = await resortService.getAll();
       setResorts(response.data.resorts || []);
     } catch (err: any) {
       setError(err.message);
@@ -42,7 +42,7 @@ const AdminResorts = () => {
     if (!confirm('Are you sure you want to delete this resort?')) return;
     
     try {
-      await api.deleteResort(id);
+      await resortService.delete(id);
       fetchResorts();
     } catch (err: any) {
       alert('Failed to delete resort: ' + err.message);
