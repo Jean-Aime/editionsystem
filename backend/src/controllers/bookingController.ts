@@ -305,3 +305,159 @@ export const getAllBookings = async (req: Request, res: Response): Promise<void>
     throw new AppError('Failed to fetch bookings', 500);
   }
 };
+
+export const createGuestBooking = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const {
+      // Guest Information
+      title,
+      firstName,
+      lastName,
+      email,
+      country,
+      phoneCountry,
+      telephone,
+      
+      // Booking Information
+      roomId,
+      resortId,
+      checkInDate,
+      checkOutDate,
+      adults,
+      children,
+      
+      // Pricing
+      subtotal,
+      taxAmount,
+      totalAmount,
+      
+      // Additional Information
+      specialRequests,
+      arrivalFlightNumber,
+      arrivalDate,
+      arrivalTime,
+      departureFlightNumber,
+      departureDate,
+      departureTime,
+      newsletter,
+    } = req.body;
+
+    // Validation
+    if (!firstName || !lastName || !email || !roomId || !checkInDate || !checkOutDate) {
+      throw new AppError('Missing required booking information', 400);
+    }
+
+    const checkIn = new Date(checkInDate);
+    const checkOut = new Date(checkOutDate);
+    const nights = Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (nights <= 0) {
+      throw new AppError('Invalid date range', 400);
+    }
+
+    // Check if user exists, if not create one
+    let user = await prisma.user.findUnique({ where: { email } });
+    
+    if (!user) {
+      // Create new guest user with temporary password
+      const bcrypt = require('bcrypt');
+      const tempPassword = Math.random().toString(36).slice(-8);
+      const hashedPassword = await bcrypt.hash(tempPassword, 10);
+      
+      user = await prisma.user.create({
+        data: {
+          email,
+          password: hashedPassword,
+          firstName,
+          lastName,
+          phone: `${phoneCountry}-${telephone}`,
+          role: 'GUEST',
+          guestProfile: {
+            create: {
+              country,
+              nationality: country,
+              specialRequests: specialRequests || '',
+            },
+          },
+        },
+      });
+    }
+
+    // Get room details
+    const room = await prisma.room.findUnique({
+      where: { id: roomId },
+      include: { resort: true },
+    });
+
+    if (!room) {
+      throw new AppError('Room not found', 404);
+    }
+
+    const actualResortId = resortId || room.resortId;
+
+    // Prepare flight info for notes
+    let flightInfo = '';
+    if (arrivalFlightNumber || departureFlightNumber) {
+      flightInfo = `\nFlight Information:\n`;
+      if (arrivalFlightNumber) {
+        flightInfo += `Arrival: ${arrivalFlightNumber} on ${arrivalDate} at ${arrivalTime}\n`;
+      }
+      if (departureFlightNumber) {
+        flightInfo += `Departure: ${departureFlightNumber} on ${departureDate} at ${departureTime}\n`;
+      }
+    }
+
+    const notes = `Title: ${title}\nCountry: ${country}\nPhone: ${phoneCountry}-${telephone}\nNewsletter: ${newsletter ? 'Yes' : 'No'}${flightInfo}`;
+
+    // Create booking
+    const booking = await prisma.booking.create({
+      data: {
+        bookingNumber: generateBookingNumber(),
+        userId: user.id,
+        resortId: actualResortId,
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+        nights,
+        adults: adults || 1,
+        children: children || 0,
+        subtotal: subtotal || 0,
+        taxAmount: taxAmount || 0,
+        totalAmount: totalAmount || 0,
+        specialRequests,
+        notes,
+        status: 'PENDING',
+        source: 'DIRECT',
+        rooms: {
+          create: {
+            roomId: room.id,
+            pricePerNight: room.basePrice,
+          },
+        },
+      },
+      include: {
+        resort: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+          },
+        },
+        rooms: {
+          include: { room: true },
+        },
+      },
+    });
+
+    res.status(201).json({
+      status: 'success',
+      data: { booking },
+    });
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    console.error('Booking creation error:', error);
+    throw new AppError('Failed to create booking', 500);
+  }
+};

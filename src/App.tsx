@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
-import Navbar from './components/Navbar'
+import BookingHeader from './components/BookingHeader'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
 import ResortsPage from './pages/ResortsPage'
@@ -16,10 +16,11 @@ import ResortDetailPage from './pages/ResortDetailPage'
 import RoomDetailPage from './pages/RoomDetailPage'
 import ArticleDetailPage from './pages/ArticleDetailPage'
 import ContactPage from './pages/ContactPage'
-import BookingPage from './pages/BookingPage'
-import BookingFlow from './pages/BookingFlow'
 import BookingConfirmation from './pages/BookingConfirmation'
 import MyBookings from './pages/MyBookings'
+import RoomSelectionPage from './pages/RoomSelectionPage'
+import BookingDetailsPage from './pages/BookingDetailsPage'
+import BookingPaymentPage from './pages/BookingPaymentPage'
 import SearchResultsPage from './pages/SearchResultsPage'
 import SustainabilityPage from './pages/SustainabilityPage'
 import PrivateHomesPage from './pages/PrivateHomesPage'
@@ -52,6 +53,7 @@ import TestLogin from './pages/admin/TestLogin'
 import AdminUsers from './pages/admin/AdminUsers'
 import AdminPayments from './pages/admin/AdminPayments'
 import AdminCalendar from './pages/admin/AdminCalendar'
+import AdminResortPricing from './pages/admin/AdminResortPricing'
 import AdminTestPage from './pages/admin/AdminTestPage'
 
 function ScrollToTop() {
@@ -108,7 +110,7 @@ function AppRoutes() {
   return (
     <>
       <ScrollToTop />
-      {!isAdmin && !isBooking && <Navbar />}
+      {!isAdmin && <BookingHeader />}
       <main className="flex-1">
         <PageWrapper>
           <Routes>
@@ -117,7 +119,9 @@ function AppRoutes() {
             <Route path="/resorts" element={<ResortsPage />} />
             <Route path="/resorts/:slug" element={<ResortDetailPage />} />
             <Route path="/resorts/:slug/rooms/:roomId" element={<RoomDetailPage />} />
-            <Route path="/booking/:slug" element={<BookingFlow />} />
+            <Route path="/resorts/:slug/book" element={<RoomSelectionPage />} />
+            <Route path="/booking-details" element={<BookingDetailsPage />} />
+            <Route path="/booking-payment" element={<BookingPaymentPage />} />
             <Route path="/booking-confirmation/:id" element={<BookingConfirmation />} />
             <Route path="/my-bookings" element={<MyBookings />} />
             <Route path="/curated" element={<CuratedPage />} />
@@ -159,6 +163,7 @@ function AppRoutes() {
             <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminUsers /></ProtectedRoute>} />
             <Route path="/admin/payments" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminPayments /></ProtectedRoute>} />
             <Route path="/admin/calendar" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminCalendar /></ProtectedRoute>} />
+            <Route path="/admin/resort-pricing" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminResortPricing /></ProtectedRoute>} />
             <Route path="/admin/journal" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournal /></ProtectedRoute>} />
             <Route path="/admin/journal/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />
             <Route path="/admin/journal/edit/:slug" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminJournalForm /></ProtectedRoute>} />

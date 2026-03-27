@@ -6,13 +6,15 @@ import {
   getBookingById,
   updateBookingStatus,
   getAllBookings,
+  createGuestBooking,
 } from '../controllers/bookingController';
 import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 
-// Public route
+// Public routes
 router.get('/availability', checkAvailability);
+router.post('/guest', createGuestBooking);
 
 // Guest routes
 router.get('/my-bookings', authenticate, getMyBookings);

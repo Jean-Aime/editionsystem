@@ -242,8 +242,8 @@ export const resorts: Resort[] = [
   },
   {
     id: 11,
-    slug: 'gorilla-nest',
-    name: 'Mpho Editions Gorilla\'s Nest',
+    slug: 'mpho-edition',
+    name: 'MPHO EDITION',
     location: 'Virunga Mountains, Rwanda',
     country: 'Rwanda',
     region: 'AFRICA',

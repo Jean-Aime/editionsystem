@@ -112,6 +112,7 @@ async function main() {
         maxChildren: 2,
         maxOccupancy: 4,
         basePrice: 2450,
+        singleOccupancyPrice: 1950,
         features: JSON.stringify(['Private Pool', 'Direct Lagoon Access', 'Dedicated Butler']),
         bedType: 'King',
         viewType: 'Ocean',
@@ -128,6 +129,7 @@ async function main() {
         maxChildren: 1,
         maxOccupancy: 3,
         basePrice: 1850,
+        singleOccupancyPrice: 1450,
         features: JSON.stringify(['Private Garden', 'Outdoor Shower', 'Beach Access']),
         bedType: 'King',
         viewType: 'Beach',
@@ -144,6 +146,7 @@ async function main() {
         maxChildren: 1,
         maxOccupancy: 3,
         basePrice: 1200,
+        singleOccupancyPrice: 950,
         features: JSON.stringify(['Balcony', 'Mini Bar', 'Smart TV']),
         bedType: 'Queen',
         viewType: 'Garden',
@@ -174,9 +177,6 @@ async function main() {
     });
 
     // Clear existing calendar data for fresh seed
-    await prisma.roomAvailability.deleteMany({
-      where: { roomId: { in: rooms.map(r => r.id) } },
-    });
     await prisma.roomPricing.deleteMany({
       where: { roomId: { in: rooms.map(r => r.id) } },
     });
@@ -190,37 +190,41 @@ async function main() {
       const maintenanceStart = new Date(today);
       maintenanceStart.setDate(today.getDate() + 10);
       
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 3; i++) {
         const blockDate = new Date(maintenanceStart);
         blockDate.setDate(maintenanceStart.getDate() + i);
         
-        await prisma.roomAvailability.create({
+        await prisma.roomPricing.create({
           data: {
             roomId: rooms[0].id,
             date: blockDate,
+            singleOccupancy: 0,
+            doubleOccupancy: 0,
             isAvailable: false,
-            reason: 'Scheduled maintenance and deep cleaning',
-            blockType: 'MAINTENANCE',
+            isBlocked: true,
+            blockReason: 'Scheduled maintenance and deep cleaning',
           },
         });
       }
       console.log(`✅ Added maintenance block for ${rooms[0].name}`);
 
-      // Block dates for private event (3 days starting 30 days from now)
+      // Block 2 days for private event
       const eventStart = new Date(today);
-      eventStart.setDate(today.getDate() + 30);
+      eventStart.setDate(today.getDate() + 8);
       
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 2; i++) {
         const blockDate = new Date(eventStart);
         blockDate.setDate(eventStart.getDate() + i);
         
-        await prisma.roomAvailability.create({
+        await prisma.roomPricing.create({
           data: {
             roomId: rooms[0].id,
             date: blockDate,
+            singleOccupancy: 0,
+            doubleOccupancy: 0,
             isAvailable: false,
-            reason: 'Reserved for private corporate event',
-            blockType: 'BLOCKED',
+            isBlocked: true,
+            blockReason: 'Reserved for private corporate event',
           },
         });
       }
@@ -239,16 +243,14 @@ async function main() {
         const priceDate = new Date(highSeasonStart);
         priceDate.setDate(highSeasonStart.getDate() + i);
         
-        const endDate = new Date(priceDate);
-        endDate.setDate(priceDate.getDate() + 1);
-        
         await prisma.roomPricing.create({
           data: {
             roomId: rooms[1].id,
-            startDate: priceDate,
-            endDate: endDate,
-            price: 2500, // Premium pricing for high season
-            reason: 'High season premium',
+            date: priceDate,
+            singleOccupancy: 2000,
+            doubleOccupancy: 2500, // Premium pricing for high season
+            isAvailable: true,
+            isBlocked: false,
           },
         });
       }
@@ -262,16 +264,14 @@ async function main() {
         const priceDate = new Date(weekend1);
         priceDate.setDate(weekend1.getDate() + i);
         
-        const endDate = new Date(priceDate);
-        endDate.setDate(priceDate.getDate() + 1);
-        
         await prisma.roomPricing.create({
           data: {
             roomId: rooms[1].id,
-            startDate: priceDate,
-            endDate: endDate,
-            price: 2200, // Weekend premium
-            reason: 'Weekend premium',
+            date: priceDate,
+            singleOccupancy: 1800,
+            doubleOccupancy: 2200, // Weekend premium
+            isAvailable: true,
+            isBlocked: false,
           },
         });
       }
@@ -290,13 +290,15 @@ async function main() {
         const blockDate = new Date(renovationStart);
         blockDate.setDate(renovationStart.getDate() + i);
         
-        await prisma.roomAvailability.create({
+        await prisma.roomPricing.create({
           data: {
             roomId: rooms[2].id,
             date: blockDate,
+            singleOccupancy: 0,
+            doubleOccupancy: 0,
             isAvailable: false,
-            reason: 'Bathroom renovation',
-            blockType: 'MAINTENANCE',
+            isBlocked: true,
+            blockReason: 'Bathroom renovation',
           },
         });
       }
@@ -309,16 +311,14 @@ async function main() {
         const priceDate = new Date(promoStart);
         priceDate.setDate(promoStart.getDate() + i);
         
-        const endDate = new Date(priceDate);
-        endDate.setDate(priceDate.getDate() + 1);
-        
         await prisma.roomPricing.create({
           data: {
             roomId: rooms[2].id,
-            startDate: priceDate,
-            endDate: endDate,
-            price: 999, // Promotional discount
-            reason: 'Promotional discount',
+            date: priceDate,
+            singleOccupancy: 799,
+            doubleOccupancy: 999, // Promotional discount
+            isAvailable: true,
+            isBlocked: false,
           },
         });
       }
@@ -506,8 +506,10 @@ async function main() {
   // ============================================
   console.log('\n📰 Creating journal articles...');
 
-  await prisma.article.create({
-    data: {
+  await prisma.article.upsert({
+    where: { slug: 'maldives-underwater-dining' },
+    update: {},
+    create: {
       slug: 'maldives-underwater-dining',
       title: 'Dining Beneath the Waves: The Maldives Underwater Experience',
       description: 'Discover the magic of dining surrounded by marine life in our exclusive underwater restaurant.',
@@ -519,8 +521,10 @@ async function main() {
     },
   });
 
-  await prisma.article.create({
-    data: {
+  await prisma.article.upsert({
+    where: { slug: 'wellness-retreat-cape-town' },
+    update: {},
+    create: {
       slug: 'wellness-retreat-cape-town',
       title: 'Mountain Serenity: Wellness Retreat at Edition Cape Town',
       description: 'Find balance and rejuvenation with our holistic wellness programs set against Table Mountain.',
@@ -532,8 +536,10 @@ async function main() {
     },
   });
 
-  await prisma.article.create({
-    data: {
+  await prisma.article.upsert({
+    where: { slug: 'sustainable-luxury-practices' },
+    update: {},
+    create: {
       slug: 'sustainable-luxury-practices',
       title: 'Redefining Luxury: Our Commitment to Sustainable Hospitality',
       description: 'How Edition Hotels is leading the way in eco-conscious luxury travel.',
@@ -545,8 +551,10 @@ async function main() {
     },
   });
 
-  await prisma.article.create({
-    data: {
+  await prisma.article.upsert({
+    where: { slug: 'desert-meets-sea-cabo' },
+    update: {},
+    create: {
       slug: 'desert-meets-sea-cabo',
       title: 'Where Desert Meets Sea: Adventures in Los Cabos',
       description: 'Explore the unique landscape where the Baja desert cascades into the Pacific Ocean.',
@@ -558,8 +566,10 @@ async function main() {
     },
   });
 
-  await prisma.article.create({
-    data: {
+  await prisma.article.upsert({
+    where: { slug: 'art-culture-edition-hotels' },
+    update: {},
+    create: {
       slug: 'art-culture-edition-hotels',
       title: 'Curated Spaces: Art and Culture at Edition Hotels',
       description: 'Discover how local artists and artisans shape the unique character of each Edition property.',

@@ -1,55 +1,90 @@
-"use client";
-
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import FadeIn from '../components/FadeIn'
-
-const experienceCategories = [
-  {
-    id: 1,
-    title: 'Spa & Wellness',
-    subtitle: 'SPA',
-    description:
-      'Step inside our extraordinary spas and let the world drift away. Drawing on ancient healing traditions and modern therapeutic science, our wellness sanctuaries offer a gateway to deep, restorative renewal.',
-    image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1200&h=700&fit=crop',
-    slug: '#',
-    items: [
-      { name: 'ONE SPA', desc: 'Our signature wellness philosophy, expressed through bespoke treatments that honour local traditions.', img: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=400&fit=crop' },
-      { name: 'YOGA & MEDITATION', desc: 'Dawn sessions on private terraces, guided by masters with decades of practice.', img: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=500&h=400&fit=crop' },
-      { name: 'HYDROTHERAPY', desc: 'Ocean-infused treatments harnessing the regenerative power of mineral-rich sea water.', img: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=500&h=400&fit=crop' },
-    ],
-  },
-  {
-    id: 2,
-    title: 'Adventure & Discovery',
-    subtitle: 'DISCOVER',
-    description:
-      'Every Mpho Editions resort is a gateway to extraordinary natural and cultural worlds. From gorilla trekking in Rwandan rainforests to freediving in pristine atolls — the adventure begins the moment you arrive.',
-    image: 'https://images.unsplash.com/photo-1682695794816-b60ce00fa33d?w=1200&h=700&fit=crop',
-    slug: '#',
-    items: [
-      { name: 'MARINE DISCOVERY', desc: 'Guided dives, snorkelling expeditions, and marine biology experiences.', img: 'https://images.unsplash.com/photo-1439405326854-014607f694d7?w=500&h=400&fit=crop' },
-      { name: 'WILDLIFE ENCOUNTERS', desc: 'Intimate wildlife experiences guided by the world\'s leading naturalists.', img: 'https://images.unsplash.com/photo-1547483238-f400e65ccd56?w=500&h=400&fit=crop' },
-      { name: 'WILDERNESS TRAILS', desc: 'Private guided hikes through landscapes of extraordinary natural beauty.', img: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=500&h=400&fit=crop' },
-    ],
-  },
-  {
-    id: 3,
-    title: 'Culinary Arts',
-    subtitle: 'CANVAS',
-    description:
-      'At Mpho Editions, cuisine is an art form. Our celebrated chefs transform the finest local ingredients into unforgettable culinary stories — whether in a cliff-top restaurant or a private beach dining experience.',
-    image: 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=1200&h=700&fit=crop',
-    slug: '#',
-    items: [
-      { name: 'SIGNATURE RESTAURANTS', desc: 'Michelin-acclaimed chefs curating experiences that redefine fine dining.', img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500&h=400&fit=crop' },
-      { name: 'PRIVATE DINING', desc: 'Bespoke private dinners in extraordinary locations — beaches, clifftops, private villas.', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=500&h=400&fit=crop' },
-      { name: 'COOKING MASTERCLASSES', desc: 'Learn the secrets of local cuisine from the masters who guard them.', img: 'https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?w=500&h=400&fit=crop' },
-    ],
-  },
-]
+import { useResorts } from '../hooks/useResorts'
+import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorMessage from '../components/ErrorMessage'
 
 export default function ExperiencesPage() {
+  const { resorts, loading, error, refetch } = useResorts()
+
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} onRetry={refetch} />
+  }
+
+  if (!resorts || resorts.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
+        <h1 className="font-serif text-5xl font-light text-gray-400 mb-4">
+          No Resort Found
+        </h1>
+        <p className="text-gray-600 mb-8">
+          Please add a resort in the admin panel to view experiences.
+        </p>
+      </div>
+    )
+  }
+
+  // Get the first resort
+  const resort = resorts[0]
+  const experiences = resort.experiences || []
+
+  // Categorize experiences or use default categories with resort-specific content
+  const experienceCategories = experiences.length > 0 
+    ? experiences.map((exp: any) => ({
+        id: exp.id,
+        title: exp.name,
+        subtitle: exp.category?.toUpperCase() || 'EXPERIENCE',
+        description: exp.description,
+        image: exp.image || 'https://images.unsplash.com/photo-1682695794816-b60ce00fa33d?w=1200&h=700&fit=crop&q=80',
+        slug: '#',
+        items: []
+      }))
+    : [
+        {
+          id: 1,
+          title: 'Spa & Wellness',
+          subtitle: 'SPA',
+          description: `Indulge in world-class spa treatments at ${resort.name}. Our wellness sanctuary offers rejuvenating therapies inspired by local traditions and modern wellness practices.`,
+          image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&h=700&fit=crop&q=80',
+          slug: '#',
+          items: [
+            { name: 'SIGNATURE SPA', desc: 'Bespoke treatments combining ancient healing traditions with modern therapeutic techniques.', img: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&h=500&fit=crop&q=80' },
+            { name: 'YOGA & MEDITATION', desc: 'Daily sessions in serene settings, guided by experienced wellness practitioners.', img: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&h=500&fit=crop&q=80' },
+            { name: 'WELLNESS PROGRAMS', desc: 'Personalized wellness journeys designed to restore balance and vitality.', img: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=600&h=500&fit=crop&q=80' },
+          ],
+        },
+        {
+          id: 2,
+          title: 'Adventure & Discovery',
+          subtitle: 'DISCOVER',
+          description: `Explore the natural wonders surrounding ${resort.name}. From guided nature walks to thrilling outdoor activities, every adventure is crafted to create unforgettable memories.`,
+          image: 'https://images.unsplash.com/photo-1682695794816-b60ce00fa33d?w=1200&h=700&fit=crop&q=80',
+          slug: '#',
+          items: [
+            { name: 'GUIDED EXCURSIONS', desc: 'Expert-led tours showcasing the region\'s most spectacular landscapes and hidden gems.', img: 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=600&h=500&fit=crop&q=80' },
+            { name: 'WATER ACTIVITIES', desc: 'Snorkeling, diving, kayaking, and more in pristine natural waters.', img: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&h=500&fit=crop&q=80' },
+            { name: 'CULTURAL EXPERIENCES', desc: 'Immersive encounters with local culture, traditions, and communities.', img: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&h=500&fit=crop&q=80' },
+          ],
+        },
+        {
+          id: 3,
+          title: 'Culinary Excellence',
+          subtitle: 'DINING',
+          description: `Savor exceptional cuisine at ${resort.name}. Our culinary team creates extraordinary dining experiences using the finest local ingredients and innovative techniques.`,
+          image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&h=700&fit=crop&q=80',
+          slug: '#',
+          items: [
+            { name: 'SIGNATURE DINING', desc: 'Award-winning restaurants featuring innovative menus and stunning ambiance.', img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=500&fit=crop&q=80' },
+            { name: 'PRIVATE EXPERIENCES', desc: 'Intimate dining in extraordinary locations, from beachfront to private terraces.', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&h=500&fit=crop&q=80' },
+            { name: 'CULINARY CLASSES', desc: 'Learn the secrets of local cuisine from our master chefs.', img: 'https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?w=600&h=500&fit=crop&q=80' },
+          ],
+        },
+      ]
   return (
     <div className="w-full">
       {/* Hero */}

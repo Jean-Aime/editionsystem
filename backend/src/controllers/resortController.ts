@@ -31,6 +31,11 @@ export const getAllResorts = async (req: Request, res: Response): Promise<void> 
       orderBy: { name: 'asc' },
     });
 
+    // Prevent caching to ensure fresh data
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
     res.json({
       status: 'success',
       results: resorts.length,
@@ -44,9 +49,13 @@ export const getAllResorts = async (req: Request, res: Response): Promise<void> 
 export const getResortBySlug = async (req: Request, res: Response): Promise<void> => {
   try {
     const { slug } = req.params;
+    const slugStr = String(slug);
+
+    // Check if it's a UUID (ID) or a slug
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slugStr);
 
     const resort = await prisma.resort.findUnique({
-      where: { slug: String(slug) },
+      where: isUUID ? { id: slugStr } : { slug: slugStr },
       include: {
         rooms: {
           where: { isActive: true },
@@ -105,9 +114,17 @@ export const updateResort = async (req: Request, res: Response): Promise<void> =
     const { id } = req.params;
     const { totalRooms, ...updateData } = req.body; // Remove totalRooms field
 
+    console.log('Updating resort:', id, 'with data:', updateData);
+
     const resort = await prisma.resort.update({
       where: { id: String(id) },
       data: updateData,
+    });
+
+    console.log('✅ Resort updated successfully in database:', {
+      id: resort.id,
+      name: resort.name,
+      description: resort.description
     });
 
     res.json({
@@ -115,6 +132,7 @@ export const updateResort = async (req: Request, res: Response): Promise<void> =
       data: { resort },
     });
   } catch (error) {
+    console.error('❌ Error updating resort:', error);
     throw new AppError('Failed to update resort', 500);
   }
 };

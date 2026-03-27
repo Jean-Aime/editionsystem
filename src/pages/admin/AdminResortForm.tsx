@@ -168,15 +168,23 @@ const AdminResortForm = () => {
         slug: formData.slug || generateSlug(formData.name),
       };
 
+      console.log('Submitting resort data:', { isEditing, id, resortData });
+
       if (isEditing) {
-        await resortService.update(id!, resortData);
+        const response = await resortService.update(id!, resortData);
+        console.log('Update response:', response);
+        alert('Resort updated successfully!');
       } else {
-        await resortService.create(resortData);
+        const response = await resortService.create(resortData);
+        console.log('Create response:', response);
+        alert('Resort created successfully!');
       }
 
-      navigate('/admin/resorts');
+      // Force reload by navigating with state
+      navigate('/admin/resorts', { replace: true, state: { refresh: true } });
     } catch (err: any) {
-      setError(err.message || 'Failed to save resort');
+      console.error('Error saving resort:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to save resort');
       setLoading(false);
     }
   };

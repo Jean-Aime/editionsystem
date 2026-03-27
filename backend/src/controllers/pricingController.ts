@@ -9,7 +9,7 @@ export const getRoomPricing = async (req: Request, res: Response): Promise<void>
 
     const pricing = await prisma.roomPricing.findMany({
       where: { roomId: String(roomId) },
-      orderBy: { startDate: 'asc' },
+      orderBy: { date: 'asc' },
     });
 
     res.json({
@@ -25,15 +25,17 @@ export const getRoomPricing = async (req: Request, res: Response): Promise<void>
 export const createPricing = async (req: Request, res: Response): Promise<void> => {
   try {
     const { roomId } = req.params;
-    const { startDate, endDate, price, reason } = req.body;
+    const { date, singleOccupancy, doubleOccupancy, isAvailable, isBlocked, blockReason } = req.body;
 
     const pricing = await prisma.roomPricing.create({
       data: {
         roomId: String(roomId),
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
-        price: parseFloat(price),
-        reason: reason || null,
+        date: new Date(date),
+        singleOccupancy: parseFloat(singleOccupancy),
+        doubleOccupancy: parseFloat(doubleOccupancy),
+        isAvailable: isAvailable !== undefined ? isAvailable : true,
+        isBlocked: isBlocked !== undefined ? isBlocked : false,
+        blockReason: blockReason || null,
       },
     });
 
@@ -50,15 +52,17 @@ export const createPricing = async (req: Request, res: Response): Promise<void> 
 export const updatePricing = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { startDate, endDate, price, reason } = req.body;
+    const { date, singleOccupancy, doubleOccupancy, isAvailable, isBlocked, blockReason } = req.body;
 
     const pricing = await prisma.roomPricing.update({
       where: { id: String(id) },
       data: {
-        startDate: startDate ? new Date(startDate) : undefined,
-        endDate: endDate ? new Date(endDate) : undefined,
-        price: price ? parseFloat(price) : undefined,
-        reason: reason !== undefined ? reason : undefined,
+        date: date ? new Date(date) : undefined,
+        singleOccupancy: singleOccupancy ? parseFloat(singleOccupancy) : undefined,
+        doubleOccupancy: doubleOccupancy ? parseFloat(doubleOccupancy) : undefined,
+        isAvailable: isAvailable !== undefined ? isAvailable : undefined,
+        isBlocked: isBlocked !== undefined ? isBlocked : undefined,
+        blockReason: blockReason !== undefined ? blockReason : undefined,
       },
     });
 
@@ -102,63 +106,66 @@ export const calculatePrice = async (req: Request, res: Response): Promise<void>
     const checkInDate = new Date(checkIn as string);
     const checkOutDate = new Date(checkOut as string);
 
-    // Get room base price
+    // Get room base prices
     const room = await prisma.room.findUnique({
       where: { id: String(roomId) },
-      select: { basePrice: true },
+      select: { basePrice: true, singleOccupancyPrice: true },
     });
 
     if (!room) {
       throw new AppError('Room not found', 404);
     }
 
-    // Get all pricing rules for this room
+    // Get all pricing for date range
     const pricingRules = await prisma.roomPricing.findMany({
       where: {
         roomId: String(roomId),
-        OR: [
-          {
-            AND: [
-              { startDate: { lte: checkOutDate } },
-              { endDate: { gte: checkInDate } },
-            ],
-          },
-        ],
+        date: {
+          gte: checkInDate,
+          lt: checkOutDate,
+        },
       },
-      orderBy: { startDate: 'asc' },
+      orderBy: { date: 'asc' },
     });
 
-    // Calculate price for each night
-    const nights: Array<{ date: string; price: number; reason?: string }> = [];
-    let totalPrice = 0;
+    // Calculate price for each night (default to double occupancy)
+    const nights: Array<{ date: string; singlePrice: number; doublePrice: number; isAvailable: boolean }> = [];
+    let totalDoublePrice = 0;
+    let totalSinglePrice = 0;
     const currentDate = new Date(checkInDate);
 
     while (currentDate < checkOutDate) {
       const dateStr = currentDate.toISOString().split('T')[0];
       
-      // Find applicable pricing rule for this date
-      const applicableRule = pricingRules.find(rule => {
-        const ruleStart = new Date(rule.startDate);
-        const ruleEnd = new Date(rule.endDate);
-        return currentDate >= ruleStart && currentDate <= ruleEnd;
+      // Find pricing for this specific date
+      const dayPricing = pricingRules.find(rule => {
+        const ruleDate = new Date(rule.date).toISOString().split('T')[0];
+        return ruleDate === dateStr;
       });
 
-      const nightPrice = applicableRule 
-        ? parseFloat(applicableRule.price.toString())
+      const doublePrice = dayPricing && dayPricing.isAvailable
+        ? parseFloat(dayPricing.doubleOccupancy.toString())
         : parseFloat(room.basePrice.toString());
+
+      const singlePrice = dayPricing && dayPricing.isAvailable
+        ? parseFloat(dayPricing.singleOccupancy.toString())
+        : (room.singleOccupancyPrice ? parseFloat(room.singleOccupancyPrice.toString()) : doublePrice * 0.8);
 
       nights.push({
         date: dateStr,
-        price: nightPrice,
-        reason: applicableRule?.reason || undefined,
+        singlePrice,
+        doublePrice,
+        isAvailable: dayPricing ? dayPricing.isAvailable : true,
       });
 
-      totalPrice += nightPrice;
+      totalDoublePrice += doublePrice;
+      totalSinglePrice += singlePrice;
       currentDate.setDate(currentDate.getDate() + 1);
     }
 
     const numberOfNights = nights.length;
-    const averagePrice = totalPrice / numberOfNights;
+    const averageDoublePrice = totalDoublePrice / numberOfNights;
+    const averageSinglePrice = totalSinglePrice / numberOfNights;
 
     res.json({
       status: 'success',
@@ -168,11 +175,20 @@ export const calculatePrice = async (req: Request, res: Response): Promise<void>
         checkOut: checkOutDate.toISOString().split('T')[0],
         numberOfNights,
         basePrice: parseFloat(room.basePrice.toString()),
+        singleOccupancyPrice: room.singleOccupancyPrice ? parseFloat(room.singleOccupancyPrice.toString()) : null,
         nights,
-        subtotal: totalPrice,
-        averagePerNight: averagePrice,
-        taxes: totalPrice * 0.15, // 15% tax
-        total: totalPrice * 1.15,
+        doubleOccupancy: {
+          subtotal: totalDoublePrice,
+          averagePerNight: averageDoublePrice,
+          taxes: totalDoublePrice * 0.15,
+          total: totalDoublePrice * 1.15,
+        },
+        singleOccupancy: {
+          subtotal: totalSinglePrice,
+          averagePerNight: averageSinglePrice,
+          taxes: totalSinglePrice * 0.15,
+          total: totalSinglePrice * 1.15,
+        },
       },
     });
   } catch (error) {
@@ -189,7 +205,7 @@ export const getPricingCalendar = async (req: Request, res: Response): Promise<v
 
     const room = await prisma.room.findUnique({
       where: { id: String(roomId) },
-      select: { basePrice: true, name: true },
+      select: { basePrice: true, singleOccupancyPrice: true, name: true },
     });
 
     if (!room) {
@@ -200,17 +216,13 @@ export const getPricingCalendar = async (req: Request, res: Response): Promise<v
       where: {
         roomId: String(roomId),
         ...(startDate && endDate ? {
-          OR: [
-            {
-              AND: [
-                { startDate: { lte: new Date(endDate as string) } },
-                { endDate: { gte: new Date(startDate as string) } },
-              ],
-            },
-          ],
+          date: {
+            gte: new Date(startDate as string),
+            lte: new Date(endDate as string),
+          },
         } : {}),
       },
-      orderBy: { startDate: 'asc' },
+      orderBy: { date: 'asc' },
     });
 
     res.json({
@@ -219,6 +231,7 @@ export const getPricingCalendar = async (req: Request, res: Response): Promise<v
         room: {
           name: room.name,
           basePrice: room.basePrice,
+          singleOccupancyPrice: room.singleOccupancyPrice,
         },
         pricing,
       },

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import { Edit2, Trash2, Plus, Search, DoorOpen } from 'lucide-react';
 import { resortService } from '../../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 interface Resort {
   id: string;
@@ -17,6 +17,7 @@ interface Resort {
 
 const AdminResorts = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [resorts, setResorts] = useState<Resort[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -25,6 +26,13 @@ const AdminResorts = () => {
   useEffect(() => {
     fetchResorts();
   }, []);
+
+  useEffect(() => {
+    if (location.state?.refresh) {
+      fetchResorts();
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   const fetchResorts = async () => {
     try {

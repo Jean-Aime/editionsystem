@@ -77,6 +77,8 @@ export const updateRoom = async (req: Request, res: Response): Promise<void> => 
     const { id } = req.params;
     const updateData = req.body;
 
+    console.log('Updating room:', id, 'with data:', updateData);
+
     const room = await prisma.room.update({
       where: { id: String(id) },
       data: updateData,
@@ -87,6 +89,7 @@ export const updateRoom = async (req: Request, res: Response): Promise<void> => 
       data: { room },
     });
   } catch (error) {
+    console.error('Error updating room:', error);
     throw new AppError('Failed to update room', 500);
   }
 };

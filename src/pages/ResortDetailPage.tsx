@@ -1,14 +1,36 @@
 import { useParams, Link } from 'react-router-dom'
-import { ArrowRight, MapPin, ArrowLeft, Leaf, Utensils } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { useResortBySlug, useResorts } from '../hooks/useResorts'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorMessage from '../components/ErrorMessage'
-import AvailabilityChecker from '../components/AvailabilityChecker'
+import AvailabilityCheckerNew from '../components/AvailabilityCheckerNew'
+import { useEffect } from 'react'
 
 export default function ResortDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const { resort, loading, error, refetch } = useResortBySlug(slug || '')
   const { resorts: allResorts } = useResorts()
+
+  // Scroll animation setup
+  useEffect(() => {
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-in')
+        }
+      })
+    }, observerOptions)
+
+    const animatedElements = document.querySelectorAll('.animate-on-scroll')
+    animatedElements.forEach(el => observer.observe(el))
+
+    return () => observer.disconnect()
+  }, [resort])
 
   if (loading) {
     return <LoadingSpinner />
@@ -47,9 +69,8 @@ export default function ResortDetailPage() {
   const dining = resort.dining || []
   const experiences = resort.experiences || []
   
-  // Calculate base price and available rooms
+  // Calculate base price
   const basePrice = suites.length > 0 ? Math.min(...suites.map((s: any) => s.price || 500)) : 500
-  const availableRooms = suites.length
 
   return (
     <div className="w-full bg-white">
@@ -93,11 +114,11 @@ export default function ResortDetailPage() {
 
       {/* Availability Checker Section */}
       <div id="availability" className="w-full border-t border-stone-200">
-        <AvailabilityChecker basePrice={Number(basePrice)} />
+        <AvailabilityCheckerNew basePrice={Number(basePrice)} resortId={resort.id} />
       </div>
 
       {/* Introduction Section - Centered with Heading */}
-      <section className="max-w-4xl mx-auto px-6 py-16 md:py-20 text-center">
+      <section className="animate-on-scroll max-w-4xl mx-auto px-6 py-16 md:py-20 text-center">
         <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-light text-gray-900 uppercase tracking-[0.15em] mb-8 leading-tight">
           {resort.category === 'Beach Resort' ? 'WHERE OCEAN MEETS LUXURY' : 
            resort.category === 'Mountain Resort' ? 'THE CALL OF THE WILD' : 
@@ -105,7 +126,7 @@ export default function ResortDetailPage() {
         </h2>
         <p className="text-sm md:text-base text-gray-600 leading-relaxed max-w-3xl mx-auto">
           {resort.category === 'Mountain Resort' 
-            ? `Surrounded by sweeping eucalyptus trees, One&Only Gorilla's Nest awakens a wild spirit of adventure. A place that encourages you to gaze into the mirror through awe-opening encounters with majestic mountain gorillas, our exceptional one-off resort on the edge of Volcanoes National Park reveals the captivating secrets of Rwanda.`
+            ? `Surrounded by sweeping eucalyptus trees, MPHO EDITION awakens a wild spirit of adventure. A place that encourages you to gaze into the mirror through awe-opening encounters with majestic mountain gorillas, our exceptional one-off resort on the edge of Volcanoes National Park reveals the captivating secrets of Rwanda.`
             : resort.category === 'Beach Resort'
             ? `Set across one of the largest private islands in the Maldives, this is a destination of incomparable beauty. Surrounded by pristine turquoise waters, ${resort.name} awakens a spirit of adventure and tranquility, revealing the captivating secrets of paradise.`
             : `Surrounded by breathtaking natural beauty, ${resort.name} awakens a spirit of adventure and tranquility. A place that encourages you to connect with nature through extraordinary experiences, our exceptional resort reveals the captivating secrets of ${resort.location}.`}
@@ -113,7 +134,7 @@ export default function ResortDetailPage() {
       </section>
 
       {/* Three-Column Feature Cards */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 pb-16 md:pb-24">
+      <section className="animate-on-scroll max-w-7xl mx-auto px-6 md:px-12 pb-16 md:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           {(experiences && experiences.length >= 3 ? experiences.slice(0, 3) : [
             {
@@ -136,9 +157,9 @@ export default function ResortDetailPage() {
             },
             {
               id: 3,
-              name: resort.category === 'Mountain Resort' ? 'ONE&ONLY X LEMLEM' : 'WELLNESS & RELAXATION',
+              name: resort.category === 'Mountain Resort' ? 'MPHO EDITION X LEMLEM' : 'WELLNESS & RELAXATION',
               description: resort.category === 'Mountain Resort'
-                ? 'From soaking up mountain views to relaxing after a spa treatment, a bespoke One&Only x lemlem scarf is the perfect resort accessory. A celebration of African craftsmanship and inspired by the Rwandan rainforest, each sports a hand-embroidered gorilla motif and supports local makers.'
+                ? 'From soaking up mountain views to relaxing after a spa treatment, a bespoke MPHO EDITION x lemlem scarf is the perfect resort accessory. A celebration of African craftsmanship and inspired by the Rwandan rainforest, each sports a hand-embroidered gorilla motif and supports local makers.'
                 : 'Rejuvenate your body and mind with our signature spa treatments and wellness programs designed for ultimate relaxation.',
               image: gallery[2] || resort.image
             }
@@ -171,7 +192,7 @@ export default function ResortDetailPage() {
       </section>
 
       {/* Two-Column Layout - Small Portrait Left, Large Portrait Right */}
-      <section className="max-w-5xl mx-auto px-6 md:px-12 py-16 md:py-24">
+      <section className="animate-on-scroll max-w-5xl mx-auto px-6 md:px-12 py-16 md:py-24">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-start">
           {/* Left Column: Small Portrait Image + Text Below */}
           <div className="flex flex-col">
@@ -187,7 +208,7 @@ export default function ResortDetailPage() {
                 AN EXCLUSIVE FRONT-ROW SEAT TO THE MOUNTAIN GORILLA SANCTUARY
               </h3>
               <p className="text-xs text-gray-600 leading-relaxed">
-                Cushioned in the foothills of the breathtaking Volcanoes National Park, One&Only Gorilla's Nest makes the magical possible as you enjoy a once-in-a-lifetime, personal encounter with the rare and majestic mountain gorillas roaming free in its own natural habitat.
+                Cushioned in the foothills of the breathtaking Volcanoes National Park, MPHO EDITION makes the magical possible as you enjoy a once-in-a-lifetime, personal encounter with the rare and majestic mountain gorillas roaming free in its own natural habitat.
               </p>
               <Link 
                 to="#experiences"
@@ -216,7 +237,7 @@ export default function ResortDetailPage() {
       </section>
 
       {/* Awe-Inspiring Destination Section */}
-      <section className="bg-stone-50 py-16 md:py-20">
+      <section className="animate-on-scroll bg-stone-50 py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
             {/* Left Column: Text Content */}
@@ -254,7 +275,7 @@ export default function ResortDetailPage() {
       </section>
 
       {/* Spaces Built for Adventure Section */}
-      <section className="bg-white py-0">
+      <section className="animate-on-scroll bg-white py-0">
         <div className="w-full">
           <div className="grid grid-cols-1 md:grid-cols-[1.8fr_1.2fr_0.2fr] gap-0 items-stretch">
             {/* Left: Large Landscape Image - 60% Width */}
@@ -301,7 +322,7 @@ export default function ResortDetailPage() {
       </section>
 
       {/* Authentic & Local Dining Section */}
-      <section className="bg-white py-20 md:py-24">
+      <section className="animate-on-scroll bg-white py-20 md:py-24">
         <div className="max-w-5xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <h2 className="font-serif text-xl md:text-2xl font-light text-gray-900 uppercase tracking-[0.15em] mb-12">
@@ -314,7 +335,7 @@ export default function ResortDetailPage() {
             <div className="w-full">
               <div className="aspect-[3/4] overflow-hidden bg-gray-100">
                 <img 
-                  src={(dining && dining.length > 0 && dining[0].image) || (gallery && gallery[0]) || resort.image} 
+                  src={resort.image} 
                   alt="Authentic Local Dining" 
                   className="w-full h-full object-cover"
                 />
@@ -326,7 +347,7 @@ export default function ResortDetailPage() {
               {/* Small Square Image */}
               <div className="aspect-square overflow-hidden bg-gray-100">
                 <img 
-                  src={(dining && dining.length > 1 && dining[1].image) || (gallery && gallery[1]) || resort.image} 
+                  src={resort.image} 
                   alt="Fresh Ingredients" 
                   className="w-full h-full object-cover"
                 />
@@ -353,7 +374,7 @@ export default function ResortDetailPage() {
       </section>
 
       {/* A Living, Breathing Garden Section */}
-      <section className="bg-white py-20 md:py-24">
+      <section className="animate-on-scroll bg-white py-20 md:py-24">
         <div className="max-w-6xl mx-auto px-6 md:px-12">
           <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-8 md:gap-12 items-center">
             {/* Left Column: Large Landscape Image */}
@@ -372,7 +393,7 @@ export default function ResortDetailPage() {
                 A LIVING, BREATHING GARDEN
               </h2>
               <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-center">
-                Be taken away by the vibrant colours and buzz of life that surrounds, where a burst of rain, peaceful blanket of mist and flutter of East African birds transport you into the moment. Overlooking the rainforest and volcanic surroundings, a world of spa treatments await at our One&Only Spa, drawing from traditional African wisdom.
+                Be taken away by the vibrant colours and buzz of life that surrounds, where a burst of rain, peaceful blanket of mist and flutter of East African birds transport you into the moment. Overlooking the rainforest and volcanic surroundings, a world of spa treatments await at our MPHO EDITION Spa, drawing from traditional African wisdom.
               </p>
               <div className="flex justify-center">
                 <Link 
@@ -387,15 +408,14 @@ export default function ResortDetailPage() {
         </div>
       </section>
 
-      {/* Full-Width Landscape Image */}
-      <section className="w-full py-0">
-        <div className="w-full aspect-[21/9] overflow-hidden">
-          <img 
-            src={(gallery && gallery[3]) || resort.image} 
-            alt={resort.name} 
-            className="w-full h-full object-cover"
-          />
-        </div>
+      {/* Full-Width Landscape Image with Parallax Effect */}
+      <section 
+        className="relative w-full h-[600px] md:h-[700px] bg-fixed bg-center bg-cover"
+        style={{
+          backgroundImage: `url(${(gallery && gallery[4]) || resort.image})`
+        }}
+      >
+        <div className="absolute inset-0 bg-black/10"></div>
       </section>
 
       {/* Related resorts */}

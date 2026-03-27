@@ -10,6 +10,7 @@ import { errorHandler, notFound } from './middleware/errorHandler';
 import authRoutes from './routes/authRoutes';
 import resortRoutes from './routes/resortRoutes';
 import bookingRoutes from './routes/bookingRoutes';
+import availabilityRoutes from './routes/availabilityRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import userRoutes from './routes/userRoutes';
 import articleRoutes from './routes/articleRoutes';
@@ -18,6 +19,7 @@ import dashboardRoutes from './routes/dashboardRoutes';
 import uploadRoutes from './routes/uploadRoutes';
 import roomRoutes from './routes/roomRoutes';
 import pricingRoutes from './routes/pricingRoutes';
+import resortPricingNewRoutes from './routes/resortPricingNew.routes';
 
 // Load environment variables
 dotenv.config();
@@ -69,12 +71,14 @@ app.use('/api/resorts', resortRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api/pricing', pricingRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/availability', availabilityRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/resort-pricing', resortPricingNewRoutes); // NEW: Direct resort pricing
 
 // ============================================
 // ERROR HANDLING

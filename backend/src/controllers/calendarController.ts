@@ -17,13 +17,15 @@ export const blockDates = async (req: Request, res: Response) => {
       blocks.push({
         roomId: String(roomId),
         date: new Date(d),
+        singleOccupancy: 0,
+        doubleOccupancy: 0,
         isAvailable: false,
-        reason: reason || 'Blocked by admin',
-        blockType: type || 'BLOCKED'
+        isBlocked: true,
+        blockReason: reason || 'Blocked by admin'
       });
     }
 
-    await prisma.roomAvailability.createMany({
+    await prisma.roomPricing.createMany({
       data: blocks,
       skipDuplicates: true
     });
@@ -48,10 +50,10 @@ export const getBlockedDates = async (req: Request, res: Response) => {
     const { roomId } = req.params;
     console.log('🔍 getBlockedDates called with roomId:', roomId);
 
-    const blocks = await prisma.roomAvailability.findMany({
+    const blocks = await prisma.roomPricing.findMany({
       where: {
         roomId: String(roomId),
-        isAvailable: false
+        isBlocked: true
       },
       orderBy: {
         date: 'asc'
@@ -71,15 +73,15 @@ export const getBlockedDates = async (req: Request, res: Response) => {
           roomId: block.roomId,
           startDate: block.date,
           endDate: block.date,
-          reason: block.reason,
-          type: block.blockType
+          reason: block.blockReason,
+          type: 'BLOCKED'
         };
       } else {
         const prevDate = new Date(current.endDate);
         const currDate = new Date(block.date);
         const diffDays = Math.floor((currDate.getTime() - prevDate.getTime()) / (1000 * 60 * 60 * 24));
 
-        if (diffDays === 1 && current.reason === block.reason) {
+        if (diffDays === 1 && current.reason === block.blockReason) {
           current.endDate = block.date;
         } else {
           grouped.push(current);
@@ -88,8 +90,8 @@ export const getBlockedDates = async (req: Request, res: Response) => {
             roomId: block.roomId,
             startDate: block.date,
             endDate: block.date,
-            reason: block.reason,
-            type: block.blockType
+            reason: block.blockReason,
+            type: 'BLOCKED'
           };
         }
       }
@@ -138,19 +140,23 @@ export const deleteBlock = async (req: Request, res: Response) => {
 // Set price override
 export const setPriceOverride = async (req: Request, res: Response) => {
   try {
-    const { roomId, startDate, endDate, price } = req.body;
+    const { roomId, startDate, endDate, singleOccupancy, doubleOccupancy } = req.body;
 
     const start = new Date(startDate);
     const end = new Date(endDate);
     const overrides = [];
 
-    // Create a single pricing rule for the date range
-    overrides.push({
-      roomId: String(roomId),
-      startDate: new Date(start),
-      endDate: new Date(end),
-      price: parseFloat(price)
-    });
+    // Create price override for each date
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      overrides.push({
+        roomId: String(roomId),
+        date: new Date(d),
+        singleOccupancy: parseFloat(singleOccupancy),
+        doubleOccupancy: parseFloat(doubleOccupancy),
+        isAvailable: true,
+        isBlocked: false
+      });
+    }
 
     await prisma.roomPricing.createMany({
       data: overrides,
@@ -234,8 +240,8 @@ export const getRoomAvailability = async (req: Request, res: Response) => {
       });
     }
 
-    // Get blocked dates
-    const availability = await prisma.roomAvailability.findMany({
+    // Get availability and pricing combined
+    const availability = await prisma.roomPricing.findMany({
       where: {
         roomId: String(roomId),
         date: {
@@ -245,25 +251,27 @@ export const getRoomAvailability = async (req: Request, res: Response) => {
       }
     });
 
-    // Get custom pricing
+    // Get custom pricing for date range
     const pricing = await prisma.roomPricing.findMany({
       where: {
         roomId: String(roomId),
-        OR: [
-          {
-            AND: [
-              { startDate: { lte: new Date(endDate as string) } },
-              { endDate: { gte: new Date(startDate as string) } }
-            ]
-          }
-        ]
+        date: {
+          gte: new Date(startDate as string),
+          lte: new Date(endDate as string)
+        }
+      },
+      orderBy: {
+        date: 'asc'
       }
     });
 
-    // Get base room price
+    // Get base room prices
     const room = await prisma.room.findUnique({
       where: { id: String(roomId) },
-      select: { basePrice: true }
+      select: { 
+        basePrice: true,
+        singleOccupancyPrice: true
+      }
     });
 
     res.json({
@@ -271,7 +279,8 @@ export const getRoomAvailability = async (req: Request, res: Response) => {
       data: {
         availability,
         pricing,
-        basePrice: room?.basePrice || 0
+        basePrice: room?.basePrice || 0,
+        singleOccupancyPrice: room?.singleOccupancyPrice || 0
       }
     });
   } catch (error) {

@@ -4,38 +4,98 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Tag } from 'lucide-react'
 import FadeIn from '../components/FadeIn'
+import { useResorts } from '../hooks/useResorts'
+import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorMessage from '../components/ErrorMessage'
 
 const offerTypes = ['ALL OFFERS', 'EARLY BOOKING', 'LONG STAY', 'SEASONAL', 'WELLNESS', 'HONEYMOON']
 
-const offers = [
-  {
-    id: 1,
-    tag: 'EARLY BOOKING',
-    title: 'Stay More, Save More',
-    subtitle: 'Book 90 days in advance and save up to 30%',
-    description:
-      'Reward your foresight. When you plan ahead and book your Mpho Editions escape at least 90 days in advance, we reward you with savings of up to 30% across our entire portfolio of extraordinary resorts.',
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&h=520&fit=crop',
-    validUntil: '31 December 2026',
-    resorts: 'All Resorts',
-    slug: '#',
-  },
-  {
-    id: 2,
-    tag: 'HONEYMOON',
-    title: 'The Honeymoon Collection',
-    subtitle: 'Begin forever in extraordinary style',
-    description:
-      'Every love story deserves an extraordinary beginning. Our Honeymoon Collection weaves together private dining experiences, complimentary spa treatments, romantic in-suite amenities, and personal concierge care.',
-    image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&h=520&fit=crop',
-    validUntil: '31 December 2026',
-    resorts: 'Select Resorts',
-    slug: '#',
-  },
-]
-
 export default function OffersPage() {
   const [activeFilter, setActiveFilter] = useState('ALL OFFERS')
+  const { resorts, loading, error, refetch } = useResorts()
+
+  if (loading) {
+    return <LoadingSpinner />
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} onRetry={refetch} />
+  }
+
+  if (!resorts || resorts.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
+        <h1 className="font-cormorant text-5xl md:text-7xl font-light text-gray-400 mb-4">
+          No Resort Found
+        </h1>
+        <p className="text-gray-600 mb-8">
+          Please add a resort in the admin panel to view offers.
+        </p>
+      </div>
+    )
+  }
+
+  // Get the first resort
+  const resort = resorts[0]
+
+  // Default offers for the resort
+  const offers = [
+    {
+      id: 1,
+      tag: 'EARLY BOOKING',
+      title: 'Stay More, Save More',
+      subtitle: 'Book 90 days in advance and save up to 30%',
+      description: `Plan your escape to ${resort.name} and enjoy exceptional savings. Book at least 90 days in advance and receive up to 30% off your stay, including complimentary upgrades and exclusive amenities.`,
+      image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&h=520&fit=crop&q=80',
+      validUntil: '31 December 2026',
+      resorts: resort.name,
+      slug: '#',
+    },
+    {
+      id: 2,
+      tag: 'HONEYMOON',
+      title: 'The Honeymoon Collection',
+      subtitle: 'Begin forever in extraordinary style',
+      description: `Celebrate your love story at ${resort.name}. Our Honeymoon Collection includes private dining experiences, complimentary spa treatments, romantic in-suite amenities, and personalized concierge service.`,
+      image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&h=520&fit=crop&q=80',
+      validUntil: '31 December 2026',
+      resorts: resort.name,
+      slug: '#',
+    },
+    {
+      id: 3,
+      tag: 'LONG STAY',
+      title: 'Extended Escape',
+      subtitle: 'Stay 5 nights or more and save',
+      description: `Immerse yourself in the beauty of ${resort.name}. Book 5 nights or more and enjoy 20% savings, plus complimentary airport transfers and daily breakfast for two.`,
+      image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=520&fit=crop&q=80',
+      validUntil: '31 December 2026',
+      resorts: resort.name,
+      slug: '#',
+    },
+    {
+      id: 4,
+      tag: 'WELLNESS',
+      title: 'Wellness Retreat',
+      subtitle: 'Rejuvenate mind, body, and soul',
+      description: `Experience ultimate wellness at ${resort.name}. This package includes daily spa treatments, yoga sessions, healthy gourmet meals, and personalized wellness consultations.`,
+      image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&h=520&fit=crop&q=80',
+      validUntil: '31 December 2026',
+      resorts: resort.name,
+      slug: '#',
+    },
+    {
+      id: 5,
+      tag: 'SEASONAL',
+      title: 'Summer Escape',
+      subtitle: 'Limited time seasonal offer',
+      description: `Make the most of the season at ${resort.name}. Enjoy special rates, complimentary water sports activities, sunset cruises, and exclusive access to seasonal events.`,
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&h=520&fit=crop&q=80',
+      validUntil: '30 September 2026',
+      resorts: resort.name,
+      slug: '#',
+    },
+  ]
 
   const filtered =
     activeFilter === 'ALL OFFERS'
@@ -103,7 +163,7 @@ export default function OffersPage() {
                   <Tag size={12} className="text-stone-400" />
                   <p className="text-xs font-montserrat tracking-widest text-stone-400 uppercase">{offer.tag}</p>
                 </div>
-                <h2 className="font-cormorant text-3xl font-light text-gray-900 mb-2 leading-tight">{offer.title}</h2>
+                <h2 className="font-cormorant text-4xl md:text-5xl font-light text-gray-900 mb-2 leading-tight">{offer.title}</h2>
                 <p className="text-sm font-montserrat text-stone-500 mb-5 italic">{offer.subtitle}</p>
                 <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-8">{offer.description}</p>
                 <Link
