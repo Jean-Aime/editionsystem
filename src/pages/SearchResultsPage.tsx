@@ -1,122 +1,208 @@
-"use client";
-
+import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { resorts, articles } from '../data/resorts';
-import ResortCard from '../components/ResortCard';
-import { ArrowRight } from 'lucide-react';
+import { Search, MapPin, Calendar } from 'lucide-react';
 
-export default function SearchResultsPage() {
+interface Resort {
+  id: string;
+  slug: string;
+  name: string;
+  location: string;
+  category: string;
+  image: string;
+  description: string;
+}
+
+const SearchResultsPage = () => {
   const [searchParams] = useSearchParams();
-  const query = searchParams.get('q')?.toLowerCase() || '';
+  const [resorts, setResorts] = useState<Resort[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
 
-  const filteredResorts = resorts.filter(r => 
-    r.name.toLowerCase().includes(query) || 
-    r.location.toLowerCase().includes(query) ||
-    r.description.toLowerCase().includes(query)
-  );
+  useEffect(() => {
+    fetchSearchResults();
+  }, [searchParams]);
 
-  const filteredArticles = articles.filter(a => 
-    a.title.toLowerCase().includes(query) || 
-    a.description.toLowerCase().includes(query) ||
-    a.category.toLowerCase().includes(query)
-  );
+  const fetchSearchResults = async () => {
+    try {
+      setLoading(true);
+      const query = searchParams.get('q') || '';
+      const location = searchParams.get('location') || '';
+      const category = searchParams.get('category') || '';
 
-  const totalResults = filteredResorts.length + filteredArticles.length;
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/resorts`);
+      const data = await response.json();
+      
+      let filtered = data.data.resorts || [];
+
+      // Filter by search query
+      if (query) {
+        filtered = filtered.filter((resort: Resort) =>
+          resort.name.toLowerCase().includes(query.toLowerCase()) ||
+          resort.location.toLowerCase().includes(query.toLowerCase()) ||
+          resort.description.toLowerCase().includes(query.toLowerCase())
+        );
+      }
+
+      // Filter by location
+      if (location) {
+        filtered = filtered.filter((resort: Resort) =>
+          resort.location.toLowerCase().includes(location.toLowerCase())
+        );
+      }
+
+      // Filter by category
+      if (category) {
+        filtered = filtered.filter((resort: Resort) =>
+          resort.category === category
+        );
+      }
+
+      setResorts(filtered);
+    } catch (error) {
+      console.error('Error fetching search results:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    window.location.href = `/search?q=${encodeURIComponent(searchTerm)}`;
+  };
 
   return (
-    <div className="w-full min-h-screen bg-white">
+    <div className="min-h-screen bg-stone-50">
       {/* Search Header */}
-      <section className="bg-stone-50 py-20 border-b border-stone-100">
-        <div className="max-w-7xl mx-auto px-6">
-          <p className="text-[10px] font-montserrat tracking-[0.3em] text-stone-400 uppercase mb-4">Search Results</p>
-          <h1 className="font-cormorant text-5xl md:text-6xl font-light text-gray-900 mb-8">
-            {totalResults > 0 ? `Showing results for "${query}"` : `No results found for "${query}"`}
+      <div className="bg-stone-900 text-white py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="font-cormorant text-4xl md:text-5xl tracking-wide uppercase text-center mb-8">
+            Search Results
           </h1>
           
-          {totalResults === 0 && (
-            <div className="max-w-md">
-              <p className="text-sm font-montserrat text-stone-600 leading-relaxed mb-8">
-                We couldn't find any destinations or stories matching your search. Please try different keywords or explore our curated collections.
-              </p>
-              <Link 
-                to="/resorts" 
-                className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all"
+          {/* Search Bar */}
+          <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
+            <div className="relative">
+              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search resorts, locations, experiences..."
+                className="w-full pl-12 pr-4 py-4 bg-white text-stone-900 font-montserrat text-sm outline-none"
+              />
+              <button
+                type="submit"
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-stone-900 text-white px-6 py-2 font-montserrat text-xs tracking-widest uppercase hover:bg-stone-800 transition-colors"
               >
-                BROWSE ALL RESORTS
-              </Link>
+                Search
+              </button>
             </div>
-          )}
+          </form>
         </div>
-      </section>
+      </div>
 
-      {totalResults > 0 && (
-        <div className="max-w-7xl mx-auto px-6 py-20 space-y-24">
-          {/* Resorts Section */}
-          {filteredResorts.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between mb-12 border-b border-stone-100 pb-6">
-                <h2 className="font-cormorant text-3xl tracking-wide uppercase">Resorts ({filteredResorts.length})</h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-14">
-                {filteredResorts.map((resort) => (
-                  <ResortCard
-                    key={resort.id}
-                    image={resort.image}
-                    category={resort.category}
-                    name={resort.name}
-                    location={resort.location}
-                    description={resort.description}
-                    slug={`/resorts/${resort.slug}`}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Results Summary */}
+        <div className="mb-8">
+          <p className="font-montserrat text-sm text-stone-600">
+            {loading ? (
+              'Searching...'
+            ) : (
+              <>
+                Found <span className="font-semibold text-stone-900">{resorts.length}</span> result{resorts.length !== 1 ? 's' : ''}
+                {searchParams.get('q') && (
+                  <> for "<span className="font-semibold text-stone-900">{searchParams.get('q')}</span>"</>
+                )}
+              </>
+            )}
+          </p>
+        </div>
+
+        {/* Results Grid */}
+        {loading ? (
+          <div className="flex items-center justify-center py-20">
+            <p className="font-montserrat text-sm text-stone-400">Loading results...</p>
+          </div>
+        ) : resorts.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="mb-6">
+              <Search size={64} className="mx-auto text-stone-300" />
+            </div>
+            <h2 className="font-cormorant text-3xl tracking-wide uppercase mb-4 text-stone-900">
+              No Results Found
+            </h2>
+            <p className="font-montserrat text-sm text-stone-600 mb-8 max-w-md mx-auto">
+              We couldn't find any resorts matching your search. Try adjusting your search terms or browse all our destinations.
+            </p>
+            <Link
+              to="/resorts"
+              className="inline-block bg-stone-900 text-white px-8 py-3 font-montserrat text-xs tracking-widest uppercase hover:bg-stone-800 transition-colors"
+            >
+              View All Resorts
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {resorts.map((resort) => (
+              <Link
+                key={resort.id}
+                to={`/resorts/${resort.slug}`}
+                className="group bg-white border border-stone-200 overflow-hidden hover:shadow-lg transition-all"
+              >
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img
+                    src={resort.image}
+                    alt={resort.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                ))}
-              </div>
-            </section>
-          )}
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <MapPin size={14} className="text-stone-400" />
+                    <p className="font-montserrat text-xs tracking-widest uppercase text-stone-400">
+                      {resort.location}
+                    </p>
+                  </div>
+                  <h3 className="font-cormorant text-2xl tracking-wide uppercase mb-3 text-stone-900 group-hover:text-stone-600 transition-colors">
+                    {resort.name}
+                  </h3>
+                  <p className="font-montserrat text-xs text-stone-600 leading-relaxed line-clamp-3 mb-4">
+                    {resort.description}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <span className="font-montserrat text-[10px] tracking-widest uppercase text-stone-400">
+                      {resort.category}
+                    </span>
+                    <span className="font-montserrat text-xs text-stone-900 group-hover:underline">
+                      View Details →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
 
-          {/* Articles Section */}
-          {filteredArticles.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between mb-12 border-b border-stone-100 pb-6">
-                <h2 className="font-cormorant text-3xl tracking-wide uppercase">Journal Stories ({filteredArticles.length})</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                {filteredArticles.map((article) => (
-                  <Link key={article.id} to={article.slug} className="group block">
-                    <div className="aspect-[16/10] overflow-hidden mb-6">
-                      <img 
-                        src={article.image} 
-                        alt={article.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                    </div>
-                    <p className="text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-3">{article.category}</p>
-                    <h3 className="font-cormorant text-2xl text-gray-900 mb-4 group-hover:text-stone-600 transition-colors uppercase tracking-wide leading-tight">
-                      {article.title}
-                    </h3>
-                    <div className="flex items-center gap-2 text-[10px] font-montserrat tracking-widest text-gray-900 border-b border-gray-900 w-fit pb-1">
-                      READ STORY <ArrowRight size={12} />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-      )}
-
-      {/* Discovery CTA */}
-      <section className="bg-stone-900 py-24 px-6 text-center">
-        <h2 className="font-cormorant text-4xl md:text-5xl font-light text-white mb-6">Still Seeking Inspiration?</h2>
-        <p className="text-sm font-montserrat text-stone-400 leading-relaxed max-w-md mx-auto mb-10">
-          Allow us to guide you toward your next extraordinary destination with our handpicked selections.
-        </p>
-        <Link 
-          to="/curated" 
-          className="inline-flex items-center gap-2 text-xs font-montserrat tracking-widest border border-white text-white px-10 py-4 hover:bg-white hover:text-gray-900 transition-all"
-        >
-          EXPLORE CURATED
-        </Link>
-      </section>
+        {/* Suggestions */}
+        {!loading && resorts.length > 0 && (
+          <div className="mt-16 bg-stone-100 p-8 rounded text-center">
+            <h2 className="font-cormorant text-2xl tracking-wide uppercase mb-4">
+              Didn't Find What You're Looking For?
+            </h2>
+            <p className="font-montserrat text-sm text-stone-600 mb-6 max-w-xl mx-auto">
+              Our team can help you find the perfect resort for your needs. Contact us for personalized recommendations.
+            </p>
+            <Link
+              to="/contact"
+              className="inline-block bg-stone-900 text-white px-8 py-3 font-montserrat text-xs tracking-widest uppercase hover:bg-stone-800 transition-colors"
+            >
+              Contact Us
+            </Link>
+          </div>
+        )}
+      </div>
     </div>
   );
-}
+};
+
+export default SearchResultsPage;

@@ -468,32 +468,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Booking CTA */}
-      <section className="relative z-20 bg-stone-900 py-20 px-6 text-center">
-        <p className="text-xs font-montserrat tracking-widest text-stone-400 mb-4 uppercase">
-          Reserve Your Stay
-        </p>
-        <h2 className="font-cormorant text-4xl md:text-5xl font-light text-white mb-5">
-          Begin Your {resort.name} Journey
-        </h2>
-        <p className="text-sm font-montserrat text-stone-400 leading-relaxed mb-8 max-w-md mx-auto">
-          Our dedicated reservations team is available to help craft your perfect escape.
-        </p>
-        <div className="flex items-center justify-center gap-4">
-          <a
-            href="#availability"
-            className="text-xs font-montserrat tracking-widest bg-white text-gray-900 px-8 py-3 hover:bg-stone-100 transition-all duration-200"
-          >
-            BOOK NOW
-          </a>
-          <Link
-            to="#"
-            className="text-xs font-montserrat tracking-widest border border-stone-600 text-stone-300 px-8 py-3 hover:border-white hover:text-white transition-all duration-200"
-          >
-            ENQUIRE
-          </Link>
-        </div>
-      </section>
     </div>
   )
 }

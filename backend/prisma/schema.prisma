@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -96,6 +96,7 @@ model Resort {
   checkOutTime        String          @default("11:00")
   currency            String          @default("USD")
   taxRate             Decimal         @default(0.00) @db.Decimal(5, 2)
+  totalRooms          Int             @default(0)
   isActive            Boolean         @default(true)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
@@ -358,7 +359,7 @@ model Article {
   title       String
   category    String
   description String    @db.Text
-  content     String    @db.Text
+  content     String    @db.LongText
   image       String
   authorId    String?
   readTime    String    @default("5 MIN READ")

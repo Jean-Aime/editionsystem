@@ -31,6 +31,16 @@ export const getAllResorts = async (req: Request, res: Response): Promise<void> 
       orderBy: { name: 'asc' },
     });
 
+    // Log first resort to verify totalRooms is included
+    if (resorts.length > 0) {
+      console.log('📊 Sample resort data:', {
+        id: resorts[0].id,
+        name: resorts[0].name,
+        totalRooms: resorts[0].totalRooms,
+        roomsCount: resorts[0].rooms?.length
+      });
+    }
+
     // Prevent caching to ensure fresh data
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.setHeader('Pragma', 'no-cache');
@@ -94,7 +104,7 @@ export const getResortBySlug = async (req: Request, res: Response): Promise<void
 
 export const createResort = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { totalRooms, ...resortData } = req.body; // Remove totalRooms field
+    const resortData = req.body;
 
     const resort = await prisma.resort.create({
       data: resortData,
@@ -112,7 +122,7 @@ export const createResort = async (req: Request, res: Response): Promise<void> =
 export const updateResort = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { totalRooms, ...updateData } = req.body; // Remove totalRooms field
+    const updateData = req.body;
 
     console.log('Updating resort:', id, 'with data:', updateData);
 

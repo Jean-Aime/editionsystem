@@ -10,6 +10,7 @@ import { articleService } from './article.api';
 import { calendarService } from './calendar.api';
 import { uploadService } from './upload.api';
 import { dashboardService } from './dashboard.api';
+import { experienceService } from './experience.api';
 import apiClient from '../../utils/apiClient';
 
 // Re-export all services
@@ -25,6 +26,7 @@ export {
   calendarService,
   uploadService,
   dashboardService,
+  experienceService,
 };
 
 // Health check
@@ -43,5 +45,6 @@ export default {
   calendar: calendarService,
   upload: uploadService,
   dashboard: dashboardService,
+  experiences: experienceService,
   healthCheck,
 };

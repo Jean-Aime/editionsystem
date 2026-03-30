@@ -78,19 +78,28 @@ export const updateRoom = async (req: Request, res: Response): Promise<void> => 
     const updateData = req.body;
 
     console.log('Updating room:', id, 'with data:', updateData);
+    console.log('Room number being updated to:', updateData.roomNumber);
 
     const room = await prisma.room.update({
       where: { id: String(id) },
       data: updateData,
     });
 
+    console.log('✅ Room updated successfully:', room.roomNumber);
+
     res.json({
       status: 'success',
       data: { room },
     });
-  } catch (error) {
-    console.error('Error updating room:', error);
-    throw new AppError('Failed to update room', 500);
+  } catch (error: any) {
+    console.error('❌ Error updating room:', error);
+    
+    // Check for unique constraint violation
+    if (error.code === 'P2002') {
+      throw new AppError('Room number already exists for this resort', 400);
+    }
+    
+    throw new AppError(error.message || 'Failed to update room', 500);
   }
 };
 

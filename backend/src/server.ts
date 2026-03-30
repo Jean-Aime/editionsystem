@@ -13,13 +13,12 @@ import bookingRoutes from './routes/bookingRoutes';
 import availabilityRoutes from './routes/availabilityRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import userRoutes from './routes/userRoutes';
-import articleRoutes from './routes/articleRoutes';
 import calendarRoutes from './routes/calendarRoutes';
 import dashboardRoutes from './routes/dashboardRoutes';
 import uploadRoutes from './routes/uploadRoutes';
 import roomRoutes from './routes/roomRoutes';
-import pricingRoutes from './routes/pricingRoutes';
-import resortPricingNewRoutes from './routes/resortPricingNew.routes';
+import resortPricingRoutes from './routes/resortPricingNew.routes';
+import experienceRoutes from './routes/experienceRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -85,16 +84,15 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/resorts', resortRoutes);
 app.use('/api/rooms', roomRoutes);
-app.use('/api/pricing', pricingRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/articles', articleRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/upload', uploadRoutes);
-app.use('/api/resort-pricing', resortPricingNewRoutes); // NEW: Direct resort pricing
+app.use('/api/resort-pricing', resortPricingRoutes);
+app.use('/api/experiences', experienceRoutes);
 
 // ============================================
 // ERROR HANDLING

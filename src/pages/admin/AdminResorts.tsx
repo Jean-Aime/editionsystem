@@ -12,6 +12,7 @@ interface Resort {
   category: string;
   image: string;
   isActive: boolean;
+  totalRooms: number;
   rooms: any[];
 }
 
@@ -149,7 +150,7 @@ const AdminResorts = () => {
                       <p className="text-[10px] font-montserrat tracking-widest text-stone-400 uppercase">{resort.category}</p>
                     </td>
                     <td className="px-4 md:px-6 py-3 md:py-4">
-                      <p className="text-xs font-montserrat text-gray-900">{resort.rooms?.length || 0}</p>
+                      <p className="text-xs font-montserrat text-gray-900">{resort.totalRooms || 0}</p>
                     </td>
                     <td className="px-4 md:px-6 py-3 md:py-4">
                       <span className={`text-[9px] font-montserrat font-bold uppercase px-2 py-1 rounded-full ${
