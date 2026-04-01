@@ -13,10 +13,10 @@ const router = express.Router();
 
 // Public routes
 router.get('/resort/:resortId', getDiningByResort);
+router.get('/', getAllDining); // Public - fetch all active dining options
 router.get('/:id', getDiningById);
 
 // Admin routes
-router.get('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'MANAGER'), getAllDining);
 router.post('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), createDining);
 router.put('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), updateDining);
 router.delete('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), deleteDining);

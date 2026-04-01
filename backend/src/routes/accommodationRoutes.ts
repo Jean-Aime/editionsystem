@@ -13,10 +13,10 @@ const router = express.Router();
 
 // Public routes
 router.get('/resort/:resortId', getAccommodationsByResort);
+router.get('/', getAllAccommodations); // Public - fetch all active accommodations
 router.get('/:id', getAccommodationById);
 
 // Admin routes
-router.get('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN', 'MANAGER'), getAllAccommodations);
 router.post('/', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), createAccommodation);
 router.put('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), updateAccommodation);
 router.delete('/:id', authenticate, authorize('SUPER_ADMIN', 'ADMIN'), deleteAccommodation);
