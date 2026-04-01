@@ -388,7 +388,7 @@ model Article {
   title       String
   category    String
   description String    @db.Text
-  content     String    @db.LongText
+  content     String    @db.Text
   image       String
   authorId    String?
   readTime    String    @default("5 MIN READ")
