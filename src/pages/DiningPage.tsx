@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
@@ -7,6 +7,25 @@ const DiningPage = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-in');
+        }
+      });
+    }, observerOptions);
+
+    const animatedElements = document.querySelectorAll('.animate-on-scroll');
+    animatedElements.forEach(el => observer.observe(el));
+
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -38,7 +57,7 @@ const DiningPage = () => {
       </section>
 
       {/* Chef's Garden Introduction */}
-      <section className="max-w-5xl mx-auto px-6 lg:px-8 py-20 lg:py-24 text-center">
+      <section className="max-w-5xl mx-auto px-6 lg:px-8 py-20 lg:py-24 text-center animate-on-scroll">
         <h2 className="font-montserrat text-xs tracking-[0.3em] text-stone-900 uppercase mb-6">
           A Bountiful Chef's Garden
         </h2>
@@ -50,7 +69,7 @@ const DiningPage = () => {
       </section>
 
       {/* The Nest Section */}
-      <section className="bg-stone-50 py-16 lg:py-20">
+      <section className="bg-stone-50 py-12 lg:py-16 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
             <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
@@ -77,7 +96,7 @@ const DiningPage = () => {
       </section>
 
       {/* Wine Bar Section */}
-      <section className="bg-white py-12 lg:py-16">
+      <section className="bg-white py-12 lg:py-16 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
             <div className="lg:col-span-8 aspect-[16/10] lg:aspect-auto overflow-hidden order-2 lg:order-1">
@@ -109,7 +128,7 @@ const DiningPage = () => {
       </section>
 
       {/* Fuel for Explorers Section */}
-      <section className="bg-white py-12 lg:py-16">
+      <section className="bg-white py-12 lg:py-16 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           {/* Two Images Side by Side */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
@@ -148,7 +167,7 @@ const DiningPage = () => {
       </section>
 
       {/* Private Dining Section */}
-      <section className="bg-stone-50 py-16 lg:py-20">
+      <section className="bg-stone-50 py-16 lg:py-20 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
             <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
@@ -177,7 +196,7 @@ const DiningPage = () => {
       </section>
 
       {/* Jack Hanna Cottage Section */}
-      <section className="bg-white py-12 lg:py-16">
+      <section className="bg-white py-12 lg:py-16 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
             <div className="lg:col-span-8 aspect-[16/10] lg:aspect-auto overflow-hidden order-2 lg:order-1">
@@ -215,7 +234,7 @@ const DiningPage = () => {
       </section>
 
       {/* Fireside Lounge Section */}
-      <section className="bg-stone-50 py-12 lg:py-16">
+      <section className="bg-stone-50 py-12 lg:py-16 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
             <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
@@ -244,7 +263,7 @@ const DiningPage = () => {
       </section>
 
       {/* Chef's Garden Section */}
-      <section className="bg-stone-50 py-12 lg:py-16">
+      <section className="bg-stone-50 py-12 lg:py-16 animate-on-scroll">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div className="grid grid-cols-2 gap-4">
@@ -290,7 +309,7 @@ const DiningPage = () => {
       </section>
 
       {/* Dietary Requirements Section */}
-      <section className="max-w-4xl mx-auto px-6 lg:px-8 py-12 lg:py-16 text-center">
+      <section className="max-w-4xl mx-auto px-6 lg:px-8 py-12 lg:py-16 text-center animate-on-scroll">
         <p className="font-montserrat text-xs tracking-[0.25em] text-stone-400 uppercase mb-6">
           Personalized Service
         </p>

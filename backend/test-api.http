@@ -1,0 +1,128 @@
+### API Testing for Dining and Accommodation CRUD Operations
+### Base URL
+@baseUrl = http://localhost:5001
+@token = YOUR_AUTH_TOKEN_HERE
+
+### Health Check
+GET {{baseUrl}}/api/health
+
+### ============================================
+### DINING ENDPOINTS
+### ============================================
+
+### Get all dining options (Public - by resort)
+GET {{baseUrl}}/api/dining/resort/RESORT_ID_HERE
+
+### Get all dining options (Admin - all resorts)
+GET {{baseUrl}}/api/dining
+Authorization: Bearer {{token}}
+
+### Get single dining option
+GET {{baseUrl}}/api/dining/DINING_ID_HERE
+Authorization: Bearer {{token}}
+
+### Create new dining option
+POST {{baseUrl}}/api/dining
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "resortId": "RESORT_ID_HERE",
+  "name": "The Nest Restaurant",
+  "type": "Fine Dining",
+  "description": "Experience exceptional cuisine crafted from the finest local ingredients, served in stunning settings that celebrate the beauty of our surroundings.",
+  "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80",
+  "cuisine": "Contemporary African",
+  "openingHours": "Breakfast: 7:00 AM - 10:30 AM\nLunch: 12:00 PM - 3:00 PM\nDinner: 6:30 PM - 10:00 PM",
+  "isActive": true
+}
+
+### Update dining option
+PUT {{baseUrl}}/api/dining/DINING_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "The Nest Restaurant - Updated",
+  "type": "Fine Dining",
+  "description": "Updated description here",
+  "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80",
+  "cuisine": "Contemporary African & International",
+  "openingHours": "Breakfast: 7:00 AM - 10:30 AM\nLunch: 12:00 PM - 3:00 PM\nDinner: 6:30 PM - 10:00 PM",
+  "isActive": true
+}
+
+### Delete dining option
+DELETE {{baseUrl}}/api/dining/DINING_ID_HERE
+Authorization: Bearer {{token}}
+
+### ============================================
+### ACCOMMODATION ENDPOINTS
+### ============================================
+
+### Get all accommodations (Public - by resort)
+GET {{baseUrl}}/api/accommodations/resort/RESORT_ID_HERE
+
+### Get all accommodations (Admin - all resorts)
+GET {{baseUrl}}/api/accommodations
+Authorization: Bearer {{token}}
+
+### Get single accommodation
+GET {{baseUrl}}/api/accommodations/ACCOMMODATION_ID_HERE
+Authorization: Bearer {{token}}
+
+### Create new accommodation
+POST {{baseUrl}}/api/accommodations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "resortId": "RESORT_ID_HERE",
+  "name": "Luxury Suite",
+  "type": "Suite",
+  "category": "Premium",
+  "description": "Spacious luxury suite with stunning views, private balcony, and premium amenities. Perfect for couples seeking an unforgettable experience.",
+  "image": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1600&q=80",
+  "gallery": "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=80,https://images.unsplash.com/photo-1591088398332-8a7791972843?w=800&q=80",
+  "size": "65 sqm",
+  "maxOccupancy": 2,
+  "bedConfiguration": "1 King Bed",
+  "amenities": "WiFi, Air Conditioning, Mini Bar, Safe, Smart TV, Coffee Machine",
+  "features": "Private Balcony, Ocean View, Rain Shower, Bathtub",
+  "viewType": "Ocean View",
+  "sortOrder": 1,
+  "isActive": true
+}
+
+### Update accommodation
+PUT {{baseUrl}}/api/accommodations/ACCOMMODATION_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Luxury Suite - Updated",
+  "type": "Suite",
+  "category": "Premium",
+  "description": "Updated description with new features and amenities",
+  "image": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1600&q=80",
+  "gallery": "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=80",
+  "size": "70 sqm",
+  "maxOccupancy": 3,
+  "bedConfiguration": "1 King Bed + 1 Sofa Bed",
+  "amenities": "WiFi, Air Conditioning, Mini Bar, Safe, Smart TV, Coffee Machine, Nespresso Machine",
+  "features": "Private Balcony, Ocean View, Rain Shower, Bathtub, Fireplace",
+  "viewType": "Panoramic Ocean View",
+  "sortOrder": 1,
+  "isActive": true
+}
+
+### Delete accommodation
+DELETE {{baseUrl}}/api/accommodations/ACCOMMODATION_ID_HERE
+Authorization: Bearer {{token}}
+
+### ============================================
+### RESORTS ENDPOINT (for getting resort IDs)
+### ============================================
+
+### Get all resorts
+GET {{baseUrl}}/api/resorts

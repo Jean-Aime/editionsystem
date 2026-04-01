@@ -107,6 +107,8 @@ model Resort {
   reviews             Review[]
   rooms               Room[]
   staff               StaffProfile[]
+  accommodations      Accommodation[]
+  diningPageContent   DiningPageContent[]
 
   @@index([slug])
   @@index([country])
@@ -307,6 +309,7 @@ model Dining {
   updatedAt    DateTime @updatedAt
   resort       Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
 
+  @@unique([resortId, name])
   @@index([resortId])
   @@map("dining")
 }
@@ -327,6 +330,32 @@ model Experience {
 
   @@index([resortId])
   @@map("experiences")
+}
+
+model Accommodation {
+  id               String   @id @default(uuid())
+  resortId         String
+  name             String
+  type             String
+  category         String
+  description      String   @db.Text
+  image            String
+  gallery          String?  @db.Text
+  size             String?
+  maxOccupancy     Int?
+  bedConfiguration String?
+  amenities        String?  @db.Text
+  features         String?  @db.Text
+  viewType         String?
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  resort           Resort   @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId])
+  @@index([type])
+  @@map("accommodations")
 }
 
 model Review {
@@ -526,4 +555,27 @@ enum TaskPriority {
   MEDIUM
   HIGH
   URGENT
+}
+
+model DiningPageContent {
+  id          String   @id @default(uuid())
+  resortId    String?
+  sectionType String   // hero, intro, feature, gallery, etc.
+  title       String?  @db.Text
+  subtitle    String?  @db.Text
+  description String?  @db.Text
+  image       String?  @db.Text
+  gallery     String?  @db.Text // JSON array of image URLs
+  tags        String?  @db.Text // comma-separated tags
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  metadata    String?  @db.Text // JSON for additional data
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  resort      Resort?  @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId])
+  @@index([sectionType])
+  @@index([sortOrder])
+  @@map("dining_page_content")
 }

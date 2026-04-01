@@ -303,10 +303,10 @@ export default function HomePage() {
                 </div>
                 <div className="flex justify-center">
                   <Link 
-                    to="#accommodations"
+                    to="/accommodation"
                     className="inline-block text-xs font-montserrat tracking-widest text-gray-900 uppercase border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all duration-300"
                   >
-                    EXPLORE
+                    EXPLORE ACCOMMODATION
                   </Link>
                 </div>
               </div>
@@ -365,10 +365,10 @@ export default function HomePage() {
                   Feel connected to the natural turn of life in Rwanda, with cuisine crafted and inspired by local seasonal produce. Meet with and feel inspired by the uncertainty of not knowing what your next meal will be but knowing that you will love it.
                 </p>
                 <Link 
-                  to="#dining"
+                  to="/dining"
                   className="inline-block text-xs font-montserrat tracking-widest text-gray-900 uppercase border border-gray-900 px-6 py-2.5 hover:bg-gray-900 hover:text-white transition-all duration-300"
                 >
-                  EXPLORE
+                  EXPLORE DINING
                 </Link>
               </div>
             </div>

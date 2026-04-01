@@ -8,6 +8,7 @@ import HomePage from './pages/HomePage'
 import ResortsPage from './pages/ResortsPage'
 import ExperiencesPage from './pages/ExperiencesPage'
 import DiningPage from './pages/DiningPage'
+import AccommodationPage from './pages/AccommodationPage'
 import ResortDetailPage from './pages/ResortDetailPage'
 import RoomDetailPage from './pages/RoomDetailPage'
 import ContactPage from './pages/ContactPage'
@@ -36,6 +37,12 @@ import AdminUsers from './pages/admin/AdminUsers'
 import AdminPayments from './pages/admin/AdminPayments'
 import AdminCalendar from './pages/admin/AdminCalendar'
 import AdminResortPricing from './pages/admin/AdminResortPricing'
+import AdminDining from './pages/admin/AdminDining'
+import AdminDiningForm from './pages/admin/AdminDiningForm'
+import AdminAccommodations from './pages/admin/AdminAccommodations'
+import AdminAccommodationForm from './pages/admin/AdminAccommodationForm'
+import AdminDiningPageContent from './pages/admin/AdminDiningPageContent'
+import AdminDiningPageContentForm from './pages/admin/AdminDiningPageContentForm'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -46,12 +53,24 @@ function ScrollToTop() {
 }
 
 const HERO_ROUTES = [
-  '/', 
-  '/resorts', 
-  '/experiences', 
+  '/',
+  '/resorts',
+  '/experiences',
   '/dining',
-  '/contact', 
-  '/faqs'
+  '/accommodation',
+  '/contact',
+  '/curated',
+  '/our-story',
+  '/journal',
+  '/offers',
+  '/sustainability',
+  '/private-homes',
+  '/weddings',
+  '/loyalty',
+  '/careers',
+  '/press',
+  '/faqs',
+  '/gift-cards'
 ]
 
 function PageWrapper({ children }: { children: React.ReactNode }) {
@@ -95,6 +114,7 @@ function AppRoutes() {
             <Route path="/search" element={<SearchResultsPage />} />
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/dining" element={<DiningPage />} />
+            <Route path="/accommodation" element={<AccommodationPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faqs" element={<FAQsPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
@@ -118,6 +138,15 @@ function AppRoutes() {
             <Route path="/admin/calendar" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminCalendar /></ProtectedRoute>} />
             <Route path="/admin/resort-pricing" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminResortPricing /></ProtectedRoute>} />
             <Route path="/admin/experiences" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminExperiences /></ProtectedRoute>} />
+            <Route path="/admin/dining" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminDining /></ProtectedRoute>} />
+            <Route path="/admin/dining/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningForm /></ProtectedRoute>} />
+            <Route path="/admin/dining/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningForm /></ProtectedRoute>} />
+            <Route path="/admin/accommodations" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminAccommodations /></ProtectedRoute>} />
+            <Route path="/admin/accommodations/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminAccommodationForm /></ProtectedRoute>} />
+            <Route path="/admin/accommodations/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminAccommodationForm /></ProtectedRoute>} />
+            <Route path="/admin/dining-page-content" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminDiningPageContent /></ProtectedRoute>} />
+            <Route path="/admin/dining-page-content/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningPageContentForm /></ProtectedRoute>} />
+            <Route path="/admin/dining-page-content/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningPageContentForm /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminSettings /></ProtectedRoute>} />
           </Routes>
         </PageWrapper>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connection Test - Edition System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .test-section {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #cbd5e0;
+        }
+        
+        .test-section.loading {
+            border-left-color: #4299e1;
+        }
+        
+        .test-section.success {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+        
+        .test-section.error {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+        
+        .test-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-result {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+        }
+        
+        .spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .config-section {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .config-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+        
+        .config-item {
+            margin: 5px 0;
+            color: #4a5568;
+        }
+        
+        .config-value {
+            color: #2b6cb0;
+            word-break: break-all;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5a67d8;
+        }
+        
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 8px;
+        }
+        
+        .summary-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Backend Connection Test</h1>
+        <p class="subtitle">Testing connection between Namecheap frontend and Render backend</p>
+        
+        <div class="config-section">
+            <div class="config-title">Configuration</div>
+            <div class="config-item">Frontend: <span class="config-value" id="frontend-url">Loading...</span></div>
+            <div class="config-item">Backend: <span class="config-value" id="backend-url">Loading...</span></div>
+            <div class="config-item">Environment: <span class="config-value" id="environment">Production</span></div>
+        </div>
+        
+        <div id="tests-container"></div>
+        
+        <button id="retest-btn" onclick="runAllTests()" disabled>Run Tests Again</button>
+        
+        <div id="summary" class="summary" style="display: none;">
+            <div class="summary-title">Test Summary</div>
+            <div class="summary-item">
+                <span>Total Tests:</span>
+                <span id="total-tests">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Passed:</span>
+                <span id="passed-tests" style="color: #48bb78;">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Failed:</span>
+                <span id="failed-tests" style="color: #f56565;">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Status:</span>
+                <span id="overall-status">Running...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - UPDATE THIS WITH YOUR ACTUAL BACKEND URL
+        const BACKEND_URL = 'https://editionsystem-backend.onrender.com';
+        const FRONTEND_URL = window.location.origin;
+        
+        // Update config display
+        document.getElementById('frontend-url').textContent = FRONTEND_URL;
+        document.getElementById('backend-url').textContent = BACKEND_URL;
+        
+        const tests = [
+            {
+                name: 'Health Check',
+                description: 'Testing backend health endpoint',
+                test: async () => {
+                    const response = await fetch(`${BACKEND_URL}/api/health`);
+                    const data = await response.json();
+                    if (response.ok && data.status === 'success') {
+                        return { success: true, message: `✅ Backend is running: ${data.message}` };
+                    }
+                    throw new Error('Health check failed');
+                }
+            },
+            {
+                name: 'CORS Configuration',
+                description: 'Testing CORS headers',
+                test: async () => {
+                    const response = await fetch(`${BACKEND_URL}/api/health`, {
+                        method: 'GET',
+                        headers: {
+                            'Origin': FRONTEND_URL
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        return { success: true, message: '✅ CORS is properly configured' };
+                    }
+                    throw new Error('CORS check failed');
+                }
+            },
+            {
+                name: 'Resorts API',
+                description: 'Testing public resorts endpoint',
+                test: async () => {
+                    const response = await fetch(`${BACKEND_URL}/api/resorts`);
+                    const data = await response.json();
+                    
+                    if (response.ok && Array.isArray(data)) {
+                        return { success: true, message: `✅ Found ${data.length} resorts` };
+                    }
+                    throw new Error('Resorts API failed');
+                }
+            },
+            {
+                name: 'Dining API',
+                description: 'Testing dining endpoint',
+                test: async () => {
+                    const response = await fetch(`${BACKEND_URL}/api/dining`);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        return { success: true, message: `✅ Dining API accessible` };
+                    }
+                    throw new Error('Dining API failed');
+                }
+            },
+            {
+                name: 'Authentication Endpoint',
+                description: 'Testing auth endpoint availability',
+                test: async () => {
+                    const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: 'test@test.com',
+                            password: 'test'
+                        })
+                    });
+                    
+                    // We expect 401 or 400, not 404 - this means endpoint exists
+                    if (response.status === 401 || response.status === 400) {
+                        return { success: true, message: '✅ Auth endpoint is accessible' };
+                    }
+                    throw new Error('Auth endpoint not found');
+                }
+            },
+            {
+                name: 'Response Time',
+                description: 'Testing backend response time',
+                test: async () => {
+                    const start = Date.now();
+                    const response = await fetch(`${BACKEND_URL}/api/health`);
+                    const end = Date.now();
+                    const duration = end - start;
+                    
+                    if (response.ok) {
+                        if (duration < 1000) {
+                            return { success: true, message: `✅ Fast response: ${duration}ms` };
+                        } else if (duration < 3000) {
+                            return { success: true, message: `⚠️ Acceptable response: ${duration}ms` };
+                        } else {
+                            return { success: true, message: `⚠️ Slow response: ${duration}ms (backend may be waking up)` };
+                        }
+                    }
+                    throw new Error('Response time test failed');
+                }
+            }
+        ];
+        
+        let passedTests = 0;
+        let failedTests = 0;
+        
+        function createTestElement(test) {
+            const div = document.createElement('div');
+            div.className = 'test-section loading';
+            div.id = `test-${test.name.replace(/\s+/g, '-').toLowerCase()}`;
+            div.innerHTML = `
+                <div class="test-title">
+                    <div class="spinner status-icon"></div>
+                    ${test.name}
+                </div>
+                <div class="test-result">${test.description}...</div>
+            `;
+            return div;
+        }
+        
+        function updateTestElement(testId, success, message) {
+            const element = document.getElementById(testId);
+            element.className = `test-section ${success ? 'success' : 'error'}`;
+            element.innerHTML = `
+                <div class="test-title">
+                    <span class="status-icon">${success ? '✅' : '❌'}</span>
+                    ${testId.replace('test-', '').replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                </div>
+                <div class="test-result">${message}</div>
+            `;
+        }
+        
+        async function runTest(test) {
+            const testId = `test-${test.name.replace(/\s+/g, '-').toLowerCase()}`;
+            
+            try {
+                const result = await test.test();
+                updateTestElement(testId, true, result.message);
+                passedTests++;
+                return true;
+            } catch (error) {
+                updateTestElement(testId, false, `❌ ${error.message}`);
+                failedTests++;
+                return false;
+            }
+        }
+        
+        async function runAllTests() {
+            const container = document.getElementById('tests-container');
+            const retestBtn = document.getElementById('retest-btn');
+            const summaryDiv = document.getElementById('summary');
+            
+            // Reset
+            container.innerHTML = '';
+            passedTests = 0;
+            failedTests = 0;
+            retestBtn.disabled = true;
+            summaryDiv.style.display = 'none';
+            
+            // Create test elements
+            tests.forEach(test => {
+                container.appendChild(createTestElement(test));
+            });
+            
+            // Run tests sequentially
+            for (const test of tests) {
+                await runTest(test);
+                await new Promise(resolve => setTimeout(resolve, 500)); // Small delay between tests
+            }
+            
+            // Show summary
+            document.getElementById('total-tests').textContent = tests.length;
+            document.getElementById('passed-tests').textContent = passedTests;
+            document.getElementById('failed-tests').textContent = failedTests;
+            
+            const overallStatus = document.getElementById('overall-status');
+            if (failedTests === 0) {
+                overallStatus.textContent = '✅ All tests passed!';
+                overallStatus.style.color = '#48bb78';
+            } else if (passedTests > failedTests) {
+                overallStatus.textContent = '⚠️ Some tests failed';
+                overallStatus.style.color = '#ed8936';
+            } else {
+                overallStatus.textContent = '❌ Connection issues detected';
+                overallStatus.style.color = '#f56565';
+            }
+            
+            summaryDiv.style.display = 'block';
+            retestBtn.disabled = false;
+        }
+        
+        // Run tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 500);
+        });
+    </script>
+</body>
+</html>

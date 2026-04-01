@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 const navLinks = [
   { label: 'RESORTS', path: '/resorts' },
   { label: 'EXPERIENCES', path: '/experiences' },
+  { label: 'DINING', path: '/dining' },
+  { label: 'ACCOMMODATION', path: '/accommodation' },
   { label: 'OFFERS', path: '/offers' },
   { label: 'JOURNAL', path: '/journal' },
   { label: 'OUR STORY', path: '/our-story' },

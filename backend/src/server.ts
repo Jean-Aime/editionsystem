@@ -19,6 +19,9 @@ import uploadRoutes from './routes/uploadRoutes';
 import roomRoutes from './routes/roomRoutes';
 import resortPricingRoutes from './routes/resortPricingNew.routes';
 import experienceRoutes from './routes/experienceRoutes';
+import diningRoutes from './routes/diningRoutes';
+import accommodationRoutes from './routes/accommodationRoutes';
+import diningPageContentRoutes from './routes/diningPageContentRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -93,6 +96,9 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/resort-pricing', resortPricingRoutes);
 app.use('/api/experiences', experienceRoutes);
+app.use('/api/dining', diningRoutes);
+app.use('/api/accommodations', accommodationRoutes);
+app.use('/api/dining-page-content', diningPageContentRoutes);
 
 // ============================================
 // ERROR HANDLING

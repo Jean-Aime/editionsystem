@@ -9,6 +9,7 @@ const footerColumns = [
       { label: 'All Resorts', path: '/resorts' },
       { label: 'Experiences', path: '/experiences' },
       { label: 'Dining', path: '/dining' },
+      { label: 'Accommodation', path: '/accommodation' },
       { label: 'Search', path: '/search' },
     ],
   },
