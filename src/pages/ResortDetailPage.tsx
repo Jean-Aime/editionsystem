@@ -89,6 +89,11 @@ export default function ResortDetailPage() {
           <h1 className="font-serif text-5xl md:text-7xl font-light text-white leading-none mb-4">
             {resort.name}
           </h1>
+          {resort.heroTagline && (
+            <h2 className="font-serif text-2xl md:text-3xl font-light text-white/90 uppercase tracking-wider mb-4">
+              {resort.heroTagline}
+            </h2>
+          )}
           <div className="flex items-center gap-2 text-white/80 mb-8">
             <MapPin size={14} />
             <span className="text-sm tracking-wide">
@@ -120,50 +125,39 @@ export default function ResortDetailPage() {
       {/* Introduction Section - Centered with Heading */}
       <section className="animate-on-scroll max-w-4xl mx-auto px-6 py-16 md:py-20 text-center">
         <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-light text-gray-900 uppercase tracking-[0.15em] mb-8 leading-tight">
-          {resort.category === 'Beach Resort' ? 'WHERE OCEAN MEETS LUXURY' : 
-           resort.category === 'Mountain Resort' ? 'THE CALL OF THE WILD' : 
-           'A SANCTUARY OF ELEGANCE'}
+          {resort.heroTagline || 'A SANCTUARY OF ELEGANCE'}
         </h2>
         <p className="text-sm md:text-base text-gray-600 leading-relaxed max-w-3xl mx-auto">
-          {resort.category === 'Mountain Resort' 
-            ? `Surrounded by sweeping eucalyptus trees, MPHO EDITION awakens a wild spirit of adventure. A place that encourages you to gaze into the mirror through awe-opening encounters with majestic mountain gorillas, our exceptional one-off resort on the edge of Volcanoes National Park reveals the captivating secrets of Rwanda.`
-            : resort.category === 'Beach Resort'
-            ? `Set across one of the largest private islands in the Maldives, this is a destination of incomparable beauty. Surrounded by pristine turquoise waters, ${resort.name} awakens a spirit of adventure and tranquility, revealing the captivating secrets of paradise.`
-            : `Surrounded by breathtaking natural beauty, ${resort.name} awakens a spirit of adventure and tranquility. A place that encourages you to connect with nature through extraordinary experiences, our exceptional resort reveals the captivating secrets of ${resort.location}.`}
+          {resort.heroDescription || `Surrounded by breathtaking natural beauty, ${resort.name} awakens a spirit of adventure and tranquility. A place that encourages you to connect with nature through extraordinary experiences, our exceptional resort reveals the captivating secrets of ${resort.location}.`}
         </p>
       </section>
 
       {/* Three-Column Feature Cards */}
       <section className="animate-on-scroll max-w-7xl mx-auto px-6 md:px-12 pb-16 md:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-          {(experiences && experiences.length >= 3 ? experiences.slice(0, 3) : [
-            {
+          {[
+            resort.experienceCard1Title && {
               id: 1,
-              name: resort.category === 'Mountain Resort' ? 'JOYFUL GORILLA TREKS' : resort.category === 'Beach Resort' ? 'PRISTINE BEACHES' : 'LUXURY EXPERIENCES',
-              description: resort.category === 'Mountain Resort' 
-                ? 'Our team and guests agree: gorilla trekking in Rwanda is a once-in-a-lifetime experience, guaranteed to enrich your soul and connect you to nature. Discover what to expect from your trek, with fascinating insights from an expert guide.'
-                : resort.category === 'Beach Resort'
-                ? 'Discover the natural beauty and unique experiences that make this destination truly unforgettable. From pristine beaches to crystal-clear waters.'
-                : `Discover the natural beauty and unique experiences that make ${resort.name} an unforgettable destination.`,
-              image: gallery[0] || resort.image
+              name: resort.experienceCard1Title,
+              description: resort.experienceCard1Description || '',
+              image: resort.experienceCard1Image || gallery[0] || resort.image,
+              cta: resort.experienceCard1Cta || 'EXPLORE'
             },
-            {
+            resort.experienceCard2Title && {
               id: 2,
-              name: resort.category === 'Mountain Resort' ? 'GEM-BRIGHT BIRDLIFE' : 'CULINARY EXCELLENCE',
-              description: resort.category === 'Mountain Resort'
-                ? 'Rwanda is home to Africa\'s best montane birdwatching, with many native birds unique to the country. Assisted by our passionate and knowledgeable guides, seek out shimmering species such as the great blue turaco.'
-                : 'Savor world-class cuisine crafted from the finest local ingredients, paired with breathtaking views and exceptional service.',
-              image: gallery[1] || resort.image
+              name: resort.experienceCard2Title,
+              description: resort.experienceCard2Description || '',
+              image: resort.experienceCard2Image || gallery[1] || resort.image,
+              cta: resort.experienceCard2Cta || 'DISCOVER'
             },
-            {
+            resort.experienceCard3Title && {
               id: 3,
-              name: resort.category === 'Mountain Resort' ? 'MPHO EDITION X LEMLEM' : 'WELLNESS & RELAXATION',
-              description: resort.category === 'Mountain Resort'
-                ? 'From soaking up mountain views to relaxing after a spa treatment, a bespoke MPHO EDITION x lemlem scarf is the perfect resort accessory. A celebration of African craftsmanship and inspired by the Rwandan rainforest, each sports a hand-embroidered gorilla motif and supports local makers.'
-                : 'Rejuvenate your body and mind with our signature spa treatments and wellness programs designed for ultimate relaxation.',
-              image: gallery[2] || resort.image
+              name: resort.experienceCard3Title,
+              description: resort.experienceCard3Description || '',
+              image: resort.experienceCard3Image || gallery[2] || resort.image,
+              cta: resort.experienceCard3Cta || 'LEARN MORE'
             }
-          ]).map((exp: any, i: number) => (
+          ].filter(Boolean).map((exp: any, i: number) => (
             <div key={exp.id || i} className="group">
               <div className="aspect-[4/3] overflow-hidden mb-6">
                 <img 
@@ -180,10 +174,10 @@ export default function ResortDetailPage() {
                   {exp.description}
                 </p>
                 <Link 
-                  to={`#${exp.id}`}
+                  to={`/resorts/${resort.slug}/experiences`}
                   className="inline-block text-[10px] tracking-[0.25em] text-gray-900 uppercase border-b border-gray-900 pb-1 hover:opacity-60 transition-opacity"
                 >
-                  {i % 3 === 0 ? 'EXPLORE' : i % 3 === 1 ? 'DISCOVER' : 'LEARN MORE'}
+                  {exp.cta}
                 </Link>
               </div>
             </div>
@@ -191,50 +185,54 @@ export default function ResortDetailPage() {
         </div>
       </section>
 
-      {/* Two-Column Layout - Small Portrait Left, Large Portrait Right */}
-      <section className="animate-on-scroll max-w-5xl mx-auto px-6 md:px-12 py-16 md:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-start">
-          {/* Left Column: Small Portrait Image + Text Below */}
-          <div className="flex flex-col">
-            <div className="w-full aspect-[3/4] overflow-hidden mb-6">
-              <img 
-                src={gallery[3] || gallery[0] || resort.image} 
-                alt={resort.name} 
-                className="w-full h-full object-cover"
-              />
+      {/* Feature Section 1 - Admin Managed */}
+      {resort.featureSection1Heading && (
+        <section className="animate-on-scroll max-w-5xl mx-auto px-6 md:px-12 py-16 md:py-24">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-start">
+            {/* Left Column: Small Portrait Image + Text Below */}
+            <div className="flex flex-col">
+              <div className="w-full aspect-[3/4] overflow-hidden mb-6">
+                <img 
+                  src={resort.featureSection1Image || gallery[3] || gallery[0] || resort.image} 
+                  alt={resort.name} 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="space-y-4">
+                <h3 className="font-serif text-xs md:text-sm font-normal text-gray-900 uppercase tracking-[0.15em] leading-tight">
+                  {resort.featureSection1Heading}
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  {resort.featureSection1Text}
+                </p>
+                <Link 
+                  to={`/resorts/${resort.slug}/experiences`}
+                  className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-5 py-2 hover:bg-gray-900 hover:text-white transition-all duration-300 mt-2"
+                >
+                  {resort.featureSection1Cta || 'DISCOVER'}
+                </Link>
+              </div>
             </div>
-            <div className="space-y-4">
-              <h3 className="font-serif text-xs md:text-sm font-normal text-gray-900 uppercase tracking-[0.15em] leading-tight">
-                AN EXCLUSIVE FRONT-ROW SEAT TO THE MOUNTAIN GORILLA SANCTUARY
-              </h3>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                Cushioned in the foothills of the breathtaking Volcanoes National Park, MPHO EDITION makes the magical possible as you enjoy a once-in-a-lifetime, personal encounter with the rare and majestic mountain gorillas roaming free in its own natural habitat.
-              </p>
-              <Link 
-                to="#experiences"
-                className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-5 py-2 hover:bg-gray-900 hover:text-white transition-all duration-300 mt-2"
-              >
-                DISCOVER
-              </Link>
-            </div>
-          </div>
 
-          {/* Right Column: "FEEL THE THRILL" + Large Portrait Image */}
-          <div className="flex flex-col">
-            <h3 className="font-serif text-xs md:text-sm font-normal text-gray-900 uppercase tracking-[0.15em] leading-tight mb-6">
-              FEEL THE THRILL
-            </h3>
-            <div className="w-full overflow-hidden">
-              <img 
-                src={gallery[4] || gallery[1] || resort.image} 
-                alt={resort.name} 
-                className="w-full h-auto object-cover"
-                style={{ aspectRatio: '2/3' }}
-              />
-            </div>
+            {/* Right Column: Feature Section 2 + Large Portrait Image */}
+            {resort.featureSection2Heading && (
+              <div className="flex flex-col">
+                <h3 className="font-serif text-xs md:text-sm font-normal text-gray-900 uppercase tracking-[0.15em] leading-tight mb-6">
+                  {resort.featureSection2Heading}
+                </h3>
+                <div className="w-full overflow-hidden">
+                  <img 
+                    src={resort.featureSection2Image || gallery[4] || gallery[1] || resort.image} 
+                    alt={resort.name} 
+                    className="w-full h-auto object-cover"
+                    style={{ aspectRatio: '2/3' }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Awe-Inspiring Destination Section */}
       <section className="animate-on-scroll bg-stone-50 py-16 md:py-20">
@@ -254,12 +252,6 @@ export default function ResortDetailPage() {
                   leaning on the fire – every plant and tree is chosen to encourage flourishing conservation. Nature is not just your backdrop, constantly growing – your hideaway and your palette.
                 </p>
               </div>
-              <Link 
-                to="#destination"
-                className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-6 py-2.5 hover:bg-gray-900 hover:text-white transition-all duration-300 mt-4"
-              >
-                DISCOVER
-              </Link>
             </div>
 
             {/* Right Column: Large Landscape Image */}
@@ -300,10 +292,10 @@ export default function ResortDetailPage() {
                 </div>
                 <div className="flex justify-center">
                   <Link 
-                    to="#accommodations"
+                    to={`/resorts/${resort.slug}/accommodation`}
                     className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all duration-300"
                   >
-                    EXPLORE
+                    EXPLORE ACCOMMODATION
                   </Link>
                 </div>
               </div>
@@ -362,10 +354,10 @@ export default function ResortDetailPage() {
                   Feel connected to the natural turn of life in Rwanda, with cuisine crafted and inspired by local seasonal produce. Meet with and feel inspired by the uncertainty of not knowing what your next meal will be but knowing that you will love it.
                 </p>
                 <Link 
-                  to="#dining"
+                  to={`/resorts/${resort.slug}/dining`}
                   className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-6 py-2.5 hover:bg-gray-900 hover:text-white transition-all duration-300"
                 >
-                  EXPLORE
+                  EXPLORE DINING
                 </Link>
               </div>
             </div>
@@ -397,16 +389,17 @@ export default function ResortDetailPage() {
               </p>
               <div className="flex justify-center">
                 <Link 
-                  to="#wellness"
+                  to={`/resorts/${resort.slug}/experiences`}
                   className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all duration-300"
                 >
-                  EXPLORE
+                  EXPLORE EXPERIENCES
                 </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
+
 
       {/* Full-Width Landscape Image with Parallax Effect */}
       <section 
@@ -418,52 +411,6 @@ export default function ResortDetailPage() {
         <div className="absolute inset-0 bg-black/10"></div>
       </section>
 
-      {/* Related resorts */}
-      {related.length > 0 && (
-        <section className="max-w-7xl mx-auto px-6 pb-20">
-          <div className="flex items-center justify-between mb-10">
-            <div>
-              <p className="text-xs tracking-widest text-stone-500 mb-2 uppercase">
-                Also in {resort.region}
-              </p>
-              <h2 className="font-serif text-3xl font-light text-gray-900">
-                You Might Also Love
-              </h2>
-            </div>
-            <Link
-              to="/resorts"
-              className="hidden md:flex items-center gap-2 text-xs tracking-widest text-gray-700 hover:text-gray-900 border-b border-gray-700 pb-0.5"
-            >
-              VIEW ALL
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {related.map((r) => (
-              <Link key={r.id} to={`/resorts/${r.slug}`} className="group block">
-                <div className="overflow-hidden mb-4">
-                  <img
-                    src={r.image}
-                    alt={r.name}
-                    className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                </div>
-                <p className="text-xs tracking-widest text-stone-500 mb-1 uppercase">
-                  {r.category}
-                </p>
-                <h3 className="font-serif text-xl font-semibold text-gray-900 mb-0.5 uppercase tracking-wider">
-                  {r.name}
-                </h3>
-                <p className="text-xs text-stone-500 tracking-wide uppercase mb-2">
-                  {r.location}
-                </p>
-                <span className="text-xs tracking-widest text-gray-900 border-b border-gray-900 pb-0.5">
-                  EXPLORE MORE
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
     </div>
   )

@@ -3,6 +3,117 @@ import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
 
 /**
+ * Set resort-level pricing
+ * Sets the same price for all rooms in a resort for a date range
+ */
+export const setResortPricing = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { resortId, startDate, endDate, price } = req.body;
+
+    console.log('💰 Setting resort pricing:', { resortId, startDate, endDate, price });
+
+    if (!resortId || !startDate || !endDate || !price) {
+      res.status(400).json({
+        status: 'error',
+        message: 'Resort ID, start date, end date, and price are required'
+      });
+      return;
+    }
+
+    // Get all active rooms for this resort
+    const rooms = await prisma.room.findMany({
+      where: {
+        resortId: String(resortId),
+        isActive: true
+      },
+      select: {
+        id: true,
+        name: true
+      }
+    });
+
+    if (rooms.length === 0) {
+      throw new AppError('No active rooms found for this resort', 404);
+    }
+
+    console.log(`🏨 Found ${rooms.length} active rooms in resort`);
+
+    // Generate all dates in range
+    const startDateObj = new Date(startDate);
+    const endDateObj = new Date(endDate);
+    const dates: Date[] = [];
+    const currentDate = new Date(startDate);
+
+    while (currentDate <= endDateObj) {
+      dates.push(new Date(currentDate));
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    console.log(`📅 Setting prices for ${dates.length} days`);
+
+    // Set pricing for each room and each date
+    let recordsCreated = 0;
+    let recordsUpdated = 0;
+
+    for (const room of rooms) {
+      for (const date of dates) {
+        const existing = await prisma.roomPricing.findFirst({
+          where: {
+            roomId: room.id,
+            date: date
+          }
+        });
+
+        if (existing) {
+          await prisma.roomPricing.update({
+            where: { id: existing.id },
+            data: {
+              singleOccupancy: price * 0.8, // 80% for single occupancy
+              doubleOccupancy: price,
+              isAvailable: true,
+              isBlocked: false
+            }
+          });
+          recordsUpdated++;
+        } else {
+          await prisma.roomPricing.create({
+            data: {
+              roomId: room.id,
+              date: date,
+              singleOccupancy: price * 0.8,
+              doubleOccupancy: price,
+              isAvailable: true,
+              isBlocked: false
+            }
+          });
+          recordsCreated++;
+        }
+      }
+    }
+
+    console.log(`✅ Pricing set: ${recordsCreated} created, ${recordsUpdated} updated`);
+
+    res.json({
+      status: 'success',
+      message: 'Resort pricing set successfully',
+      data: {
+        resortId,
+        roomsUpdated: rooms.length,
+        daysUpdated: dates.length,
+        recordsCreated,
+        recordsUpdated
+      }
+    });
+  } catch (error: any) {
+    console.error('❌ Error setting resort pricing:', error);
+    res.status(500).json({
+      status: 'error',
+      message: error.message || 'Failed to set resort pricing'
+    });
+  }
+};
+
+/**
  * Get resort-level pricing calendar
  * Returns pricing for the highest-priced room in the resort
  * Used for displaying prices on public calendar

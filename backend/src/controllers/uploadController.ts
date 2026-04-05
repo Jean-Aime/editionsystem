@@ -11,7 +11,8 @@ export const uploadImage = async (req: Request, res: Response): Promise<void> =>
       throw new AppError('No file uploaded', 400);
     }
 
-    const imageUrl = `/uploads/resorts/${req.file.filename}`;
+    // Cloudinary stores the URL in req.file.path
+    const imageUrl = (req.file as any).path || req.file.filename;
 
     console.log('Single image upload successful:', imageUrl);
 
@@ -44,8 +45,8 @@ export const uploadMultipleImages = async (req: Request, res: Response): Promise
       throw new AppError('No files uploaded', 400);
     }
 
-    const imageUrls = req.files.map(file => ({
-      url: `/uploads/resorts/${file.filename}`,
+    const imageUrls = req.files.map((file: any) => ({
+      url: file.path || file.filename, // Cloudinary stores URL in file.path
       filename: file.filename,
       size: file.size,
       mimetype: file.mimetype

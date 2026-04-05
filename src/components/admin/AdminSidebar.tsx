@@ -23,7 +23,6 @@ const menuItems = [
   { label: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
   { label: 'Calendar', path: '/admin/calendar', icon: Calendar },
   { label: 'Dining', path: '/admin/dining', icon: UtensilsCrossed },
-  { label: 'Accommodations', path: '/admin/accommodations', icon: Home },
   { label: 'Users', path: '/admin/users', icon: Users },
   { label: 'Payments', path: '/admin/payments', icon: CreditCard },
   { label: 'Journal', path: '/admin/journal', icon: FileText },

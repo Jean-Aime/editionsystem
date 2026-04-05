@@ -4,6 +4,9 @@ export const resortService = {
   getAll: () =>
     apiClient.get('/api/resorts'),
   
+  getById: (id: string) =>
+    apiClient.get(`/api/resorts/${id}`),
+  
   getBySlug: (slug: string) =>
     apiClient.get(`/api/resorts/${slug}`),
   

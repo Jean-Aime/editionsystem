@@ -75,40 +75,73 @@ model StaffProfile {
 }
 
 model Resort {
-  id                  String          @id @default(uuid())
-  slug                String          @unique
+  id                  String  @id @default(uuid())
+  slug                String  @unique
   name                String
   location            String
   country             String
   region              String
   category            String
-  description         String          @db.Text
+  description         String  @db.Text
   image               String
-  address             String?         @db.Text
+  address             String? @db.Text
   city                String?
   postalCode          String?
   phone               String?
   email               String?
-  amenities           String?         @db.Text
-  gallery             String?         @db.Text
-  sustainabilityFocus String?         @db.Text
-  checkInTime         String          @default("15:00")
-  checkOutTime        String          @default("11:00")
-  currency            String          @default("USD")
-  taxRate             Decimal         @default(0.00) @db.Decimal(5, 2)
-  totalRooms          Int             @default(0)
-  isActive            Boolean         @default(true)
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
-  bookings            Booking[]
-  dining              Dining[]
-  experiences         Experience[]
-  resortPricing       ResortPricing[]
-  reviews             Review[]
-  rooms               Room[]
-  staff               StaffProfile[]
-  accommodations      Accommodation[]
-  diningPageContent   DiningPageContent[]
+  amenities           String? @db.Text
+  gallery             String? @db.Text
+  sustainabilityFocus String? @db.Text
+
+  // Hero Section Content
+  heroTagline     String? @db.Text
+  heroDescription String? @db.Text
+
+  // Experience Cards (3 cards)
+  experienceCard1Title       String? @db.Text
+  experienceCard1Description String? @db.Text
+  experienceCard1Image       String?
+  experienceCard1Cta         String? @default("EXPLORE")
+
+  experienceCard2Title       String? @db.Text
+  experienceCard2Description String? @db.Text
+  experienceCard2Image       String?
+  experienceCard2Cta         String? @default("DISCOVER")
+
+  experienceCard3Title       String? @db.Text
+  experienceCard3Description String? @db.Text
+  experienceCard3Image       String?
+  experienceCard3Cta         String? @default("LEARN MORE")
+
+  // Feature Sections (2 sections with image + text)
+  featureSection1Heading String? @db.Text
+  featureSection1Text    String? @db.Text
+  featureSection1Image   String?
+  featureSection1Cta     String? @default("DISCOVER")
+
+  featureSection2Heading String? @db.Text
+  featureSection2Text    String? @db.Text
+  featureSection2Image   String?
+  featureSection2Cta     String? @default("EXPLORE")
+
+  checkInTime              String                     @default("15:00")
+  checkOutTime             String                     @default("11:00")
+  currency                 String                     @default("USD")
+  taxRate                  Decimal                    @default(0.00) @db.Decimal(5, 2)
+  totalRooms               Int                        @default(0)
+  isActive                 Boolean                    @default(true)
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+  bookings                 Booking[]
+  dining                   Dining[]
+  experiences              Experience[]
+  resortPricing            ResortPricing[]
+  reviews                  Review[]
+  rooms                    Room[]
+  staff                    StaffProfile[]
+  accommodations           Accommodation[]
+  diningPageContent        DiningPageContent[]
+  accommodationPageContent AccommodationPageContent[]
 
   @@index([slug])
   @@index([country])
@@ -130,6 +163,7 @@ model Room {
   maxOccupancy         Int                  @default(4)
   basePrice            Decimal              @db.Decimal(10, 2)
   features             String?              @db.Text
+  inclusions           String?              @db.Text
   bedType              String?
   viewType             String?
   floor                Int?
@@ -199,7 +233,7 @@ model BookingRoom {
   pricePerNight Decimal  @db.Decimal(10, 2)
   createdAt     DateTime @default(now())
   booking       Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  room          Room     @relation(fields: [roomId], references: [id])
+  room          Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   @@index([bookingId])
   @@index([roomId])
@@ -262,7 +296,7 @@ model HousekeepingTask {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   staff        StaffProfile? @relation(fields: [assignedTo], references: [id])
-  room         Room          @relation(fields: [roomId], references: [id])
+  room         Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   @@index([roomId])
   @@index([assignedTo])
@@ -287,7 +321,7 @@ model MaintenanceRequest {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   staff         StaffProfile? @relation(fields: [assignedTo], references: [id])
-  room          Room          @relation(fields: [roomId], references: [id])
+  room          Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   @@index([roomId])
   @@index([assignedTo])
@@ -560,7 +594,7 @@ enum TaskPriority {
 model DiningPageContent {
   id          String   @id @default(uuid())
   resortId    String?
-  sectionType String   // hero, intro, feature, gallery, etc.
+  sectionType String // hero, intro, feature, gallery, etc.
   title       String?  @db.Text
   subtitle    String?  @db.Text
   description String?  @db.Text
@@ -578,4 +612,34 @@ model DiningPageContent {
   @@index([sectionType])
   @@index([sortOrder])
   @@map("dining_page_content")
+}
+
+model AccommodationPageContent {
+  id               String   @id @default(uuid())
+  resortId         String?
+  // Hero Section
+  heroImage        String?  @db.Text
+  heroSubtitle     String?  @db.Text // "Luxury Retreats"
+  heroTitle        String?  @db.Text // "Accommodation"
+  heroDescription  String?  @db.Text
+  // Intro Section
+  introHeading     String?  @db.Text // "Sanctuary in Nature"
+  introDescription String?  @db.Text
+  // Section Content (for other sections like Luxury Suites, Private Villas, etc.)
+  sectionType      String?  @db.Text // "luxury_suites", "private_villas", "garden_view", etc.
+  sectionHeading   String?  @db.Text
+  sectionSubtitle  String?  @db.Text
+  sectionText      String?  @db.Text
+  sectionImage     String?  @db.Text
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  metadata         String?  @db.Text // JSON for additional data
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  resort           Resort?  @relation(fields: [resortId], references: [id], onDelete: Cascade)
+
+  @@index([resortId])
+  @@index([sectionType])
+  @@index([sortOrder])
+  @@map("accommodation_page_content")
 }

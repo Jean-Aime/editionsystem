@@ -22,6 +22,7 @@ import experienceRoutes from './routes/experienceRoutes';
 import diningRoutes from './routes/diningRoutes';
 import accommodationRoutes from './routes/accommodationRoutes';
 import diningPageContentRoutes from './routes/diningPageContentRoutes';
+import accommodationPageContentRoutes from './routes/accommodationPageContentRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -69,9 +70,6 @@ if (process.env.NODE_ENV === 'development') {
   });
 }
 
-// Serve static files (uploaded images)
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
-
 // ============================================
 // ROUTES
 // ============================================
@@ -99,6 +97,7 @@ app.use('/api/experiences', experienceRoutes);
 app.use('/api/dining', diningRoutes);
 app.use('/api/accommodations', accommodationRoutes);
 app.use('/api/dining-page-content', diningPageContentRoutes);
+app.use('/api/accommodation-page-content', accommodationPageContentRoutes);
 
 // ============================================
 // ERROR HANDLING

@@ -113,13 +113,19 @@ const AvailabilityCheckerNew = ({
       let adminSetCount = 0;
       
       data.data.calendar.forEach((item: any) => {
-        const price = item.price ? parseFloat(item.price) : basePrice;
-        if (item.price) adminSetCount++;
+        // API returns singleOccupancy and doubleOccupancy
+        const singlePrice = item.singleOccupancy ? parseFloat(item.singleOccupancy) : basePrice * 0.8;
+        const doublePrice = item.doubleOccupancy ? parseFloat(item.doubleOccupancy) : basePrice;
+        
+        // Count as admin-set if it's not the base price
+        if (item.doubleOccupancy && parseFloat(item.doubleOccupancy) !== basePrice) {
+          adminSetCount++;
+        }
         
         pricingMap[item.date] = {
           date: item.date,
-          singleOccupancy: price, // Use same price for both
-          doubleOccupancy: price,
+          singleOccupancy: singlePrice,
+          doubleOccupancy: doublePrice,
           isAvailable: item.isAvailable !== false,
           isBlocked: item.isBlocked === true,
           blockReason: item.blockReason

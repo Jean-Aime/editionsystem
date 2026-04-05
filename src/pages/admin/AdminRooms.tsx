@@ -50,11 +50,15 @@ const AdminRooms = () => {
 
   const fetchRooms = async () => {
     try {
+      console.log('📥 Fetching rooms for resort:', resortId);
       setLoading(true);
       setError('');
       const response: any = await roomService.getByResort(resortId!);
+      console.log('📥 Rooms fetched:', response.data.rooms?.length, 'rooms');
+      console.log('📥 Room IDs:', response.data.rooms?.map((r: any) => r.id));
       setRooms(response.data.rooms || []);
     } catch (err: any) {
+      console.error('❌ Error fetching rooms:', err);
       setError(err.message || 'Failed to load rooms');
     } finally {
       setLoading(false);
@@ -62,13 +66,24 @@ const AdminRooms = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this room?')) return;
+    console.log('🗑️ Delete clicked for room ID:', id);
+    
+    if (!window.confirm('Are you sure you want to delete this room?')) {
+      console.log('❌ Delete cancelled by user');
+      return;
+    }
 
+    console.log('✅ Delete confirmed, calling API...');
     try {
-      await roomService.delete(id);
-      fetchRooms();
+      const response = await roomService.delete(id);
+      console.log('✅ Delete API response:', response);
+      console.log('🔄 Refreshing room list...');
+      await fetchRooms();
+      console.log('✅ Room list refreshed');
     } catch (err: any) {
-      alert('Failed to delete room: ' + err.message);
+      console.error('❌ Delete failed:', err);
+      console.error('Error details:', err.response?.data || err.message);
+      alert('Failed to delete room: ' + (err.response?.data?.message || err.message));
     }
   };
 

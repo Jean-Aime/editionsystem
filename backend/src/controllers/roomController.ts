@@ -103,21 +103,65 @@ export const updateRoom = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-// Delete room (soft delete)
+// Delete room (hard delete)
 export const deleteRoom = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
+    console.log('🗑️ DELETE ROOM REQUEST - Room ID:', id);
 
-    await prisma.room.update({
+    // First check if room exists
+    const roomExists = await prisma.room.findUnique({
       where: { id: String(id) },
-      data: { isActive: false },
+      include: {
+        bookings: true,
+        housekeepingTasks: true,
+        maintenanceRequests: true,
+        availability: true,
+        pricing: true,
+      }
     });
+
+    if (!roomExists) {
+      console.error('❌ Room not found:', id);
+      throw new AppError('Room not found', 404);
+    }
+
+    console.log('📊 Room found:', roomExists.name);
+    console.log('📊 Related records:', {
+      bookings: roomExists.bookings.length,
+      housekeepingTasks: roomExists.housekeepingTasks.length,
+      maintenanceRequests: roomExists.maintenanceRequests.length,
+      availability: roomExists.availability.length,
+      pricing: roomExists.pricing.length,
+    });
+
+    // Delete the room (cascade should handle related records)
+    console.log('🗑️ Executing delete...');
+    const deletedRoom = await prisma.room.delete({
+      where: { id: String(id) },
+    });
+
+    console.log('✅ Room deleted successfully:', deletedRoom.name);
+
+    // Verify deletion
+    const stillExists = await prisma.room.findUnique({
+      where: { id: String(id) },
+    });
+
+    if (stillExists) {
+      console.error('❌ WARNING: Room still exists after delete!');
+    } else {
+      console.log('✅ Verified: Room no longer exists in database');
+    }
 
     res.json({
       status: 'success',
       message: 'Room deleted successfully',
     });
-  } catch (error) {
-    throw new AppError('Failed to delete room', 500);
+  } catch (error: any) {
+    console.error('❌ DELETE ROOM ERROR:', error);
+    console.error('Error code:', error.code);
+    console.error('Error meta:', error.meta);
+    throw new AppError(error.message || 'Failed to delete room', 500);
   }
 };

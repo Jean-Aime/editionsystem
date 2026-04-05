@@ -54,6 +54,31 @@ interface Resort {
   currency: string;
   taxRate: number;
   isActive: boolean;
+  // Hero Section
+  heroTagline?: string;
+  heroDescription?: string;
+  // Experience Cards
+  experienceCard1Title?: string;
+  experienceCard1Description?: string;
+  experienceCard1Image?: string;
+  experienceCard1Cta?: string;
+  experienceCard2Title?: string;
+  experienceCard2Description?: string;
+  experienceCard2Image?: string;
+  experienceCard2Cta?: string;
+  experienceCard3Title?: string;
+  experienceCard3Description?: string;
+  experienceCard3Image?: string;
+  experienceCard3Cta?: string;
+  // Feature Sections
+  featureSection1Heading?: string;
+  featureSection1Text?: string;
+  featureSection1Image?: string;
+  featureSection1Cta?: string;
+  featureSection2Heading?: string;
+  featureSection2Text?: string;
+  featureSection2Image?: string;
+  featureSection2Cta?: string;
   rooms?: Room[];
   dining?: Dining[];
   experiences?: Experience[];

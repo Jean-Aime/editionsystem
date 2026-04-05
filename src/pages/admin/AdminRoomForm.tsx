@@ -30,6 +30,7 @@ const AdminRoomForm = () => {
     basePrice: 0,
     singleOccupancyPrice: 0,
     features: '["Private Pool", "Direct Lagoon Access", "Dedicated Butler"]',
+    inclusions: '["Daily breakfast, lunch and dinner", "House wine, beers and non-alcoholic drinks", "Two daily resort activities per person", "Access to the Fitness Centre, steam rooms and sauna at Club One"]',
     bedType: '1 King Bed',
     viewType: 'Ocean',
     floor: 1,
@@ -64,6 +65,7 @@ const AdminRoomForm = () => {
         basePrice: parseFloat(room.basePrice),
         singleOccupancyPrice: room.singleOccupancyPrice ? parseFloat(room.singleOccupancyPrice) : 0,
         features: room.features || '["Private Pool", "Direct Lagoon Access", "Dedicated Butler"]',
+        inclusions: room.inclusions || '["Daily breakfast, lunch and dinner", "House wine, beers and non-alcoholic drinks", "Two daily resort activities per person", "Access to the Fitness Centre, steam rooms and sauna at Club One"]',
         bedType: room.bedType || '1 King Bed',
         viewType: room.viewType || 'Ocean',
         floor: room.floor || 1,
@@ -86,7 +88,8 @@ const AdminRoomForm = () => {
       setError('');
       console.log('📤 Uploading main image:', file.name);
       const response = await uploadService.uploadImage(file);
-      const imageUrl = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${response.data.url}`;
+      // Cloudinary returns full URL, no need to prepend API_BASE_URL
+      const imageUrl = response.data.url;
       console.log('✅ Image uploaded successfully:', imageUrl);
       setFormData(prev => ({ ...prev, image: imageUrl }));
       console.log('💾 Image saved to formData');
@@ -121,10 +124,8 @@ const AdminRoomForm = () => {
       const uploadPromises = Array.from(files).map(file => uploadService.uploadImage(file));
       const responses = await Promise.all(uploadPromises);
       
-      // Get URLs from responses
-      const newImageUrls = responses.map(response => 
-        `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${response.data.url}`
-      );
+      // Get URLs from responses - Cloudinary returns full URLs
+      const newImageUrls = responses.map(response => response.data.url);
 
       console.log('✅ New gallery images uploaded:', newImageUrls);
 
@@ -163,6 +164,7 @@ const AdminRoomForm = () => {
         basePrice: parseFloat(formData.basePrice.toString()),
         singleOccupancyPrice: formData.singleOccupancyPrice ? parseFloat(formData.singleOccupancyPrice.toString()) : null,
         features: formData.features || '[]',
+        inclusions: formData.inclusions || '[]',
         bedType: formData.bedType || '',
         viewType: formData.viewType || '',
         floor: formData.floor ? parseInt(formData.floor.toString()) : 0,
@@ -172,16 +174,25 @@ const AdminRoomForm = () => {
 
       console.log('💾 Saving room data:', roomData);
       console.log('📸 Image URL being saved:', roomData.image);
+      console.log('🔧 API Base URL:', import.meta.env.VITE_API_URL);
+      console.log('🔧 Is Editing:', isEditing);
+      console.log('🔧 Room ID:', id);
 
       if (isEditing) {
-        await roomService.update(id!, roomData);
+        console.log('📡 Calling UPDATE API...');
+        const response = await roomService.update(id!, roomData);
+        console.log('✅ Update response:', response);
       } else {
-        await roomService.create(roomData);
+        console.log('📡 Calling CREATE API...');
+        const response = await roomService.create(roomData);
+        console.log('✅ Create response:', response);
       }
 
       navigate(`/admin/resorts/${resortId}/rooms`);
     } catch (err: any) {
-      setError(err.message || 'Failed to save room');
+      console.error('❌ Save failed:', err);
+      console.error('❌ Error details:', err.response?.data || err.message);
+      setError(err.response?.data?.message || err.message || 'Failed to save room');
       setLoading(false);
     }
   };
@@ -615,6 +626,25 @@ const AdminRoomForm = () => {
                 />
                 <p className="text-[9px] font-montserrat text-stone-500 mt-2">
                   💡 Example: ["Private Pool", "Direct Lagoon Access", "Dedicated Butler"]
+                </p>
+              </div>
+
+              <div className="bg-green-50 p-4 rounded border border-green-300">
+                <label className="block text-xs font-montserrat tracking-widest text-green-900 uppercase mb-2 font-bold">
+                  🎁 Room Inclusions
+                </label>
+                <p className="text-[10px] font-montserrat text-green-700 mb-3">
+                  Enter what's included with the room as a JSON array. These appear in the "INCLUSIONS" section.
+                </p>
+                <textarea
+                  rows={6}
+                  value={formData.inclusions}
+                  onChange={(e) => setFormData(prev => ({ ...prev, inclusions: e.target.value }))}
+                  className="w-full border border-green-300 px-4 py-3 text-xs font-montserrat outline-none focus:border-green-500 resize-none font-mono bg-white"
+                  placeholder='["Daily breakfast, lunch and dinner", "House wine, beers and non-alcoholic drinks", "Two daily resort activities per person"]'
+                />
+                <p className="text-[9px] font-montserrat text-green-600 mt-2">
+                  💡 Example: ["Daily breakfast, lunch and dinner", "House wine, beers and non-alcoholic drinks", "Access to Fitness Centre"]
                 </p>
               </div>
 

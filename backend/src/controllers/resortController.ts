@@ -89,7 +89,11 @@ export const getResortBySlug = async (req: Request, res: Response): Promise<void
     });
 
     if (!resort) {
-      throw new AppError('Resort not found', 404);
+      res.status(404).json({
+        status: 'error',
+        message: 'Resort not found',
+      });
+      return;
     }
 
     res.json({
@@ -97,8 +101,11 @@ export const getResortBySlug = async (req: Request, res: Response): Promise<void
       data: { resort },
     });
   } catch (error) {
-    if (error instanceof AppError) throw error;
-    throw new AppError('Failed to fetch resort', 500);
+    console.error('Error fetching resort:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to fetch resort',
+    });
   }
 };
 
@@ -124,7 +131,8 @@ export const updateResort = async (req: Request, res: Response): Promise<void> =
     const { id } = req.params;
     const updateData = req.body;
 
-    console.log('Updating resort:', id, 'with data:', updateData);
+    console.log('📝 Updating resort ID:', id);
+    console.log('📦 Update data keys:', Object.keys(updateData));
 
     const resort = await prisma.resort.update({
       where: { id: String(id) },
@@ -134,16 +142,25 @@ export const updateResort = async (req: Request, res: Response): Promise<void> =
     console.log('✅ Resort updated successfully in database:', {
       id: resort.id,
       name: resort.name,
-      description: resort.description
+      heroTagline: resort.heroTagline,
+      experienceCard1Title: resort.experienceCard1Title
     });
 
     res.json({
       status: 'success',
       data: { resort },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error updating resort:', error);
-    throw new AppError('Failed to update resort', 500);
+    console.error('Error details:', {
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to update resort: ' + error.message,
+    });
   }
 };
 
