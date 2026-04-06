@@ -52,8 +52,8 @@ const AccommodationPage = () => {
 
   const fetchRooms = async () => {
     try {
-      // For now, get rooms from the first resort - you can modify this to use resortSlug
-      const response = await roomService.getByResort('0f7589e9-3311-4aba-934b-0b17b850e8dd');
+      // Fetch all rooms from all resorts
+      const response = await roomService.getAll();
       setRooms(response.data.rooms || []);
     } catch (err) {
       console.error('Error fetching rooms:', err);
