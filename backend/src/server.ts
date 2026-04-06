@@ -23,6 +23,7 @@ import diningRoutes from './routes/diningRoutes';
 import accommodationRoutes from './routes/accommodationRoutes';
 import diningPageContentRoutes from './routes/diningPageContentRoutes';
 import accommodationPageContentRoutes from './routes/accommodationPageContentRoutes';
+import importRoutes from './routes/importRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -98,6 +99,7 @@ app.use('/api/dining', diningRoutes);
 app.use('/api/accommodations', accommodationRoutes);
 app.use('/api/dining-page-content', diningPageContentRoutes);
 app.use('/api/accommodation-page-content', accommodationPageContentRoutes);
+app.use('/api/import', importRoutes);
 
 // ============================================
 // ERROR HANDLING
