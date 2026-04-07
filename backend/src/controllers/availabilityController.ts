@@ -28,22 +28,18 @@ export const checkAvailability = async (req: Request, res: Response): Promise<vo
     }
 
     // Room filtering logic:
-    // - For 1 adult: Show ONLY 2-person rooms (maxAdults = 2) with single occupancy price
-    // - For 2+ adults: Show exact match (maxAdults = guestCount) with base price
-    const roomFilter = guestCount === 1 
-      ? 2  // 1 adult: show only 2-person rooms
-      : guestCount;  // 2+ adults: exact match
-    
-    console.log('👥 Filtering rooms:', guestCount === 1 
-      ? `maxAdults = 2 (show only 2-person rooms for single occupancy)` 
-      : `maxAdults = ${guestCount} (exact match)`);
+    // - For 1 adult: Show rooms with maxAdults >= 2 (can accommodate single occupancy)
+    // - For 2+ adults: Show rooms with maxAdults >= guestCount
+    console.log('👥 Filtering rooms: maxAdults >= ', guestCount);
 
     // Get all rooms for this resort that can accommodate the guest count
     const rooms = await prisma.room.findMany({
       where: {
         resortId: String(resortId),
         isActive: true,
-        maxAdults: roomFilter
+        maxAdults: {
+          gte: guestCount
+        }
       },
       include: {
         pricing: {
