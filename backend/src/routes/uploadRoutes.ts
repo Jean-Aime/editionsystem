@@ -22,14 +22,24 @@ router.post(
   authenticate,
   authorize('SUPER_ADMIN', 'ADMIN'),
   (req, res, next) => {
+    console.log('📤 Upload route /image hit');
+    console.log('   User:', (req as any).user?.email);
+    console.log('   Content-Type:', req.headers['content-type']);
+    
     uploadResortImage.single('image')(req, res, (err) => {
       if (err) {
-        console.error('Multer single image error:', err);
+        console.error('❌ Multer single image error:', err);
+        console.error('   Error name:', err.name);
+        console.error('   Error message:', err.message);
+        console.error('   Error code:', err.code);
+        
         return res.status(400).json({
           status: 'error',
-          message: err.message || 'Image upload failed'
+          message: err.message || 'Image upload failed',
+          details: process.env.NODE_ENV === 'development' ? err.toString() : undefined
         });
       }
+      console.log('✅ Multer middleware passed, file:', req.file?.originalname);
       next();
     });
   },
