@@ -26,7 +26,7 @@ export const getAllResorts = async (req: Request, res: Response): Promise<void> 
           },
         },
         dining: { where: { isActive: true } },
-        experiences: { where: { isActive: true } },
+        experiences: { where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
       },
       orderBy: { name: 'asc' },
     });
@@ -71,7 +71,7 @@ export const getResortBySlug = async (req: Request, res: Response): Promise<void
           where: { isActive: true },
         },
         dining: { where: { isActive: true } },
-        experiences: { where: { isActive: true } },
+        experiences: { where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
         reviews: {
           where: { isPublished: true },
           include: {

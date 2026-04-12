@@ -96,6 +96,22 @@ model Resort {
   currency            String          @default("USD")
   taxRate             Decimal         @default(0.00) @db.Decimal(5, 2)
   isActive            Boolean         @default(true)
+  // Experience Cards
+  experienceCard1Title       String? @db.Text
+  experienceCard1Description String? @db.Text
+  experienceCard1Image       String?
+  experienceCard1Cta         String? @default("EXPLORE")
+  experienceCard1Link        String?
+  experienceCard2Title       String? @db.Text
+  experienceCard2Description String? @db.Text
+  experienceCard2Image       String?
+  experienceCard2Cta         String? @default("DISCOVER")
+  experienceCard2Link        String?
+  experienceCard3Title       String? @db.Text
+  experienceCard3Description String? @db.Text
+  experienceCard3Image       String?
+  experienceCard3Cta         String? @default("LEARN MORE")
+  experienceCard3Link        String?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
   bookings            Booking[]

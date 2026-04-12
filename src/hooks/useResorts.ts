@@ -30,7 +30,10 @@ interface Experience {
   name: string;
   category: string;
   description: string;
+  shortDescription?: string;
   image: string;
+  link?: string;
+  sortOrder: number;
   duration?: string;
   price?: number;
   isActive: boolean;
@@ -62,14 +65,17 @@ interface Resort {
   experienceCard1Description?: string;
   experienceCard1Image?: string;
   experienceCard1Cta?: string;
+  experienceCard1Link?: string;
   experienceCard2Title?: string;
   experienceCard2Description?: string;
   experienceCard2Image?: string;
   experienceCard2Cta?: string;
+  experienceCard2Link?: string;
   experienceCard3Title?: string;
   experienceCard3Description?: string;
   experienceCard3Image?: string;
   experienceCard3Cta?: string;
+  experienceCard3Link?: string;
   // Feature Sections
   featureSection1Heading?: string;
   featureSection1Text?: string;
@@ -79,6 +85,32 @@ interface Resort {
   featureSection2Text?: string;
   featureSection2Image?: string;
   featureSection2Cta?: string;
+  // Awe-Inspiring Destination Section
+  aweSectionTitle?: string;
+  aweSectionText1?: string;
+  aweSectionText2?: string;
+  aweSectionCta?: string;
+  aweSectionImage?: string;
+  // Spaces Built for Adventure Section
+  spacesSectionTitle?: string;
+  spacesSectionText?: string;
+  spacesSectionCta?: string;
+  spacesSectionImage1?: string;
+  spacesSectionImage2?: string;
+  // Authentic & Local Dining Section
+  diningSectionTitle?: string;
+  diningSectionSubtitle?: string;
+  diningSectionText?: string;
+  diningSectionCta?: string;
+  diningSectionImage1?: string;
+  diningSectionImage2?: string;
+  // A Living Breathing Garden Section
+  gardenSectionTitle?: string;
+  gardenSectionText?: string;
+  gardenSectionCta?: string;
+  gardenSectionImage?: string;
+  // Full-Width Parallax Banner
+  parallaxImage?: string;
   rooms?: Room[];
   dining?: Dining[];
   experiences?: Experience[];

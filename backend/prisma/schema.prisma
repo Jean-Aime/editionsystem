@@ -102,16 +102,19 @@ model Resort {
   experienceCard1Description String? @db.Text
   experienceCard1Image       String?
   experienceCard1Cta         String? @default("EXPLORE")
+  experienceCard1Link        String?
 
   experienceCard2Title       String? @db.Text
   experienceCard2Description String? @db.Text
   experienceCard2Image       String?
   experienceCard2Cta         String? @default("DISCOVER")
+  experienceCard2Link        String?
 
   experienceCard3Title       String? @db.Text
   experienceCard3Description String? @db.Text
   experienceCard3Image       String?
   experienceCard3Cta         String? @default("LEARN MORE")
+  experienceCard3Link        String?
 
   // Feature Sections (2 sections with image + text)
   featureSection1Heading String? @db.Text
@@ -123,6 +126,37 @@ model Resort {
   featureSection2Text    String? @db.Text
   featureSection2Image   String?
   featureSection2Cta     String? @default("EXPLORE")
+
+  // Awe-Inspiring Destination Section
+  aweSectionTitle  String? @db.Text
+  aweSectionText1  String? @db.Text
+  aweSectionText2  String? @db.Text
+  aweSectionCta    String? @default("DISCOVER")
+  aweSectionImage  String?
+
+  // Spaces Built for Adventure Section
+  spacesSectionTitle  String? @db.Text
+  spacesSectionText   String? @db.Text
+  spacesSectionCta    String? @default("EXPLORE ACCOMMODATION")
+  spacesSectionImage1 String?
+  spacesSectionImage2 String?
+
+  // Authentic & Local Dining Section
+  diningSectionTitle    String? @db.Text
+  diningSectionSubtitle String? @db.Text
+  diningSectionText     String? @db.Text
+  diningSectionCta      String? @default("EXPLORE DINING")
+  diningSectionImage1   String?
+  diningSectionImage2   String?
+
+  // A Living Breathing Garden Section
+  gardenSectionTitle String? @db.Text
+  gardenSectionText  String? @db.Text
+  gardenSectionCta   String? @default("EXPLORE EXPERIENCES")
+  gardenSectionImage String?
+
+  // Full-Width Parallax Banner
+  parallaxImage String?
 
   checkInTime              String                     @default("15:00")
   checkOutTime             String                     @default("11:00")
@@ -353,9 +387,13 @@ model Experience {
   resortId    String
   name        String
   category    String
-  description String   @db.Text
-  image       String
-  duration    String?
+  description      String   @db.Text
+  shortDescription String?  @db.Text
+  image         String
+  sections      Json?    @default("[]")
+  link          String?
+  sortOrder     Int      @default(0)
+  duration      String?
   price       Decimal? @db.Decimal(10, 2)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())

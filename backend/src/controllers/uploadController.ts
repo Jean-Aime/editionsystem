@@ -106,3 +106,62 @@ export const uploadMultipleImages = async (req: Request, res: Response): Promise
     throw new AppError(`Images upload failed: ${errorMessage}`, 500);
   }
 };
+
+export const uploadMediaFile = async (req: Request, res: Response): Promise<void> => {
+  try {
+    console.log('📤 Media file upload request received');
+    console.log('   File:', req.file ? `${req.file.originalname} (${req.file.size} bytes, ${req.file.mimetype})` : 'No file');
+    console.log('   Cloudinary configured:', isCloudinaryConfigured);
+    
+    // Check if Cloudinary is configured
+    if (!isCloudinaryConfigured) {
+      console.error('❌ Cloudinary not configured - missing environment variables');
+      throw new AppError('Media upload service is not configured. Please contact administrator.', 500);
+    }
+    
+    if (!req.file) {
+      console.error('❌ No file in request');
+      throw new AppError('No file uploaded', 400);
+    }
+
+    // Cloudinary stores the URL in req.file.path
+    const mediaUrl = (req.file as any).path || req.file.filename;
+
+    if (!mediaUrl) {
+      console.error('❌ No URL returned from Cloudinary');
+      console.error('   File object:', JSON.stringify(req.file, null, 2));
+      throw new AppError('Failed to get media URL from upload service', 500);
+    }
+
+    // Determine media type
+    const isVideo = req.file.mimetype.startsWith('video/');
+    const isGif = req.file.mimetype === 'image/gif';
+    const mediaType = isVideo ? 'video' : isGif ? 'gif' : 'image';
+
+    console.log('✅ Media file upload successful:', mediaUrl);
+    console.log('   Media type:', mediaType);
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        url: mediaUrl,
+        filename: req.file.filename,
+        size: req.file.size,
+        mimetype: req.file.mimetype,
+        mediaType: mediaType
+      }
+    });
+  } catch (error: any) {
+    console.error('❌ Media file upload error:', error);
+    console.error('   Error message:', error.message);
+    console.error('   Error stack:', error.stack);
+    
+    if (error instanceof AppError) {
+      throw error;
+    }
+    
+    // Provide more specific error message
+    const errorMessage = error.message || 'Failed to upload media';
+    throw new AppError(`Media upload failed: ${errorMessage}`, 500);
+  }
+};

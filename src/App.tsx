@@ -6,7 +6,8 @@ import BookingHeader from './components/BookingHeader'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
 import ResortsPage from './pages/ResortsPage'
-import ExperiencesPage from './pages/ExperiencesPage'
+import ExperienceDetailPage from './pages/ExperienceDetailPage'
+import BookRoomsPage from './pages/BookRoomsPage'
 import DiningPage from './pages/DiningPage'
 import AccommodationPage from './pages/AccommodationPage'
 import ResortDetailPage from './pages/ResortDetailPage'
@@ -31,6 +32,7 @@ import AdminBookings from './pages/admin/AdminBookings'
 import AdminBookingDetail from './pages/admin/AdminBookingDetail'
 import AdminBookingForm from './pages/admin/AdminBookingForm'
 import AdminExperiences from './pages/admin/AdminExperiences'
+import AdminExperienceForm from './pages/admin/AdminExperienceForm'
 import AdminSettings from './pages/admin/AdminSettings'
 import AdminLogin from './pages/admin/AdminLogin'
 import AdminUsers from './pages/admin/AdminUsers'
@@ -74,12 +76,13 @@ const HERO_ROUTES = [
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
-  const isBooking = pathname.includes('/book')
+  const isBooking = pathname.includes('/book') || pathname.startsWith('/booking-')
   const isResortDetail = pathname.startsWith('/resorts/') && !isBooking
-  
-  const hasHero = HERO_ROUTES.includes(pathname) || isResortDetail
+  const isExperienceDetail = pathname.startsWith('/experiences/')
+
+  const hasHero = HERO_ROUTES.includes(pathname) || isResortDetail || isExperienceDetail
   const needsSpacer = !hasHero && !isAdmin && !isBooking && pathname !== '/admin/login'
-  
+
   return (
     <>
       {/* Spacer to push content below fixed navbar only on pages WITHOUT a hero */}
@@ -92,7 +95,7 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
 function AppRoutes() {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
-  const isBooking = pathname.includes('/book')
+  const isBooking = pathname.includes('/book') || pathname.startsWith('/booking-')
 
   return (
     <>
@@ -108,14 +111,17 @@ function AppRoutes() {
             <Route path="/resorts/:slug/rooms/:roomId" element={<RoomDetailPage />} />
             <Route path="/resorts/:slug/book" element={<RoomSelectionPage />} />
             <Route path="/booking-payment" element={<BookingPaymentPage />} />
+            <Route path="/booking-details" element={<BookingPaymentPage />} />
             <Route path="/booking-confirmation/:id" element={<BookingConfirmation />} />
             <Route path="/search" element={<SearchResultsPage />} />
-            <Route path="/experiences" element={<ExperiencesPage />} />
+            <Route path="/book" element={<BookRoomsPage />} />
+            <Route path="/experiences" element={<ExperienceDetailPage />} />
+            <Route path="/experiences/:experienceId" element={<ExperienceDetailPage />} />
             <Route path="/dining" element={<DiningPage />} />
             <Route path="/accommodation" element={<AccommodationPage />} />
             <Route path="/resorts/:slug/accommodation" element={<AccommodationPage />} />
             <Route path="/resorts/:slug/dining" element={<DiningPage />} />
-            <Route path="/resorts/:slug/experiences" element={<ExperiencesPage />} />
+            <Route path="/resorts/:slug/experiences/:experienceId" element={<ExperienceDetailPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faqs" element={<FAQsPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
@@ -139,6 +145,8 @@ function AppRoutes() {
             <Route path="/admin/calendar" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminCalendar /></ProtectedRoute>} />
             <Route path="/admin/resort-pricing" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminResortPricing /></ProtectedRoute>} />
             <Route path="/admin/experiences" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminExperiences /></ProtectedRoute>} />
+            <Route path="/admin/experiences/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminExperienceForm /></ProtectedRoute>} />
+            <Route path="/admin/experiences/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminExperienceForm /></ProtectedRoute>} />
             <Route path="/admin/dining" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminDining /></ProtectedRoute>} />
             <Route path="/admin/dining/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningForm /></ProtectedRoute>} />
             <Route path="/admin/dining/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningForm /></ProtectedRoute>} />

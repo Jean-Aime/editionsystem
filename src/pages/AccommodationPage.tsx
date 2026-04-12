@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { accommodationPageContentService } from '../services/api/accommodationPageContent.api';
 import { roomService } from '../services/api/room.api';
+import { resortService } from '../services/api/resort.api';
 import { X } from 'lucide-react';
 
 const AccommodationPage = () => {
-  const { resortSlug } = useParams();
+  const { slug: resortSlug } = useParams();
   const [content, setContent] = useState<any>(null);
   const [rooms, setRooms] = useState<any[]>([]);
+  const [resort, setResort] = useState<any>(null);
   const [selectedRoom, setSelectedRoom] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -16,31 +18,22 @@ const AccommodationPage = () => {
     fetchContent();
     fetchRooms();
 
-    // Intersection Observer for scroll animations
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -100px 0px'
-    };
-
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -100px 0px' };
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-in');
-        }
+        if (entry.isIntersecting) entry.target.classList.add('animate-in');
       });
     }, observerOptions);
 
     const animatedElements = document.querySelectorAll('.animate-on-scroll');
     animatedElements.forEach(el => observer.observe(el));
-
     return () => observer.disconnect();
-  }, []);
+  }, [resortSlug]);
 
   const fetchContent = async () => {
     try {
-      const response = await accommodationPageContentService.getAll();
+      const response: any = await accommodationPageContentService.getAll();
       const contentList = response.data.content || [];
-      // Get the first active content
       const activeContent = contentList.find((c: any) => c.isActive) || contentList[0];
       setContent(activeContent);
     } catch (err) {
@@ -52,33 +45,31 @@ const AccommodationPage = () => {
 
   const fetchRooms = async () => {
     try {
-      // Fetch all rooms from all resorts
-      const response = await roomService.getAll();
-      setRooms(response.data.rooms || []);
+      if (resortSlug) {
+        // Resort-specific page: fetch resort first to get its id, then its rooms
+        const resortRes: any = await resortService.getBySlug(resortSlug);
+        const resortData = resortRes.data?.resort || resortRes.data;
+        setResort(resortData);
+        if (resortData?.id) {
+          const roomRes: any = await roomService.getByResort(resortData.id);
+          setRooms(roomRes.data?.rooms || roomRes.data || []);
+        }
+      } else {
+        // General accommodation page: fetch all rooms across all resorts
+        const response: any = await resortService.getAll();
+        const resortList = response.data?.resorts || response.data || [];
+        const allRooms: any[] = [];
+        for (const r of resortList) {
+          const roomRes: any = await roomService.getByResort(r.id);
+          const rms = roomRes.data?.rooms || roomRes.data || [];
+          allRooms.push(...rms);
+        }
+        setRooms(allRooms);
+      }
     } catch (err) {
       console.error('Error fetching rooms:', err);
     }
   };
-
-  // Group rooms by type
-  const groupedRooms = rooms.reduce((acc: any, room: any) => {
-    const type = room.type || 'Other';
-    if (!acc[type]) {
-      acc[type] = [];
-    }
-    acc[type].push(room);
-    return acc;
-  }, {});
-
-  const getRoomsByType = (type: string) => {
-    return groupedRooms[type] || [];
-  };
-
-  // Get first room of each type for display
-  const suiteRooms = getRoomsByType('Suite');
-  const villaRooms = getRoomsByType('Villa');
-  const pavilionRooms = getRoomsByType('Pavilion');
-  const residenceRooms = getRoomsByType('Residence');
 
   return (
     <div className="min-h-screen bg-white">
@@ -117,308 +108,48 @@ const AccommodationPage = () => {
         </p>
       </section>
 
-      {/* Luxury Suites Section */}
-      {suiteRooms.length > 0 && suiteRooms.map((room: any, index: number) => (
+      {/* All Rooms */}
+      {rooms.length === 0 && !loading && (
+        <section className="py-20 text-center">
+          <p className="font-montserrat text-sm text-stone-400 uppercase tracking-widest">
+            No accommodations available at this time.
+          </p>
+        </section>
+      )}
+      {rooms.map((room: any, index: number) => (
         <section key={room.id} className={`${index % 2 === 0 ? 'bg-stone-50' : 'bg-white'} py-12 lg:py-16`}>
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
               {index % 2 === 0 ? (
                 <>
-                  {/* Text Panel Left */}
                   <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
+                    <p className="font-montserrat text-[10px] tracking-widest text-stone-400 uppercase mb-2">{room.type}</p>
+                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">{room.name}</h3>
+                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">{room.description}</p>
                     <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
+                      {room.size && `${room.size} • `}From ${room.basePrice}/night
                     </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
+                    <button onClick={() => setSelectedRoom(room)} className="self-start text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity">
                       Explore
                     </button>
                   </div>
-                  {/* Image Panel Right */}
                   <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
+                    <img src={room.image} alt={room.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                   </div>
                 </>
               ) : (
                 <>
-                  {/* Image Panel Left */}
                   <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
+                    <img src={room.image} alt={room.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                   </div>
-                  {/* Text Panel Right */}
                   <div className="lg:col-span-4 bg-stone-50 p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
+                    <p className="font-montserrat text-[10px] tracking-widest text-stone-400 uppercase mb-2">{room.type}</p>
+                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">{room.name}</h3>
+                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">{room.description}</p>
                     <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
+                      {room.size && `${room.size} • `}From ${room.basePrice}/night
                     </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-      ))}
-
-      {/* Private Villas Section */}
-      {villaRooms.length > 0 && villaRooms.map((room: any, index: number) => (
-        <section key={room.id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-stone-50'} py-12 lg:py-16`}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
-              {index % 2 === 0 ? (
-                <>
-                  {/* Text Panel Left */}
-                  <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
-                    <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
-                    </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                  {/* Image Panel Right */}
-                  <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* Image Panel Left */}
-                  <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                  {/* Text Panel Right */}
-                  <div className="lg:col-span-4 bg-stone-50 p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
-                    <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
-                    </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-      ))}
-
-      {/* Room Features Section */}
-      <section className="bg-white py-12 lg:py-16 animate-on-scroll">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          {/* Two Images Side by Side */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div className="md:col-span-2 aspect-[16/9] overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1000&q=80"
-                alt="Room Interior"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              />
-            </div>
-            <div className="md:col-span-1 aspect-[3/4] overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80"
-                alt="Bathroom"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              />
-            </div>
-          </div>
-
-          {/* Centered Text Content */}
-          <div className="max-w-4xl mx-auto text-center">
-            <h3 className="font-montserrat text-xs tracking-[0.3em] text-stone-900 uppercase mb-8">
-              Thoughtful Amenities
-            </h3>
-            <p className="font-montserrat text-sm text-stone-600 leading-relaxed">
-              Every accommodation is equipped with premium amenities designed for your comfort and convenience. 
-              Enjoy plush king-size beds with luxury linens, spacious marble bathrooms with rain showers and soaking tubs, 
-              complimentary Wi-Fi, climate control, and a well-stocked minibar. Personal butler service is available 
-              24/7 to attend to your every need, ensuring a seamless and memorable stay.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Pavilion Rooms Section */}
-      {pavilionRooms.length > 0 && pavilionRooms.map((room: any, index: number) => (
-        <section key={room.id} className={`${index % 2 === 0 ? 'bg-stone-50' : 'bg-white'} py-16 lg:py-20`}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
-              {index % 2 === 0 ? (
-                <>
-                  {/* Text Panel Left */}
-                  <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
-                    <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
-                    </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                  {/* Image Panel Right */}
-                  <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* Image Panel Left */}
-                  <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                  {/* Text Panel Right */}
-                  <div className="lg:col-span-4 bg-stone-50 p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
-                    <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
-                    </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-      ))}
-
-      {/* Residence Section */}
-      {residenceRooms.length > 0 && residenceRooms.map((room: any, index: number) => (
-        <section key={room.id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-stone-50'} py-12 lg:py-16`}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
-              {index % 2 === 0 ? (
-                <>
-                  {/* Text Panel Left */}
-                  <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
-                    <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
-                    </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                  {/* Image Panel Right */}
-                  <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* Image Panel Left */}
-                  <div className="lg:col-span-8 h-[400px] lg:h-[500px] overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                  </div>
-                  {/* Text Panel Right */}
-                  <div className="lg:col-span-4 bg-stone-50 p-8 lg:p-10 flex flex-col justify-center">
-                    <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                      {room.name}
-                    </h3>
-                    <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                      {room.description}
-                    </p>
-                    <p className="font-montserrat text-xs text-stone-500 uppercase tracking-wider mb-6">
-                      {room.size} • From ${room.basePrice}/night
-                    </p>
-                    <button
-                      onClick={() => setSelectedRoom(room)}
-                      className="inline-block text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity"
-                    >
+                    <button onClick={() => setSelectedRoom(room)} className="self-start text-xs font-montserrat tracking-widest text-stone-900 uppercase border-b border-stone-900 pb-1 hover:opacity-60 transition-opacity">
                       Explore
                     </button>
                   </div>
@@ -438,35 +169,6 @@ const AccommodationPage = () => {
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/20" />
-        </div>
-      </section>
-
-      {/* Family Suites Section */}
-      <section className="bg-stone-50 py-12 lg:py-16 animate-on-scroll">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
-            <div className="lg:col-span-4 bg-white p-8 lg:p-10 flex flex-col justify-center">
-              <h3 className="font-montserrat text-xs tracking-[0.25em] text-stone-900 uppercase mb-6">
-                Family Suites
-              </h3>
-              <p className="font-montserrat text-sm text-stone-600 leading-relaxed mb-4">
-                Designed with families in mind, our spacious family suites offer interconnecting rooms, dedicated 
-                children's areas, and thoughtful amenities for guests of all ages. Create lasting memories in a 
-                setting that caters to everyone's needs.
-              </p>
-              <p className="font-montserrat text-sm text-stone-600 leading-relaxed">
-                Enjoy the convenience of separate sleeping areas, multiple bathrooms, and private outdoor spaces 
-                where the whole family can relax and reconnect.
-              </p>
-            </div>
-            <div className="lg:col-span-8 aspect-[16/10] lg:aspect-auto overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=1200&q=80"
-                alt="Family Suite"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              />
-            </div>
-          </div>
         </div>
       </section>
 

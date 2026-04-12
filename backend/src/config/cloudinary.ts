@@ -36,20 +36,46 @@ cloudinary.config({
 // Export configuration status
 export const isCloudinaryConfigured = isConfigured;
 
-// Create Cloudinary storage for multer
-const storage = new CloudinaryStorage({
+// Create Cloudinary storage for images
+const imageStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: async (req, file) => {
     return {
-      folder: 'editionsystem/resorts',
+      folder: 'editionsystem/resorts/images',
       allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
       transformation: [{ width: 1920, height: 1080, crop: 'limit' }],
-      public_id: `resort-${Date.now()}-${Math.round(Math.random() * 1E9)}`,
+      public_id: `resort-image-${Date.now()}-${Math.round(Math.random() * 1E9)}`,
+      resource_type: 'image',
     };
   },
 });
 
-const fileFilter = (req: any, file: any, cb: any) => {
+// Create Cloudinary storage for media (videos, GIFs, etc.)
+const mediaStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: async (req, file) => {
+    // Determine resource type based on file mimetype
+    let resourceType: 'image' | 'video' | 'raw' = 'image';
+    let folder = 'editionsystem/resorts/media';
+    
+    if (file.mimetype.startsWith('video/')) {
+      resourceType = 'video';
+      folder = 'editionsystem/resorts/videos';
+    } else if (file.mimetype === 'image/gif') {
+      resourceType = 'image';
+      folder = 'editionsystem/resorts/gifs';
+    }
+    
+    return {
+      folder: folder,
+      allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'],
+      public_id: `resort-media-${Date.now()}-${Math.round(Math.random() * 1E9)}`,
+      resource_type: resourceType,
+    };
+  },
+});
+
+const imageFileFilter = (req: any, file: any, cb: any) => {
   const allowedTypes = /jpeg|jpg|png|gif|webp/;
   const mimetype = allowedTypes.test(file.mimetype);
 
@@ -60,12 +86,35 @@ const fileFilter = (req: any, file: any, cb: any) => {
   }
 };
 
+const mediaFileFilter = (req: any, file: any, cb: any) => {
+  const allowedImageTypes = /jpeg|jpg|png|gif|webp/;
+  const allowedVideoTypes = /mp4|mov|avi|webm/;
+  const isImage = allowedImageTypes.test(file.mimetype);
+  const isVideo = allowedVideoTypes.test(file.mimetype);
+
+  if (isImage || isVideo) {
+    return cb(null, true);
+  } else {
+    cb(new Error('Only image and video files are allowed (jpeg, jpg, png, gif, webp, mp4, mov, avi, webm)'));
+  }
+};
+
+// Image upload (existing - for backward compatibility)
 export const uploadToCloudinary = multer({
-  storage: storage,
+  storage: imageStorage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 5 * 1024 * 1024, // 5MB limit for images
   },
-  fileFilter: fileFilter,
+  fileFilter: imageFileFilter,
+});
+
+// Media upload (images, videos, GIFs)
+export const uploadMedia = multer({
+  storage: mediaStorage,
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50MB limit for videos
+  },
+  fileFilter: mediaFileFilter,
 });
 
 export default cloudinary;

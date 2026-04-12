@@ -1,11 +1,36 @@
 import { useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import BookingHeader from '../components/BookingHeader';
 
 const BookingPaymentPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isPaymentStep = pathname === '/booking-payment';
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [openSections, setOpenSections] = useState({ reservation: true, flight: true, requests: true });
+  const toggleSection = (key: keyof typeof openSections) =>
+    setOpenSections(prev => ({ ...prev, [key]: !prev[key] }));
+
+  const [guestData, setGuestData] = useState({
+    title: '',
+    firstName: '',
+    lastName: '',
+    email: '',
+    confirmEmail: '',
+    country: 'Rwanda',
+    phoneCountry: '+250',
+    telephone: '',
+    specialRequests: '',
+    newsletter: false,
+    arrivalFlightNumber: '',
+    arrivalDate: '',
+    arrivalTime: '',
+    departureFlightNumber: '',
+    departureDate: '',
+    departureTime: '',
+  });
 
   const [paymentData, setPaymentData] = useState({
     cardNumber: '',
@@ -19,15 +44,20 @@ const BookingPaymentPage = () => {
   const checkIn = searchParams.get('checkIn');
   const checkOut = searchParams.get('checkOut');
   const adults = searchParams.get('adults');
+  const roomId = searchParams.get('roomId');
+  const resortId = searchParams.get('resortId');
   const roomName = searchParams.get('roomName');
   const packageRate = searchParams.get('packageRate');
   const totalPrice = searchParams.get('totalPrice');
-  const bookingId = searchParams.get('bookingId');
 
   // Calculate number of nights
   const numberOfNights = checkIn && checkOut 
     ? Math.ceil((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / (1000 * 60 * 60 * 24))
     : 0;
+
+  const subtotal = parseFloat(packageRate || '0');
+  const total = parseFloat(totalPrice || '0');
+  const taxAmount = parseFloat((total - subtotal).toFixed(2));
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
@@ -35,44 +65,72 @@ const BookingPaymentPage = () => {
     return date.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Step 1: validate details → save to sessionStorage → go to payment page
+  const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setSubmitError('');
+    if (guestData.email !== guestData.confirmEmail) {
+      setSubmitError('Email addresses do not match.');
+      return;
+    }
+    sessionStorage.setItem('pendingGuest', JSON.stringify(guestData));
+    navigate(`/booking-payment?${searchParams.toString()}`);
+  };
+
+  // Step 2: read guest data → submit booking
+  const handleConfirmBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSubmitError('');
+
     try {
-      // Get booking data from sessionStorage
-      const pendingBookingStr = sessionStorage.getItem('pendingBooking');
-      if (!pendingBookingStr) {
-        alert('Booking data not found. Please start over.');
-        navigate('/');
-        return;
-      }
+      const storedGuest = sessionStorage.getItem('pendingGuest');
+      const guest = storedGuest ? JSON.parse(storedGuest) : guestData;
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-      const pendingBooking = JSON.parse(pendingBookingStr);
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+      const payload = {
+        title: guest.title,
+        firstName: guest.firstName,
+        lastName: guest.lastName,
+        email: guest.email,
+        country: guest.country,
+        phoneCountry: guest.phoneCountry,
+        telephone: guest.telephone,
+        specialRequests: guest.specialRequests,
+        newsletter: guest.newsletter,
+        arrivalFlightNumber: guest.arrivalFlightNumber,
+        arrivalDate: guest.arrivalDate,
+        arrivalTime: guest.arrivalTime,
+        departureFlightNumber: guest.departureFlightNumber,
+        departureDate: guest.departureDate,
+        departureTime: guest.departureTime,
+        roomId,
+        resortId,
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+        adults: parseInt(adults || '2'),
+        children: 0,
+        subtotal,
+        taxAmount,
+        totalAmount: total,
+      };
 
-      // Submit booking to backend
       const response = await fetch(`${API_URL}/api/bookings/guest`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(pendingBooking),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Failed to create booking');
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to create booking');
-      }
-
-      // Clear pending booking from sessionStorage
-      sessionStorage.removeItem('pendingBooking');
-
-      // Navigate to confirmation page with booking ID
+      sessionStorage.removeItem('pendingGuest');
       navigate(`/booking-confirmation/${data.data.booking.id}`);
     } catch (error: any) {
       console.error('Booking submission error:', error);
-      alert('Failed to create booking. Please try again.');
+      setSubmitError(error.message || 'Failed to create booking. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -99,7 +157,6 @@ const BookingPaymentPage = () => {
 
   return (
     <>
-      <BookingHeader />
       <div className="min-h-screen bg-white pt-20 animate-fadeIn">
         {/* Progress Stepper */}
         <div className="border-b border-stone-200 py-8 animate-slideDown">
@@ -116,20 +173,31 @@ const BookingPaymentPage = () => {
             {/* Connecting Line */}
             <div className="absolute top-5 md:top-6 left-0 right-0 h-0.5 bg-stone-200 z-0"></div>
 
-            {/* Step 2 - Completed */}
+            {/* Step 2 - Active on /booking-details, Completed on /booking-payment */}
             <div className="flex flex-col items-center flex-1 relative z-10">
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#8B7355] flex items-center justify-center mb-2 md:mb-3">
-                <span className="text-xs md:text-sm font-montserrat font-bold text-white">02</span>
+              <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center mb-2 md:mb-3 ${
+                isPaymentStep ? 'bg-[#8B7355]' : 'border-2 border-stone-900 bg-white'
+              }`}>
+                {isPaymentStep
+                  ? <Check size={20} className="text-white" />
+                  : <span className="text-xs md:text-sm font-montserrat font-bold">02</span>
+                }
               </div>
-              <span className="text-[9px] md:text-[10px] font-montserrat tracking-widest uppercase text-stone-900">Your Details</span>
+              <span className={`text-[9px] md:text-[10px] font-montserrat tracking-widest uppercase ${
+                isPaymentStep ? 'text-stone-900' : 'font-bold text-stone-900'
+              }`}>Your Details</span>
             </div>
 
-            {/* Step 3 - Active */}
+            {/* Step 3 - Active on /booking-payment */}
             <div className="flex flex-col items-center flex-1 relative z-10">
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full border-2 border-stone-900 bg-white flex items-center justify-center mb-2 md:mb-3">
+              <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center mb-2 md:mb-3 ${
+                isPaymentStep ? 'border-2 border-stone-900 bg-white' : 'bg-stone-200'
+              }`}>
                 <span className="text-xs md:text-sm font-montserrat font-bold">03</span>
               </div>
-              <span className="text-[9px] md:text-[10px] font-montserrat tracking-widest uppercase font-bold text-stone-900">Confirmation</span>
+              <span className={`text-[9px] md:text-[10px] font-montserrat tracking-widest uppercase ${
+                isPaymentStep ? 'font-bold text-stone-900' : 'text-stone-400'
+              }`}>Confirmation</span>
             </div>
           </div>
         </div>
@@ -137,7 +205,9 @@ const BookingPaymentPage = () => {
 
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 animate-slideUp">
-          <h1 className="text-2xl md:text-3xl font-cormorant text-center mb-8 md:mb-12">PAYMENT</h1>
+          <h1 className="text-2xl md:text-3xl font-cormorant text-center mb-8 md:mb-12">
+            {isPaymentStep ? 'PAYMENT' : 'YOUR DETAILS'}
+          </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left Column - Booking Summary */}
@@ -213,10 +283,143 @@ const BookingPaymentPage = () => {
             </div>
           </div>
 
-          {/* Right Column - Payment Form */}
+          {/* Right Column */}
           <div>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={isPaymentStep ? handleConfirmBooking : handleProceedToPayment}>
+              {/* Reservation Information */}
               <div className="mb-8">
+                <button type="button" onClick={() => toggleSection('reservation')} className="w-full flex items-center justify-between mb-6">
+                  <h2 className="text-xs font-montserrat tracking-widest uppercase font-bold">RESERVATION INFORMATION</h2>
+                  <span className="text-lg font-light text-stone-600 leading-none">{openSections.reservation ? '−' : '+'}</span>
+                </button>
+                {openSections.reservation && <>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">TITLE*</label>
+                  <select value={guestData.title} onChange={(e) => setGuestData({...guestData, title: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900 bg-white" required>
+                    <option value="">Choose title</option>
+                    <option value="MR">Mr</option>
+                    <option value="MRS">Mrs</option>
+                    <option value="MS">Ms</option>
+                    <option value="DR">Dr</option>
+                  </select>
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">FIRST NAME*</label>
+                  <input type="text" value={guestData.firstName} onChange={(e) => setGuestData({...guestData, firstName: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" required />
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">LAST NAME*</label>
+                  <input type="text" value={guestData.lastName} onChange={(e) => setGuestData({...guestData, lastName: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" required />
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">TELEPHONE NUMBER*</label>
+                  <div className="flex">
+                    <input type="text" value={guestData.phoneCountry} onChange={(e) => setGuestData({...guestData, phoneCountry: e.target.value})} className="w-20 border border-stone-300 border-r-0 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900 text-center" placeholder="+250" />
+                    <input type="tel" value={guestData.telephone} onChange={(e) => setGuestData({...guestData, telephone: e.target.value})} className="flex-1 border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" placeholder="788 000 000" required />
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">EMAIL*</label>
+                  <input type="email" value={guestData.email} onChange={(e) => setGuestData({...guestData, email: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" required />
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">CONFIRM EMAIL*</label>
+                  <input type="email" value={guestData.confirmEmail} onChange={(e) => setGuestData({...guestData, confirmEmail: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" required />
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">COUNTRY OF RESIDENCE*</label>
+                  <input type="text" value={guestData.country} onChange={(e) => setGuestData({...guestData, country: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" required />
+                </div>
+                </>
+                }
+              </div>
+
+              {/* Flight Information */}
+              <div className="mb-8">
+                <button type="button" onClick={() => toggleSection('flight')} className="w-full flex items-center justify-between mb-4">
+                  <h2 className="text-xs font-montserrat tracking-widest uppercase font-bold">FLIGHT INFORMATION</h2>
+                  <span className="text-lg font-light text-stone-600 leading-none">{openSections.flight ? '−' : '+'}</span>
+                </button>
+                {openSections.flight && <>
+
+                <p className="text-[10px] font-montserrat tracking-widest uppercase text-stone-500 mb-3">FLIGHT ARRIVAL DETAILS</p>
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div>
+                    <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">FLIGHT NUMBER</label>
+                    <input type="text" value={guestData.arrivalFlightNumber} onChange={(e) => setGuestData({...guestData, arrivalFlightNumber: e.target.value})} className="w-full border border-stone-300 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" placeholder="RW101" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">DATE</label>
+                    <input type="date" value={guestData.arrivalDate} onChange={(e) => setGuestData({...guestData, arrivalDate: e.target.value})} className="w-full border border-stone-300 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">TIME</label>
+                    <input type="time" value={guestData.arrivalTime} onChange={(e) => setGuestData({...guestData, arrivalTime: e.target.value})} className="w-full border border-stone-300 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" />
+                  </div>
+                </div>
+
+                <p className="text-[10px] font-montserrat tracking-widest uppercase text-stone-500 mb-3">FLIGHT DEPARTURE DETAILS</p>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">FLIGHT NUMBER</label>
+                    <input type="text" value={guestData.departureFlightNumber} onChange={(e) => setGuestData({...guestData, departureFlightNumber: e.target.value})} className="w-full border border-stone-300 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" placeholder="RW202" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">DATE</label>
+                    <input type="date" value={guestData.departureDate} onChange={(e) => setGuestData({...guestData, departureDate: e.target.value})} className="w-full border border-stone-300 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">TIME</label>
+                    <input type="time" value={guestData.departureTime} onChange={(e) => setGuestData({...guestData, departureTime: e.target.value})} className="w-full border border-stone-300 px-3 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900" />
+                  </div>
+                </div>
+                </>
+                }
+              </div>
+
+              {/* Special Requests */}
+              <div className="mb-8">
+                <button type="button" onClick={() => toggleSection('requests')} className="w-full flex items-center justify-between mb-4">
+                  <h2 className="text-xs font-montserrat tracking-widest uppercase font-bold">SPECIAL REQUESTS</h2>
+                  <span className="text-lg font-light text-stone-600 leading-none">{openSections.requests ? '−' : '+'}</span>
+                </button>
+                {openSections.requests && <>
+                <div className="mb-4">
+                  <label className="block text-[10px] font-montserrat tracking-widest uppercase mb-2">ADDITIONAL REQUESTS</label>
+                  <textarea rows={4} value={guestData.specialRequests} onChange={(e) => setGuestData({...guestData, specialRequests: e.target.value})} className="w-full border border-stone-300 px-4 py-3 text-sm font-montserrat focus:outline-none focus:border-stone-900 resize-none" />
+                </div>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" checked={guestData.newsletter} onChange={(e) => setGuestData({...guestData, newsletter: e.target.checked})} className="mt-0.5 accent-stone-900" />
+                  <span className="text-[10px] font-montserrat text-stone-600 leading-relaxed">Sign Up To Our Newsletter — To receive the latest news, exclusive offers, and event invitations, please check this box.</span>
+                </label>
+                </>
+                }
+              </div>
+
+              {/* Terms */}
+              <p className="text-[9px] font-montserrat text-stone-500 leading-relaxed mb-6">
+                By proceeding to payment, you are confirming you agree to the <span className="underline cursor-pointer">Booking Terms &amp; Conditions</span>, <span className="underline cursor-pointer">Cancellation policy</span>, <span className="underline cursor-pointer">Privacy Policy</span> and <span className="underline cursor-pointer">Website Terms &amp; Conditions</span>.
+              </p>
+
+              {/* Step 1 proceed button */}
+              {!isPaymentStep && (
+                <button
+                  type="submit"
+                  className="w-full bg-stone-900 text-white px-8 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-colors"
+                >
+                  PROCEED TO PAYMENT
+                </button>
+              )}
+
+              {/* Step 2: Payment method — only on /booking-payment */}
+              {isPaymentStep && <div className="mb-8">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xs font-montserrat tracking-widest uppercase font-bold">PAYMENT METHOD</h2>
                   <button
@@ -327,14 +530,25 @@ const BookingPaymentPage = () => {
                   />
                 </div>
 
+                {/* Error */}
+                {submitError && (
+                  <p className="text-red-600 text-xs font-montserrat mb-4">{submitError}</p>
+                )}
+
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full bg-stone-900 text-white px-8 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-colors"
+                  disabled={submitting}
+                  className="w-full bg-stone-900 text-white px-8 py-4 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  CONFIRM BOOKING
+                  {submitting ? 'PROCESSING...' : 'CONFIRM BOOKING'}
                 </button>
-              </div>
+              </div>}
+
+              {/* Step 1 error */}
+              {!isPaymentStep && submitError && (
+                <p className="text-red-600 text-xs font-montserrat mt-3">{submitError}</p>
+              )}
             </form>
           </div>
         </div>

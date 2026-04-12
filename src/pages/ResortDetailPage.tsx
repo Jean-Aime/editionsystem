@@ -76,11 +76,22 @@ export default function ResortDetailPage() {
     <div className="w-full bg-white">
       {/* Hero Section - Minimal & Elegant */}
       <section className="relative w-full h-screen">
-        <img
-          src={resort.image.replace('w=600&h=420', 'w=1600&h=900')}
-          alt={resort.name}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        {/\.(mp4|mov|avi|webm)$/i.test(resort.image) ? (
+          <video
+            src={resort.image}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <img
+            src={resort.image.replace('w=600&h=420', 'w=1600&h=900')}
+            alt={resort.name}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
         <div className="relative z-10 flex flex-col items-start justify-end h-full pb-16 px-10 md:px-20 max-w-4xl">
           <p className="text-xs tracking-widest text-white/70 mb-3 uppercase">
@@ -132,58 +143,39 @@ export default function ResortDetailPage() {
         </p>
       </section>
 
-      {/* Three-Column Feature Cards */}
-      <section className="animate-on-scroll max-w-7xl mx-auto px-6 md:px-12 pb-16 md:pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-          {[
-            resort.experienceCard1Title && {
-              id: 1,
-              name: resort.experienceCard1Title,
-              description: resort.experienceCard1Description || '',
-              image: resort.experienceCard1Image || gallery[0] || resort.image,
-              cta: resort.experienceCard1Cta || 'EXPLORE'
-            },
-            resort.experienceCard2Title && {
-              id: 2,
-              name: resort.experienceCard2Title,
-              description: resort.experienceCard2Description || '',
-              image: resort.experienceCard2Image || gallery[1] || resort.image,
-              cta: resort.experienceCard2Cta || 'DISCOVER'
-            },
-            resort.experienceCard3Title && {
-              id: 3,
-              name: resort.experienceCard3Title,
-              description: resort.experienceCard3Description || '',
-              image: resort.experienceCard3Image || gallery[2] || resort.image,
-              cta: resort.experienceCard3Cta || 'LEARN MORE'
-            }
-          ].filter(Boolean).map((exp: any, i: number) => (
-            <div key={exp.id || i} className="group">
-              <div className="aspect-[4/3] overflow-hidden mb-6">
-                <img 
-                  src={exp.image || gallery[i] || resort.image} 
-                  alt={exp.name} 
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
+      {/* Three-Column Experience Cards — driven by Admin > Experiences */}
+      {(resort.experiences || []).length > 0 && (
+        <section className="animate-on-scroll max-w-7xl mx-auto px-6 md:px-12 pb-16 md:pb-24">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            {(resort.experiences || []).slice(0, 3).map((exp: any) => (
+              <div key={exp.id} className="group">
+                <div className="aspect-[4/3] overflow-hidden mb-6">
+                  <img
+                    src={exp.image}
+                    alt={exp.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <div className="space-y-4">
+                  <p className="text-[10px] font-montserrat tracking-widest text-stone-400 uppercase">{exp.category}</p>
+                  <h3 className="font-cormorant text-xl font-light text-gray-900 uppercase tracking-wide leading-tight">
+                    {exp.name}
+                  </h3>
+                  <p className="text-sm font-montserrat text-gray-600 leading-relaxed line-clamp-3">
+                    {exp.shortDescription || (exp.description || '').split('\n')[0]}
+                  </p>
+                  <Link
+                    to={exp.link || `/resorts/${resort.slug}/experiences/${exp.id}`}
+                    className="inline-block text-[10px] font-montserrat tracking-[0.25em] text-gray-900 uppercase border-b border-gray-900 pb-1 hover:opacity-60 transition-opacity"
+                  >
+                    EXPLORE
+                  </Link>
+                </div>
               </div>
-              <div className="space-y-4">
-                <h3 className="font-serif text-base md:text-lg font-normal text-gray-900 uppercase tracking-[0.1em] leading-tight">
-                  {exp.name}
-                </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  {exp.description}
-                </p>
-                <Link 
-                  to={`/resorts/${resort.slug}/experiences`}
-                  className="inline-block text-[10px] tracking-[0.25em] text-gray-900 uppercase border-b border-gray-900 pb-1 hover:opacity-60 transition-opacity"
-                >
-                  {exp.cta}
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Feature Section 1 - Admin Managed */}
       {resort.featureSection1Heading && (
@@ -242,38 +234,45 @@ export default function ResortDetailPage() {
             <div className="space-y-6 md:pr-8">
               <div className="w-16 h-px bg-gray-900 mb-8"></div>
               <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl font-light text-gray-900 uppercase tracking-[0.1em] leading-tight">
-                AWE-INSPIRING DESTINATION
+                {resort.aweSectionTitle || 'AWE-INSPIRING DESTINATION'}
               </h2>
               <div className="space-y-4 text-xs md:text-sm text-gray-600 leading-relaxed">
-                <p>
-                  From the moment you arrive, fragrant fauna and flora greet you. A hidden oasis of calm and tranquility, this is a place where a world of roses and eucalyptus trees grow all year round in the fertile Rwandan soil. Not only does the plant-life contribute to everything from your welcome drink to your dinner and the logs
-                </p>
-                <p>
-                  leaning on the fire – every plant and tree is chosen to encourage flourishing conservation. Nature is not just your backdrop, constantly growing – your hideaway and your palette.
-                </p>
+                {resort.aweSectionText1 && <p>{resort.aweSectionText1}</p>}
+                {resort.aweSectionText2 && <p>{resort.aweSectionText2}</p>}
               </div>
+              {resort.aweSectionCta && (
+                <Link
+                  to="#destination"
+                  className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-6 py-2.5 hover:bg-gray-900 hover:text-white transition-all duration-300 mt-4"
+                >
+                  {resort.aweSectionCta}
+                </Link>
+              )}
             </div>
 
             {/* Right Column: Large Landscape Image */}
-            <div className="aspect-[4/3] overflow-hidden">
-              <img 
-                src={gallery[5] || gallery[2] || resort.image} 
-                alt={resort.name} 
-                className="w-full h-full object-cover"
-              />
-            </div>
+            {(resort.aweSectionImage || gallery[5] || gallery[2]) && (
+              <div className="aspect-[4/3] overflow-hidden">
+                <img 
+                  src={resort.aweSectionImage || gallery[5] || gallery[2] || resort.image} 
+                  alt={resort.name} 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* Spaces Built for Adventure Section */}
+      {resort.spacesSectionTitle && (
       <section className="animate-on-scroll bg-white py-0">
         <div className="w-full">
           <div className="grid grid-cols-1 md:grid-cols-[1.8fr_1.2fr_0.2fr] gap-0 items-stretch">
             {/* Left: Large Landscape Image - 60% Width */}
             <div className="min-h-[500px] md:min-h-[600px] overflow-hidden">
               <img 
-                src={gallery[6] || gallery[3] || resort.image} 
+                src={resort.spacesSectionImage1 || gallery[6] || gallery[3] || resort.image} 
                 alt={resort.name} 
                 className="w-full h-full object-cover"
               />
@@ -283,19 +282,19 @@ export default function ResortDetailPage() {
             <div className="bg-white p-8 md:p-12 lg:p-16 flex items-center justify-center min-h-[500px] md:min-h-[600px]">
               <div className="space-y-6 w-full">
                 <h2 className="font-serif text-lg md:text-xl lg:text-2xl font-light text-gray-900 uppercase tracking-[0.15em] leading-tight text-center">
-                  SPACES BUILT FOR ADVENTURE
+                  {resort.spacesSectionTitle}
                 </h2>
-                <div className="space-y-4 text-xs md:text-sm text-gray-600 leading-relaxed text-center">
-                  <p>
-                    Individual free-standing <span className="underline">treehouses</span> and <span className="underline">suites</span> sit suspended over sprawling gardens at eye level with the tall eucalyptus trees and volcanic surroundings. Feel the call of the trees from your secluded sanctuary where binoculars, a library of books and local Imigongo art await.
-                  </p>
-                </div>
+                {resort.spacesSectionText && (
+                  <div className="space-y-4 text-xs md:text-sm text-gray-600 leading-relaxed text-center">
+                    <p>{resort.spacesSectionText}</p>
+                  </div>
+                )}
                 <div className="flex justify-center">
                   <Link 
                     to={`/resorts/${resort.slug}/accommodation`}
                     className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all duration-300"
                   >
-                    EXPLORE ACCOMMODATION
+                    {resort.spacesSectionCta}
                   </Link>
                 </div>
               </div>
@@ -304,7 +303,7 @@ export default function ResortDetailPage() {
             {/* Right: Narrow Image Strip - 5% Width, Barely Visible */}
             <div className="min-h-[500px] md:min-h-[600px] overflow-hidden">
               <img 
-                src={gallery[7] || gallery[4] || resort.image} 
+                src={resort.spacesSectionImage2 || gallery[7] || gallery[4] || resort.image} 
                 alt={resort.name} 
                 className="w-full h-full object-cover object-left"
               />
@@ -312,13 +311,15 @@ export default function ResortDetailPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Authentic & Local Dining Section */}
+      {resort.diningSectionTitle && (
       <section className="animate-on-scroll bg-white py-20 md:py-24">
         <div className="max-w-5xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <h2 className="font-serif text-xl md:text-2xl font-light text-gray-900 uppercase tracking-[0.15em] mb-12">
-            AUTHENTIC & LOCAL
+            {resort.diningSectionTitle}
           </h2>
           
           {/* Two-Column Layout */}
@@ -327,7 +328,7 @@ export default function ResortDetailPage() {
             <div className="w-full">
               <div className="aspect-[3/4] overflow-hidden bg-gray-100">
                 <img 
-                  src={resort.image} 
+                  src={resort.diningSectionImage1 || resort.image} 
                   alt="Authentic Local Dining" 
                   className="w-full h-full object-cover"
                 />
@@ -339,7 +340,7 @@ export default function ResortDetailPage() {
               {/* Small Square Image */}
               <div className="aspect-square overflow-hidden bg-gray-100">
                 <img 
-                  src={resort.image} 
+                  src={resort.diningSectionImage2 || resort.image} 
                   alt="Fresh Ingredients" 
                   className="w-full h-full object-cover"
                 />
@@ -348,31 +349,35 @@ export default function ResortDetailPage() {
               {/* Text Content */}
               <div className="space-y-4">
                 <h3 className="font-serif text-sm md:text-base font-normal text-gray-900 uppercase tracking-[0.15em] leading-tight">
-                  SEASONAL GARDEN TO PLATE DINING
+                  {resort.diningSectionSubtitle}
                 </h3>
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
-                  Feel connected to the natural turn of life in Rwanda, with cuisine crafted and inspired by local seasonal produce. Meet with and feel inspired by the uncertainty of not knowing what your next meal will be but knowing that you will love it.
-                </p>
+                {resort.diningSectionText && (
+                  <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+                    {resort.diningSectionText}
+                  </p>
+                )}
                 <Link 
                   to={`/resorts/${resort.slug}/dining`}
                   className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-6 py-2.5 hover:bg-gray-900 hover:text-white transition-all duration-300"
                 >
-                  EXPLORE DINING
+                  {resort.diningSectionCta}
                 </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
+      )}
 
       {/* A Living, Breathing Garden Section */}
+      {resort.gardenSectionTitle && (
       <section className="animate-on-scroll bg-white py-20 md:py-24">
         <div className="max-w-6xl mx-auto px-6 md:px-12">
           <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-8 md:gap-12 items-center">
             {/* Left Column: Large Landscape Image */}
             <div className="aspect-[4/3] overflow-hidden bg-gray-100">
               <img 
-                src={(gallery && gallery[2]) || resort.image} 
+                src={resort.gardenSectionImage || (gallery && gallery[2]) || resort.image} 
                 alt="Living Garden" 
                 className="w-full h-full object-cover grayscale"
               />
@@ -382,34 +387,38 @@ export default function ResortDetailPage() {
             <div className="space-y-6">
               <div className="w-16 h-px bg-gray-900 mb-8"></div>
               <h2 className="font-serif text-xl md:text-2xl lg:text-3xl font-light text-gray-900 uppercase tracking-[0.15em] leading-tight text-center">
-                A LIVING, BREATHING GARDEN
+                {resort.gardenSectionTitle}
               </h2>
-              <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-center">
-                Be taken away by the vibrant colours and buzz of life that surrounds, where a burst of rain, peaceful blanket of mist and flutter of East African birds transport you into the moment. Overlooking the rainforest and volcanic surroundings, a world of spa treatments await at our MPHO EDITION Spa, drawing from traditional African wisdom.
-              </p>
+              {resort.gardenSectionText && (
+                <p className="text-xs md:text-sm text-gray-600 leading-relaxed text-center">
+                  {resort.gardenSectionText}
+                </p>
+              )}
               <div className="flex justify-center">
                 <Link 
                   to={`/resorts/${resort.slug}/experiences`}
                   className="inline-block text-[9px] tracking-[0.25em] text-gray-900 uppercase border border-gray-900 px-8 py-3 hover:bg-gray-900 hover:text-white transition-all duration-300"
                 >
-                  EXPLORE EXPERIENCES
+                  {resort.gardenSectionCta}
                 </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
-
+      )}
 
       {/* Full-Width Landscape Image with Parallax Effect */}
-      <section 
-        className="relative w-full h-[600px] md:h-[700px] bg-fixed bg-center bg-cover"
-        style={{
-          backgroundImage: `url(${(gallery && gallery[4]) || resort.image})`
-        }}
-      >
-        <div className="absolute inset-0 bg-black/10"></div>
-      </section>
+      {(resort.parallaxImage || (gallery && gallery[4])) && (
+        <section 
+          className="relative w-full h-[600px] md:h-[700px] bg-fixed bg-center bg-cover"
+          style={{
+            backgroundImage: `url(${resort.parallaxImage || (gallery && gallery[4]) || resort.image})`
+          }}
+        >
+          <div className="absolute inset-0 bg-black/10"></div>
+        </section>
+      )}
 
 
     </div>

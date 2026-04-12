@@ -13,13 +13,24 @@ interface ResortCardProps {
 export default function ResortCard({ image, category, name, location, description, slug = '#' }: ResortCardProps) {
   return (
     <div className="group flex flex-col">
-      {/* Image container with zoom + overlay on hover */}
+      {/* Image/Video container with zoom + overlay on hover */}
       <div className="overflow-hidden mb-4 relative">
-        <img
-          src={image}
-          alt={name}
-          className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700"
-        />
+        {/\.(mp4|mov|avi|webm)$/i.test(image) ? (
+          <video
+            src={image}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        ) : (
+          <img
+            src={image}
+            alt={name}
+            className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        )}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />
       </div>
 

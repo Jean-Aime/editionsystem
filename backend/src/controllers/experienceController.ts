@@ -14,7 +14,7 @@ export const getExperiencesByResort = async (req: Request, res: Response): Promi
         resortId: String(resortId),
         isActive: true,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     });
 
     res.json({
@@ -40,7 +40,7 @@ export const getAllExperiences = async (req: Request, res: Response): Promise<vo
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     });
 
     res.json({

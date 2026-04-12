@@ -134,8 +134,17 @@ const AdminResorts = () => {
                   <tr key={resort.id} className="hover:bg-stone-50 transition-colors">
                     <td className="px-4 md:px-6 py-3 md:py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 md:w-12 md:h-12 bg-stone-100 overflow-hidden rounded shrink-0">
-                          <img src={resort.image} alt={resort.name} className="w-full h-full object-cover" />
+                        <div className="w-10 h-10 md:w-12 md:h-12 bg-stone-100 overflow-hidden rounded shrink-0 relative">
+                          {resort.image && /\.(mp4|mov|avi|webm)$/i.test(resort.image) ? (
+                            <>
+                              <video src={resort.image} className="w-full h-full object-cover" muted preload="metadata" />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                <span className="text-white text-[8px]">▶</span>
+                              </div>
+                            </>
+                          ) : (
+                            <img src={resort.image} alt={resort.name} className="w-full h-full object-cover" />
+                          )}
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-montserrat font-bold text-gray-900 truncate">{resort.name}</p>

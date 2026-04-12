@@ -14,7 +14,8 @@ import {
   CreditCard,
   Calendar,
   UtensilsCrossed,
-  Home
+  Home,
+  Sparkles
 } from 'lucide-react';
 
 const menuItems = [
@@ -22,6 +23,7 @@ const menuItems = [
   { label: 'Resorts', path: '/admin/resorts', icon: Palmtree },
   { label: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
   { label: 'Calendar', path: '/admin/calendar', icon: Calendar },
+  { label: 'Experiences', path: '/admin/experiences', icon: Sparkles },
   { label: 'Dining', path: '/admin/dining', icon: UtensilsCrossed },
   { label: 'Users', path: '/admin/users', icon: Users },
   { label: 'Payments', path: '/admin/payments', icon: CreditCard },

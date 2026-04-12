@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
 import { Save, X, Upload, MapPin, Globe, Image as ImageIcon } from 'lucide-react';
 import { resortService, uploadService } from '../../services/api';
+import ImageUploadField from '../../components/admin/ImageUploadField';
 
 const AdminResortForm = () => {
   const { id } = useParams();
@@ -16,6 +17,7 @@ const AdminResortForm = () => {
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [error, setError] = useState('');
   const [uploadMode, setUploadMode] = useState<'url' | 'upload'>('upload');
+  const [featuredMediaType, setFeaturedMediaType] = useState<'image' | 'video'>('image');
   const [galleryMode, setGalleryMode] = useState<'url' | 'upload'>('upload');
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [formData, setFormData] = useState({
@@ -49,14 +51,17 @@ const AdminResortForm = () => {
     experienceCard1Description: '',
     experienceCard1Image: '',
     experienceCard1Cta: 'EXPLORE',
+    experienceCard1Link: '',
     experienceCard2Title: '',
     experienceCard2Description: '',
     experienceCard2Image: '',
     experienceCard2Cta: 'DISCOVER',
+    experienceCard2Link: '',
     experienceCard3Title: '',
     experienceCard3Description: '',
     experienceCard3Image: '',
     experienceCard3Cta: 'LEARN MORE',
+    experienceCard3Link: '',
     // Feature Sections
     featureSection1Heading: '',
     featureSection1Text: '',
@@ -66,6 +71,32 @@ const AdminResortForm = () => {
     featureSection2Text: '',
     featureSection2Image: '',
     featureSection2Cta: 'EXPLORE',
+    // Awe-Inspiring Destination
+    aweSectionTitle: '',
+    aweSectionText1: '',
+    aweSectionText2: '',
+    aweSectionCta: 'DISCOVER',
+    aweSectionImage: '',
+    // Spaces Built for Adventure
+    spacesSectionTitle: '',
+    spacesSectionText: '',
+    spacesSectionCta: 'EXPLORE ACCOMMODATION',
+    spacesSectionImage1: '',
+    spacesSectionImage2: '',
+    // Authentic & Local Dining
+    diningSectionTitle: '',
+    diningSectionSubtitle: '',
+    diningSectionText: '',
+    diningSectionCta: 'EXPLORE DINING',
+    diningSectionImage1: '',
+    diningSectionImage2: '',
+    // A Living Breathing Garden
+    gardenSectionTitle: '',
+    gardenSectionText: '',
+    gardenSectionCta: 'EXPLORE EXPERIENCES',
+    gardenSectionImage: '',
+    // Parallax Banner
+    parallaxImage: '',
   });
 
   useEffect(() => {
@@ -127,14 +158,17 @@ const AdminResortForm = () => {
           experienceCard1Description: resort.experienceCard1Description || '',
           experienceCard1Image: resort.experienceCard1Image || '',
           experienceCard1Cta: resort.experienceCard1Cta || 'EXPLORE',
+          experienceCard1Link: (resort as any).experienceCard1Link || '',
           experienceCard2Title: resort.experienceCard2Title || '',
           experienceCard2Description: resort.experienceCard2Description || '',
           experienceCard2Image: resort.experienceCard2Image || '',
           experienceCard2Cta: resort.experienceCard2Cta || 'DISCOVER',
+          experienceCard2Link: (resort as any).experienceCard2Link || '',
           experienceCard3Title: resort.experienceCard3Title || '',
           experienceCard3Description: resort.experienceCard3Description || '',
           experienceCard3Image: resort.experienceCard3Image || '',
           experienceCard3Cta: resort.experienceCard3Cta || 'LEARN MORE',
+          experienceCard3Link: (resort as any).experienceCard3Link || '',
           // Feature Sections
           featureSection1Heading: resort.featureSection1Heading || '',
           featureSection1Text: resort.featureSection1Text || '',
@@ -144,6 +178,32 @@ const AdminResortForm = () => {
           featureSection2Text: resort.featureSection2Text || '',
           featureSection2Image: resort.featureSection2Image || '',
           featureSection2Cta: resort.featureSection2Cta || 'EXPLORE',
+          // Awe-Inspiring Destination
+          aweSectionTitle: resort.aweSectionTitle || '',
+          aweSectionText1: resort.aweSectionText1 || '',
+          aweSectionText2: resort.aweSectionText2 || '',
+          aweSectionCta: resort.aweSectionCta || 'DISCOVER',
+          aweSectionImage: resort.aweSectionImage || '',
+          // Spaces Built for Adventure
+          spacesSectionTitle: resort.spacesSectionTitle || '',
+          spacesSectionText: resort.spacesSectionText || '',
+          spacesSectionCta: resort.spacesSectionCta || 'EXPLORE ACCOMMODATION',
+          spacesSectionImage1: resort.spacesSectionImage1 || '',
+          spacesSectionImage2: resort.spacesSectionImage2 || '',
+          // Authentic & Local Dining
+          diningSectionTitle: resort.diningSectionTitle || '',
+          diningSectionSubtitle: resort.diningSectionSubtitle || '',
+          diningSectionText: resort.diningSectionText || '',
+          diningSectionCta: resort.diningSectionCta || 'EXPLORE DINING',
+          diningSectionImage1: resort.diningSectionImage1 || '',
+          diningSectionImage2: resort.diningSectionImage2 || '',
+          // A Living Breathing Garden
+          gardenSectionTitle: resort.gardenSectionTitle || '',
+          gardenSectionText: resort.gardenSectionText || '',
+          gardenSectionCta: resort.gardenSectionCta || 'EXPLORE EXPERIENCES',
+          gardenSectionImage: resort.gardenSectionImage || '',
+          // Parallax Banner
+          parallaxImage: resort.parallaxImage || '',
         });
       }
     } catch (err: any) {
@@ -168,18 +228,31 @@ const AdminResortForm = () => {
     });
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFeaturedMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const isVideo = file.type.startsWith('video/');
 
     try {
       setUploading(true);
       setError('');
-      const response = await uploadService.uploadImage(file);
-      const imageUrl = response.data.url;
-      setFormData({ ...formData, image: imageUrl });
+
+      let mediaUrl: string;
+
+      if (isVideo) {
+        const response = await uploadService.uploadMedia(file);
+        mediaUrl = response.data.url;
+        setFeaturedMediaType('video');
+      } else {
+        const response = await uploadService.uploadImage(file);
+        mediaUrl = response.data.url;
+        setFeaturedMediaType('image');
+      }
+
+      setFormData(prev => ({ ...prev, image: mediaUrl }));
     } catch (err: any) {
-      setError('Failed to upload image: ' + err.message);
+      setError('Failed to upload media: ' + err.message);
     } finally {
       setUploading(false);
     }
@@ -192,13 +265,13 @@ const AdminResortForm = () => {
     try {
       setUploadingGallery(true);
       setError('');
-      
+
       const fileArray = Array.from(files);
       const response = await uploadService.uploadMultipleImages(fileArray);
-      
+
       // Cloudinary returns full URLs, no need to prepend API_BASE_URL
       const uploadedUrls = response.data.images.map((img: any) => img.url);
-      
+
       const newGallery = [...galleryImages, ...uploadedUrls];
       setGalleryImages(newGallery);
       setFormData({ ...formData, gallery: JSON.stringify(newGallery) });
@@ -230,12 +303,21 @@ const AdminResortForm = () => {
     setError('');
 
     try {
+      // Convert types for PostgreSQL compatibility
       const resortData = {
         ...formData,
         slug: formData.slug || generateSlug(formData.name),
+        // Convert taxRate from string to number for PostgreSQL Decimal type
+        taxRate: parseFloat(formData.taxRate) || 0.00,
+        // Ensure totalRooms is integer
+        totalRooms: parseInt(formData.totalRooms.toString()) || 0,
       };
 
       console.log('Submitting resort data:', { isEditing, id, resortData });
+      console.log('Type conversions:', {
+        taxRate: { original: formData.taxRate, converted: resortData.taxRate, type: typeof resortData.taxRate },
+        totalRooms: { original: formData.totalRooms, converted: resortData.totalRooms, type: typeof resortData.totalRooms }
+      });
 
       let response;
       if (isEditing) {
@@ -467,17 +549,12 @@ const AdminResortForm = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Card Image URL</label>
-                  <input 
-                    type="text" 
-                    value={formData.experienceCard1Image}
-                    onChange={(e) => setFormData({...formData, experienceCard1Image: e.target.value})}
-                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    placeholder="https://..."
-                  />
-                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Use Unsplash or other image URL</p>
-                </div>
+                <ImageUploadField
+                  label="Card Image"
+                  value={formData.experienceCard1Image}
+                  onChange={(url) => setFormData({...formData, experienceCard1Image: url})}
+                  hint="Displayed as the card thumbnail (4:3 ratio recommended)"
+                />
 
                 <div>
                   <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Call-to-Action Text</label>
@@ -488,6 +565,17 @@ const AdminResortForm = () => {
                     className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
                     placeholder="e.g. EXPLORE"
                   />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Link URL</label>
+                  <input 
+                    type="text" 
+                    value={(formData as any).experienceCard1Link}
+                    onChange={(e) => setFormData({...formData, experienceCard1Link: e.target.value} as any)}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. /experiences or /experiences#spa"
+                  />
+                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Where the Explore button navigates. Leave blank to go to the resort's experiences page.</p>
                 </div>
               </div>
             </div>
@@ -519,17 +607,12 @@ const AdminResortForm = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Card Image URL</label>
-                  <input 
-                    type="text" 
-                    value={formData.experienceCard2Image}
-                    onChange={(e) => setFormData({...formData, experienceCard2Image: e.target.value})}
-                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    placeholder="https://..."
-                  />
-                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Use Unsplash or other image URL</p>
-                </div>
+                <ImageUploadField
+                  label="Card Image"
+                  value={formData.experienceCard2Image}
+                  onChange={(url) => setFormData({...formData, experienceCard2Image: url})}
+                  hint="Displayed as the card thumbnail (4:3 ratio recommended)"
+                />
 
                 <div>
                   <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Call-to-Action Text</label>
@@ -540,6 +623,17 @@ const AdminResortForm = () => {
                     className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
                     placeholder="e.g. DISCOVER"
                   />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Link URL</label>
+                  <input 
+                    type="text" 
+                    value={(formData as any).experienceCard2Link}
+                    onChange={(e) => setFormData({...formData, experienceCard2Link: e.target.value} as any)}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. /experiences or /experiences#dining"
+                  />
+                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Where the Discover button navigates. Leave blank to go to the resort's experiences page.</p>
                 </div>
               </div>
             </div>
@@ -571,17 +665,12 @@ const AdminResortForm = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Card Image URL</label>
-                  <input 
-                    type="text" 
-                    value={formData.experienceCard3Image}
-                    onChange={(e) => setFormData({...formData, experienceCard3Image: e.target.value})}
-                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    placeholder="https://..."
-                  />
-                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Use Unsplash or other image URL</p>
-                </div>
+                <ImageUploadField
+                  label="Card Image"
+                  value={formData.experienceCard3Image}
+                  onChange={(url) => setFormData({...formData, experienceCard3Image: url})}
+                  hint="Displayed as the card thumbnail (4:3 ratio recommended)"
+                />
 
                 <div>
                   <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Call-to-Action Text</label>
@@ -592,6 +681,17 @@ const AdminResortForm = () => {
                     className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
                     placeholder="e.g. LEARN MORE"
                   />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Link URL</label>
+                  <input 
+                    type="text" 
+                    value={(formData as any).experienceCard3Link}
+                    onChange={(e) => setFormData({...formData, experienceCard3Link: e.target.value} as any)}
+                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
+                    placeholder="e.g. /experiences or /experiences#wellness"
+                  />
+                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Where the Learn More button navigates. Leave blank to go to the resort's experiences page.</p>
                 </div>
               </div>
             </div>
@@ -624,17 +724,12 @@ const AdminResortForm = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Section Image URL</label>
-                  <input 
-                    type="text" 
-                    value={formData.featureSection1Image}
-                    onChange={(e) => setFormData({...formData, featureSection1Image: e.target.value})}
-                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    placeholder="https://..."
-                  />
-                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Use Unsplash or other image URL</p>
-                </div>
+                <ImageUploadField
+                  label="Section Image"
+                  value={formData.featureSection1Image}
+                  onChange={(url) => setFormData({...formData, featureSection1Image: url})}
+                  hint="Portrait image displayed alongside the text (3:4 ratio recommended)"
+                />
 
                 <div>
                   <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Call-to-Action Text</label>
@@ -677,17 +772,12 @@ const AdminResortForm = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Section Image URL</label>
-                  <input 
-                    type="text" 
-                    value={formData.featureSection2Image}
-                    onChange={(e) => setFormData({...formData, featureSection2Image: e.target.value})}
-                    className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                    placeholder="https://..."
-                  />
-                  <p className="text-[9px] font-montserrat text-stone-400 mt-1">Use Unsplash or other image URL</p>
-                </div>
+                <ImageUploadField
+                  label="Section Image"
+                  value={formData.featureSection2Image}
+                  onChange={(url) => setFormData({...formData, featureSection2Image: url})}
+                  hint="Portrait image displayed alongside the text (2:3 ratio recommended)"
+                />
 
                 <div>
                   <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Call-to-Action Text</label>
@@ -699,6 +789,144 @@ const AdminResortForm = () => {
                     placeholder="e.g. EXPLORE"
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Awe-Inspiring Destination Section */}
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Awe-Inspiring Destination</h3>
+              <p className="text-[9px] font-montserrat text-stone-400">Two-column section with text and image</p>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Section Title</label>
+                  <input type="text" value={formData.aweSectionTitle} onChange={(e) => setFormData({...formData, aweSectionTitle: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. AWE-INSPIRING DESTINATION" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Paragraph 1</label>
+                  <textarea rows={3} value={formData.aweSectionText1} onChange={(e) => setFormData({...formData, aweSectionText1: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none" placeholder="First paragraph of body text..." />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Paragraph 2</label>
+                  <textarea rows={3} value={formData.aweSectionText2} onChange={(e) => setFormData({...formData, aweSectionText2: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none" placeholder="Second paragraph of body text..." />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">CTA Button Text</label>
+                  <input type="text" value={formData.aweSectionCta} onChange={(e) => setFormData({...formData, aweSectionCta: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. DISCOVER" />
+                </div>
+                <ImageUploadField
+                  label="Section Image"
+                  value={formData.aweSectionImage}
+                  onChange={(url) => setFormData({...formData, aweSectionImage: url})}
+                  hint="Right-column landscape image (4:3 ratio recommended)"
+                />
+              </div>
+            </div>
+
+            {/* Spaces Built for Adventure Section */}
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Spaces Built for Adventure</h3>
+              <p className="text-[9px] font-montserrat text-stone-400">Full-width three-column layout with two images and text</p>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Section Title</label>
+                  <input type="text" value={formData.spacesSectionTitle} onChange={(e) => setFormData({...formData, spacesSectionTitle: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. SPACES BUILT FOR ADVENTURE" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Body Text</label>
+                  <textarea rows={4} value={formData.spacesSectionText} onChange={(e) => setFormData({...formData, spacesSectionText: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none" placeholder="Describe accommodation spaces..." />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">CTA Button Text</label>
+                  <input type="text" value={formData.spacesSectionCta} onChange={(e) => setFormData({...formData, spacesSectionCta: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. EXPLORE ACCOMMODATION" />
+                </div>
+                <ImageUploadField
+                  label="Left Large Image"
+                  value={formData.spacesSectionImage1}
+                  onChange={(url) => setFormData({...formData, spacesSectionImage1: url})}
+                  hint="Main large image on the left (60% width, landscape recommended)"
+                />
+                <ImageUploadField
+                  label="Right Narrow Image"
+                  value={formData.spacesSectionImage2}
+                  onChange={(url) => setFormData({...formData, spacesSectionImage2: url})}
+                  hint="Narrow strip image on the far right edge"
+                />
+              </div>
+            </div>
+
+            {/* Authentic & Local Dining Section */}
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Authentic & Local Dining</h3>
+              <p className="text-[9px] font-montserrat text-stone-400">Two-column layout with two images and dining description</p>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Section Heading</label>
+                  <input type="text" value={formData.diningSectionTitle} onChange={(e) => setFormData({...formData, diningSectionTitle: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. AUTHENTIC & LOCAL" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Sub-Heading</label>
+                  <input type="text" value={formData.diningSectionSubtitle} onChange={(e) => setFormData({...formData, diningSectionSubtitle: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. SEASONAL GARDEN TO PLATE DINING" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Body Text</label>
+                  <textarea rows={4} value={formData.diningSectionText} onChange={(e) => setFormData({...formData, diningSectionText: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none" placeholder="Describe the dining experience..." />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">CTA Button Text</label>
+                  <input type="text" value={formData.diningSectionCta} onChange={(e) => setFormData({...formData, diningSectionCta: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. EXPLORE DINING" />
+                </div>
+                <ImageUploadField
+                  label="Portrait Image (Left)"
+                  value={formData.diningSectionImage1}
+                  onChange={(url) => setFormData({...formData, diningSectionImage1: url})}
+                  hint="Large portrait on the left column (3:4 ratio recommended)"
+                />
+                <ImageUploadField
+                  label="Square Image (Right)"
+                  value={formData.diningSectionImage2}
+                  onChange={(url) => setFormData({...formData, diningSectionImage2: url})}
+                  hint="Small square image above the text on the right (1:1 ratio recommended)"
+                />
+              </div>
+            </div>
+
+            {/* A Living Breathing Garden Section */}
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">A Living, Breathing Garden</h3>
+              <p className="text-[9px] font-montserrat text-stone-400">Two-column layout: landscape image left, text right</p>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Section Title</label>
+                  <input type="text" value={formData.gardenSectionTitle} onChange={(e) => setFormData({...formData, gardenSectionTitle: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. A LIVING, BREATHING GARDEN" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">Body Text</label>
+                  <textarea rows={4} value={formData.gardenSectionText} onChange={(e) => setFormData({...formData, gardenSectionText: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900 resize-none" placeholder="Describe the garden / nature / spa experience..." />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-2">CTA Button Text</label>
+                  <input type="text" value={formData.gardenSectionCta} onChange={(e) => setFormData({...formData, gardenSectionCta: e.target.value})} className="w-full border border-stone-200 px-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900" placeholder="e.g. EXPLORE EXPERIENCES" />
+                </div>
+                <ImageUploadField
+                  label="Landscape Image"
+                  value={formData.gardenSectionImage}
+                  onChange={(url) => setFormData({...formData, gardenSectionImage: url})}
+                  hint="Displayed grayscale on the left (4:3 ratio recommended)"
+                />
+              </div>
+            </div>
+
+            {/* Full-Width Parallax Banner */}
+            <div className="bg-white border border-stone-200 shadow-sm p-8 space-y-6">
+              <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Full-Width Parallax Banner</h3>
+              <p className="text-[9px] font-montserrat text-stone-400">Full-screen background image at the bottom of the page</p>
+              <div>
+                <ImageUploadField
+                  label="Parallax Background Image"
+                  value={formData.parallaxImage}
+                  onChange={(url) => setFormData({...formData, parallaxImage: url})}
+                  hint="Wide landscape used as fixed parallax background (1600×900 recommended)"
+                />
               </div>
             </div>
 
@@ -966,8 +1194,9 @@ const AdminResortForm = () => {
               <h3 className="font-cormorant text-xl tracking-wide uppercase border-b border-stone-100 pb-4">Media</h3>
               
               <div>
-                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-3">Featured Image</label>
-                
+                <label className="block text-[10px] font-montserrat tracking-widest text-stone-400 uppercase mb-1">Featured Image / Video</label>
+                <p className="text-[9px] font-montserrat text-stone-400 mb-3">Upload an image or video to use as the featured media for this resort</p>
+
                 {/* Toggle between Upload and URL */}
                 <div className="flex items-center gap-2 mb-4">
                   <button
@@ -1001,8 +1230,8 @@ const AdminResortForm = () => {
                     <div className="border-2 border-dashed border-stone-300 rounded-lg p-6 text-center hover:border-stone-400 transition-colors">
                       <input
                         type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
+                        accept="image/*,video/mp4,video/mov,video/avi,video/webm"
+                        onChange={handleFeaturedMediaUpload}
                         className="hidden"
                         id="image-upload"
                         disabled={uploading}
@@ -1013,10 +1242,13 @@ const AdminResortForm = () => {
                       >
                         <Upload size={32} className="text-stone-400 mb-3" />
                         <p className="text-xs font-montserrat text-stone-600 mb-1">
-                          {uploading ? 'Uploading...' : 'Click to upload image'}
+                          {uploading ? 'Uploading...' : 'Click to upload image or video'}
                         </p>
                         <p className="text-[10px] font-montserrat text-stone-400">
-                          PNG, JPG, GIF, WEBP up to 5MB
+                          Images: PNG, JPG, GIF, WEBP (max 5MB)
+                        </p>
+                        <p className="text-[10px] font-montserrat text-stone-400">
+                          Videos: MP4, MOV, AVI, WEBM (max 50MB)
                         </p>
                       </label>
                     </div>
@@ -1029,7 +1261,7 @@ const AdminResortForm = () => {
                       value={formData.image}
                       onChange={(e) => setFormData({ ...formData, image: e.target.value })}
                       className="w-full border border-stone-200 pl-10 pr-4 py-3 text-xs font-montserrat outline-none focus:border-stone-900"
-                      placeholder="https://images.unsplash.com/..."
+                      placeholder="https://images.unsplash.com/... or https://video-url.mp4"
                     />
                   </div>
                 )}
@@ -1037,12 +1269,30 @@ const AdminResortForm = () => {
                 {formData.image && (
                   <div className="mt-4">
                     <p className="text-[10px] font-montserrat text-stone-400 uppercase mb-2">Preview</p>
-                    <div className="aspect-video w-full overflow-hidden border border-stone-100 rounded">
-                      <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                    <div className="aspect-video w-full overflow-hidden border border-stone-100 rounded bg-stone-50">
+                      {featuredMediaType === 'video' || formData.image.match(/\.(mp4|mov|avi|webm)$/i) ? (
+                        <video
+                          src={formData.image}
+                          controls
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                        />
+                      ) : (
+                        <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                      )}
                     </div>
-                    <p className="text-[9px] font-montserrat text-stone-400 mt-2 break-all">
-                      {formData.image}
-                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <span className={`px-2 py-0.5 text-[9px] font-montserrat uppercase tracking-widest rounded ${
+                        featuredMediaType === 'video' || formData.image.match(/\.(mp4|mov|avi|webm)$/i)
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'bg-green-100 text-green-700'
+                      }`}>
+                        {featuredMediaType === 'video' || formData.image.match(/\.(mp4|mov|avi|webm)$/i) ? '🎥 Video' : '🖼️ Image'}
+                      </span>
+                      <p className="text-[9px] font-montserrat text-stone-400 break-all flex-1">
+                        {formData.image}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>
