@@ -4,10 +4,19 @@ import { useResorts } from '../hooks/useResorts'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorMessage from '../components/ErrorMessage'
 import AvailabilityCheckerNew from '../components/AvailabilityCheckerNew'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export default function HomePage() {
   const { resorts, loading, error, refetch } = useResorts()
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
+
+  // Force video play on mobile
+  useEffect(() => {
+    const v = heroVideoRef.current
+    if (!v) return
+    v.muted = true
+    v.play().catch(() => {})
+  }, [resorts])
 
   // Scroll animation setup
   useEffect(() => {
@@ -81,13 +90,16 @@ export default function HomePage() {
       <section className="relative w-full h-screen">
         {/\.(mp4|mov|avi|webm)$/i.test(resort.image) ? (
           <video
-            src={resort.image}
+            ref={heroVideoRef}
             autoPlay
             muted
             loop
             playsInline
+            preload="auto"
             className="absolute inset-0 w-full h-full object-cover"
-          />
+          >
+            <source src={resort.image} type="video/mp4" />
+          </video>
         ) : (
           <img
             src={resort.image.replace('w=600&h=420', 'w=1600&h=900')}
@@ -96,7 +108,7 @@ export default function HomePage() {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-        <div className="relative z-10 flex flex-col items-start justify-end h-full pb-16 px-10 md:px-20 max-w-4xl">
+        <div className="relative z-10 flex flex-col items-start justify-end h-full pb-10 px-5 md:pb-16 md:px-20 max-w-4xl">
           <p className="text-xs font-montserrat tracking-widest text-white/70 mb-3 uppercase">
             {resort.category} · {resort.region}
           </p>
@@ -301,7 +313,7 @@ export default function HomePage() {
             </div>
 
             {/* Right: Narrow Image Strip - 5% Width, Barely Visible */}
-            <div className="min-h-[500px] md:min-h-[600px] overflow-hidden">
+            <div className="hidden md:block min-h-[500px] md:min-h-[600px] overflow-hidden">
               <img 
                 src={resort.spacesSectionImage2 || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=800&fit=crop&q=80'} 
                 alt={resort.name} 
@@ -411,7 +423,7 @@ export default function HomePage() {
       {/* Full-Width Landscape Image with Parallax Effect */}
       {(resort.parallaxImage) && (
         <section 
-          className="relative w-full h-[600px] md:h-[700px] bg-fixed bg-center bg-cover"
+          className="relative w-full h-[400px] md:h-[700px] bg-scroll md:bg-fixed bg-center bg-cover"
           style={{
             backgroundImage: `url(${resort.parallaxImage})`
           }}

@@ -4,12 +4,21 @@ import { useResortBySlug, useResorts } from '../hooks/useResorts'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorMessage from '../components/ErrorMessage'
 import AvailabilityCheckerNew from '../components/AvailabilityCheckerNew'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export default function ResortDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const { resort, loading, error, refetch } = useResortBySlug(slug || '')
   const { resorts: allResorts } = useResorts()
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
+
+  // Force video play on mobile
+  useEffect(() => {
+    const v = heroVideoRef.current
+    if (!v) return
+    v.muted = true
+    v.play().catch(() => {})
+  }, [resort])
 
   // Scroll animation setup
   useEffect(() => {
@@ -78,13 +87,16 @@ export default function ResortDetailPage() {
       <section className="relative w-full h-screen">
         {/\.(mp4|mov|avi|webm)$/i.test(resort.image) ? (
           <video
-            src={resort.image}
+            ref={heroVideoRef}
             autoPlay
             muted
             loop
             playsInline
+            preload="auto"
             className="absolute inset-0 w-full h-full object-cover"
-          />
+          >
+            <source src={resort.image} type="video/mp4" />
+          </video>
         ) : (
           <img
             src={resort.image.replace('w=600&h=420', 'w=1600&h=900')}
@@ -93,7 +105,7 @@ export default function ResortDetailPage() {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-        <div className="relative z-10 flex flex-col items-start justify-end h-full pb-16 px-10 md:px-20 max-w-4xl">
+        <div className="relative z-10 flex flex-col items-start justify-end h-full pb-10 px-5 md:pb-16 md:px-20 max-w-4xl">
           <p className="text-xs tracking-widest text-white/70 mb-3 uppercase">
             {resort.category} · {resort.region}
           </p>

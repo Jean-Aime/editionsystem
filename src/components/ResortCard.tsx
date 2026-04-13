@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
+import { useRef, useEffect } from 'react'
 
 interface ResortCardProps {
   image: string
@@ -11,19 +12,31 @@ interface ResortCardProps {
 }
 
 export default function ResortCard({ image, category, name, location, description, slug = '#' }: ResortCardProps) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    v.muted = true
+    v.play().catch(() => {})
+  }, [image])
+
   return (
     <div className="group flex flex-col">
       {/* Image/Video container with zoom + overlay on hover */}
       <div className="overflow-hidden mb-4 relative">
         {/\.(mp4|mov|avi|webm)$/i.test(image) ? (
           <video
-            src={image}
+            ref={videoRef}
             autoPlay
             muted
             loop
             playsInline
+            preload="auto"
             className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700"
-          />
+          >
+            <source src={image} type="video/mp4" />
+          </video>
         ) : (
           <img
             src={image}
