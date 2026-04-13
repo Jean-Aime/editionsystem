@@ -119,7 +119,7 @@ const startServer = (port: number | string) => {
 ║                                                           ║
 ║   Server running on: http://localhost:${port}              ║
 ║   Environment: ${process.env.NODE_ENV || 'development'}                      ║
-║   Database: MySQL (Prisma ORM)                           ║
+║   Database: PostgreSQL (Prisma ORM)                      ║
 ║                                                           ║
 ║   API Endpoints:                                         ║
 ║   • GET  /api/health                                     ║
