@@ -7,6 +7,8 @@ import {
   updateBookingStatus,
   getAllBookings,
   createGuestBooking,
+  getBookingConfirmation,
+  deleteBooking,
 } from '../controllers/bookingController';
 import { authenticate, authorize } from '../middleware/auth';
 
@@ -15,6 +17,7 @@ const router = Router();
 // Public routes
 router.get('/availability', checkAvailability);
 router.post('/guest', createGuestBooking);
+router.get('/:id/confirmation', getBookingConfirmation);
 
 // Guest routes
 router.get('/my-bookings', authenticate, getMyBookings);
@@ -26,5 +29,6 @@ router.patch('/:id/status', authenticate, authorize('ADMIN', 'SUPER_ADMIN', 'MAN
 
 // Specific booking by ID - MUST come last
 router.get('/:id', authenticate, getBookingById);
+router.delete('/:id', authenticate, authorize('ADMIN', 'SUPER_ADMIN', 'MANAGER'), deleteBooking);
 
 export default router;

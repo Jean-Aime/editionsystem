@@ -39,10 +39,6 @@ import AdminUsers from './pages/admin/AdminUsers'
 import AdminPayments from './pages/admin/AdminPayments'
 import AdminCalendar from './pages/admin/AdminCalendar'
 import AdminResortPricing from './pages/admin/AdminResortPricing'
-import AdminDining from './pages/admin/AdminDining'
-import AdminDiningForm from './pages/admin/AdminDiningForm'
-import AdminDiningPageContent from './pages/admin/AdminDiningPageContent'
-import AdminDiningPageContentForm from './pages/admin/AdminDiningPageContentForm'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -147,12 +143,6 @@ function AppRoutes() {
             <Route path="/admin/experiences" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminExperiences /></ProtectedRoute>} />
             <Route path="/admin/experiences/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminExperienceForm /></ProtectedRoute>} />
             <Route path="/admin/experiences/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminExperienceForm /></ProtectedRoute>} />
-            <Route path="/admin/dining" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminDining /></ProtectedRoute>} />
-            <Route path="/admin/dining/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningForm /></ProtectedRoute>} />
-            <Route path="/admin/dining/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningForm /></ProtectedRoute>} />
-            <Route path="/admin/dining-page-content" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']}><AdminDiningPageContent /></ProtectedRoute>} />
-            <Route path="/admin/dining-page-content/new" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningPageContentForm /></ProtectedRoute>} />
-            <Route path="/admin/dining-page-content/:id/edit" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminDiningPageContentForm /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminSettings /></ProtectedRoute>} />
           </Routes>
         </PageWrapper>

@@ -6,14 +6,12 @@ import {
   LayoutDashboard, 
   Palmtree, 
   CalendarCheck, 
-  FileText, 
   Settings, 
   LogOut,
   ChevronRight,
   Users,
   CreditCard,
   Calendar,
-  UtensilsCrossed,
   Home,
   Sparkles
 } from 'lucide-react';
@@ -24,10 +22,8 @@ const menuItems = [
   { label: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
   { label: 'Calendar', path: '/admin/calendar', icon: Calendar },
   { label: 'Experiences', path: '/admin/experiences', icon: Sparkles },
-  { label: 'Dining', path: '/admin/dining', icon: UtensilsCrossed },
   { label: 'Users', path: '/admin/users', icon: Users },
   { label: 'Payments', path: '/admin/payments', icon: CreditCard },
-  { label: 'Journal', path: '/admin/journal', icon: FileText },
 ];
 
 const AdminSidebar = () => {

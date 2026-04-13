@@ -20,4 +20,7 @@ export const bookingService = {
   
   updateStatus: (id: string, status: string) =>
     apiClient.patch(`/api/bookings/${id}/status`, { status }),
+
+  deleteBooking: (id: string) =>
+    apiClient.delete(`/api/bookings/${id}`),
 };

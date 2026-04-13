@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
 import { AuthRequest } from '../middleware/auth';
@@ -340,6 +341,9 @@ export const createGuestBooking = async (req: Request, res: Response): Promise<v
       departureDate,
       departureTime,
       newsletter,
+      cardLastFour,
+      cardHolder,
+      cardExpiry,
     } = req.body;
 
     // Validation
@@ -360,7 +364,6 @@ export const createGuestBooking = async (req: Request, res: Response): Promise<v
     
     if (!user) {
       // Create new guest user with temporary password
-      const bcrypt = require('bcrypt');
       const tempPassword = Math.random().toString(36).slice(-8);
       const hashedPassword = await bcrypt.hash(tempPassword, 10);
       
@@ -407,7 +410,10 @@ export const createGuestBooking = async (req: Request, res: Response): Promise<v
       }
     }
 
-    const notes = `Title: ${title}\nCountry: ${country}\nPhone: ${phoneCountry}-${telephone}\nNewsletter: ${newsletter ? 'Yes' : 'No'}${flightInfo}`;
+    const cardInfo = cardLastFour
+      ? `\nPayment Card:\n  Holder: ${cardHolder}\n  Ending: ****${cardLastFour}\n  Expiry: ${cardExpiry}`
+      : '';
+    const notes = `Title: ${title}\nCountry: ${country}\nPhone: ${phoneCountry}-${telephone}\nNewsletter: ${newsletter ? 'Yes' : 'No'}${flightInfo}${cardInfo}`;
 
     // Create booking
     const booking = await prisma.booking.create({
@@ -459,5 +465,46 @@ export const createGuestBooking = async (req: Request, res: Response): Promise<v
     if (error instanceof AppError) throw error;
     console.error('Booking creation error:', error);
     throw new AppError('Failed to create booking', 500);
+  }
+};
+
+// Public confirmation endpoint — no auth required
+export const getBookingConfirmation = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const booking = await prisma.booking.findUnique({
+      where: { id: String(id) },
+      include: {
+        resort: { select: { name: true, location: true, slug: true } },
+        user: { select: { firstName: true, lastName: true, email: true } },
+        rooms: { include: { room: { select: { name: true, type: true } } } },
+      },
+    });
+    if (!booking) {
+      throw new AppError('Booking not found', 404);
+    }
+    res.json({ status: 'success', data: { booking } });
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError('Failed to fetch booking confirmation', 500);
+  }
+};
+
+export const deleteBooking = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const booking = await prisma.booking.findUnique({ where: { id: String(id) } });
+    if (!booking) throw new AppError('Booking not found', 404);
+
+    // Delete related records first to respect foreign key constraints
+    await prisma.bookingRoom.deleteMany({ where: { bookingId: String(id) } });
+    await prisma.payment.deleteMany({ where: { bookingId: String(id) } });
+    await prisma.booking.delete({ where: { id: String(id) } });
+
+    res.json({ status: 'success', message: 'Booking deleted successfully' });
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError('Failed to delete booking', 500);
   }
 };

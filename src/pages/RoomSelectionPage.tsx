@@ -418,7 +418,14 @@ const RoomSelectionPage = () => {
                         <div className="grid grid-cols-2 gap-4 mb-4">
                           <div>
                             <span className="text-[10px] font-montserrat tracking-widest uppercase text-stone-600 block mb-1">OCCUPANCY:</span>
-                            <span className="text-sm font-montserrat">Sleeps {room.maxOccupancy}</span>
+                            <div className="flex items-center gap-1 flex-wrap">
+                              {Array.from({ length: room.maxOccupancy }).map((_, i) => (
+                                <span key={i} className={`text-base ${i < adults ? 'text-stone-900' : 'text-stone-300'}`} title={i < adults ? 'Selected guest' : 'Available slot'}>👤</span>
+                              ))}
+                            </div>
+                            <span className="text-[10px] font-montserrat text-stone-500 mt-1 block">
+                              {adults} selected · max {room.maxOccupancy}
+                            </span>
                           </div>
                           <div>
                             <span className="text-[10px] font-montserrat tracking-widest uppercase text-stone-600 block mb-1">BEDDING:</span>
@@ -458,64 +465,39 @@ const RoomSelectionPage = () => {
                       {/* Pricing Section */}
                       <div className="border-t border-stone-200 pt-6">
                         <div className="bg-white p-4 border border-stone-200">
-                          {/* Show both prices ONLY when user searched with 1 adult */}
-                          {adults === 1 && room.maxAdults === 2 && room.singleOccupancyPrice ? (
-                            <div className="space-y-4">
-                              <div className="grid grid-cols-2 gap-4">
-                                <div className="border border-stone-200 p-3">
-                                  <span className="text-[9px] font-montserrat tracking-widest uppercase text-stone-600 block mb-1">
-                                    SINGLE OCCUPANCY
-                                  </span>
-                                  <span className="text-xl font-montserrat font-bold block">
-                                    USD {room.singleOccupancyPrice.toLocaleString()}
-                                  </span>
-                                  <p className="text-[8px] font-montserrat text-stone-500 mt-1">
-                                    Per night (1 adult)
-                                  </p>
-                                </div>
-                                <div className="border border-stone-200 p-3">
-                                  <span className="text-[9px] font-montserrat tracking-widest uppercase text-stone-600 block mb-1">
-                                    DOUBLE OCCUPANCY
-                                  </span>
-                                  <span className="text-xl font-montserrat font-bold block">
-                                    USD {room.basePrice.toLocaleString()}
-                                  </span>
-                                  <p className="text-[8px] font-montserrat text-stone-500 mt-1">
-                                    Per night (2 adults)
-                                  </p>
-                                </div>
-                              </div>
-                              <p className="text-[9px] font-montserrat text-stone-500 text-center">
-                                Taxes and fees not included
-                              </p>
-                              <button
-                                onClick={() => handleBookRoom(room.id)}
-                                className="w-full bg-stone-900 text-white px-8 py-3 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-colors"
-                              >
-                                BOOK
-                              </button>
-                            </div>
-                          ) : (
+                          <div className="space-y-4">
                             <div className="flex items-end justify-between">
                               <div>
                                 <span className="text-[9px] font-montserrat tracking-widest uppercase text-stone-600 block mb-1">
                                   PRICE PER NIGHT
                                 </span>
                                 <span className="text-2xl font-montserrat font-bold">
-                                  USD {(room.basePrice || room.pricing?.averagePerNight || room.pricing?.pricePerNight || 0).toLocaleString()}
+                                  USD {Math.round(room.pricing?.averagePerNight || room.pricing?.pricePerNight || room.basePrice || 0).toLocaleString()}
                                 </span>
                                 <p className="text-[9px] font-montserrat text-stone-500 mt-1">
-                                  Taxes and fees not included
+                                  For {adults} adult{adults > 1 ? 's' : ''} · excl. taxes
                                 </p>
                               </div>
-                              <button
-                                onClick={() => handleBookRoom(room.id)}
-                                className="bg-stone-900 text-white px-8 py-3 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-colors"
-                              >
-                                BOOK
-                              </button>
+                              <div className="text-right">
+                                <p className="text-[9px] font-montserrat tracking-widest uppercase text-stone-400 mb-1">{room.pricing?.numberOfNights} night{room.pricing?.numberOfNights !== 1 ? 's' : ''} total</p>
+                                <p className="text-base font-montserrat font-bold text-stone-900">
+                                  USD {Math.round(room.pricing?.total || 0).toLocaleString()}
+                                </p>
+                                <p className="text-[9px] font-montserrat text-stone-400">incl. taxes</p>
+                              </div>
                             </div>
-                          )}
+                            {adults === 1 && room.singleOccupancyPrice && room.basePrice && (
+                              <p className="text-[9px] font-montserrat text-stone-500 bg-stone-50 px-3 py-2">
+                                Single occupancy rate applied. Double occupancy from USD {Math.round(room.basePrice).toLocaleString()}/night.
+                              </p>
+                            )}
+                            <button
+                              onClick={() => handleBookRoom(room.id)}
+                              className="w-full bg-stone-900 text-white px-8 py-3 text-[10px] font-montserrat tracking-widest uppercase hover:bg-stone-800 transition-colors"
+                            >
+                              BOOK — USD {Math.round(room.pricing?.total || 0).toLocaleString()}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
