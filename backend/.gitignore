@@ -31,5 +31,5 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
-# Prisma
-prisma/migrations/
+# Prisma - migrations ARE tracked so Render can run prisma migrate deploy
+# prisma/migrations/
