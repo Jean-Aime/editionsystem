@@ -166,6 +166,42 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
   }
 };
 
+export const changePassword = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.userId;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      res.status(400).json({ status: 'error', message: 'Current and new password are required' });
+      return;
+    }
+    if (newPassword.length < 6) {
+      res.status(400).json({ status: 'error', message: 'New password must be at least 6 characters' });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new AppError('User not found', 404);
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      res.status(400).json({ status: 'error', message: 'Current password is incorrect' });
+      return;
+    }
+
+    const hashed = await bcrypt.hash(newPassword, 12);
+    await prisma.user.update({ where: { id: userId }, data: { password: hashed } });
+
+    res.json({ status: 'success', message: 'Password changed successfully' });
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ status: 'error', message: error.message });
+      return;
+    }
+    res.status(500).json({ status: 'error', message: 'Failed to change password' });
+  }
+};
+
 export const updateProfile = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.userId;
