@@ -101,11 +101,11 @@ export default function Navbar() {
               to="/"
               className="flex-shrink-0"
             >
-              <span
-                className={`font-cormorant text-xl md:text-2xl lg:text-3xl font-medium tracking-[0.1em] ${textColor} transition-colors duration-500`}
-              >
-                Mpho Editions
-              </span>
+              <img
+                src={transparent ? '/images/logo-light.png' : '/images/logo-dark.png'}
+                alt="Mpho Editions"
+                className="h-8 md:h-10 w-auto object-contain transition-all duration-500"
+              />
             </Link>
 
             {/* Right: Search & Book */}
@@ -189,7 +189,7 @@ export default function Navbar() {
             className="fixed inset-0 bg-stone-950 z-[60] flex flex-col"
           >
             <div className="flex items-center justify-between p-6">
-              <span className="font-cormorant text-xl text-white tracking-widest">Mpho Editions</span>
+              <img src="/images/logo-light.png" alt="Mpho Editions" className="h-8 w-auto object-contain" />
               <button
                 onClick={() => setMenuOpen(false)}
                 className="text-white hover:opacity-60 transition-opacity p-2"
