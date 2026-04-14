@@ -103,7 +103,7 @@ const mediaFileFilter = (req: any, file: any, cb: any) => {
 export const uploadToCloudinary = multer({
   storage: imageStorage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit for images
+    fileSize: 20 * 1024 * 1024, // 20MB limit for images
   },
   fileFilter: imageFileFilter,
 });
@@ -112,7 +112,7 @@ export const uploadToCloudinary = multer({
 export const uploadMedia = multer({
   storage: mediaStorage,
   limits: {
-    fileSize: 50 * 1024 * 1024, // 50MB limit for videos
+    fileSize: 200 * 1024 * 1024, // 200MB limit for media/videos
   },
   fileFilter: mediaFileFilter,
 });

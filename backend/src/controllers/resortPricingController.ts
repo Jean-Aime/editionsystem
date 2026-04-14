@@ -38,15 +38,15 @@ export const setResortPricing = async (req: Request, res: Response): Promise<voi
 
     console.log(`🏨 Found ${rooms.length} active rooms in resort`);
 
-    // Generate all dates in range
-    const startDateObj = new Date(startDate);
-    const endDateObj = new Date(endDate);
+    // Generate all dates in range — always use UTC midnight to avoid timezone shifts
+    const startDateObj = new Date(startDate + 'T00:00:00.000Z');
+    const endDateObj = new Date(endDate + 'T00:00:00.000Z');
     const dates: Date[] = [];
-    const currentDate = new Date(startDate);
+    const currentDate = new Date(startDate + 'T00:00:00.000Z');
 
     while (currentDate <= endDateObj) {
       dates.push(new Date(currentDate));
-      currentDate.setDate(currentDate.getDate() + 1);
+      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
     }
 
     console.log(`📅 Setting prices for ${dates.length} days`);
@@ -57,10 +57,14 @@ export const setResortPricing = async (req: Request, res: Response): Promise<voi
 
     for (const room of rooms) {
       for (const date of dates) {
+        // Match on date range (± 1 hour) to handle any stale timezone offsets
+        const dateStart = new Date(date.getTime() - 3600 * 1000);
+        const dateEnd = new Date(date.getTime() + 3600 * 1000);
+
         const existing = await prisma.roomPricing.findFirst({
           where: {
             roomId: room.id,
-            date: date
+            date: { gte: dateStart, lte: dateEnd }
           }
         });
 
@@ -68,7 +72,8 @@ export const setResortPricing = async (req: Request, res: Response): Promise<voi
           await prisma.roomPricing.update({
             where: { id: existing.id },
             data: {
-              singleOccupancy: price * 0.8, // 80% for single occupancy
+              date: date,
+              singleOccupancy: price * 0.8,
               doubleOccupancy: price,
               isAvailable: true,
               isBlocked: false
@@ -172,8 +177,9 @@ export const getResortPricingCalendar = async (req: Request, res: Response): Pro
     console.log(`🏨 Fetching pricing for ${allRoomIds.length} rooms in resort`);
     console.log(`   Room IDs:`, allRoomIds);
     
-    const startDateObj = new Date(startDate as string);
-    const endDateObj = new Date(endDate as string);
+    // Always use UTC midnight for consistent date handling across timezones
+    const startDateObj = new Date((startDate as string) + 'T00:00:00.000Z');
+    const endDateObj = new Date((endDate as string) + 'T23:59:59.999Z');
     console.log(`📅 Date range: ${startDateObj.toISOString()} to ${endDateObj.toISOString()}`);
     
     const pricing = await prisma.roomPricing.findMany({
@@ -201,14 +207,19 @@ export const getResortPricingCalendar = async (req: Request, res: Response): Pro
 
     // Build calendar with all dates in range
     const calendar = [];
-    const currentDate = new Date(startDate as string);
+    const currentDate = new Date((startDate as string) + 'T00:00:00.000Z');
 
     while (currentDate <= endDateObj) {
       const dateStr = currentDate.toISOString().split('T')[0];
       
-      // Find ALL pricing records for this date (from all rooms)
+      // Find ALL pricing records for this date — normalize to UTC date string
       const dayPricings = pricing.filter(p => {
-        const pricingDate = new Date(p.date).toISOString().split('T')[0];
+        const d = new Date(p.date);
+        // Round to nearest UTC day: if time is >= 12:00 UTC treat as next day
+        const normalized = d.getUTCHours() >= 12
+          ? new Date(d.getTime() + 12 * 3600 * 1000)
+          : d;
+        const pricingDate = normalized.toISOString().split('T')[0];
         return pricingDate === dateStr;
       });
 
@@ -244,7 +255,7 @@ export const getResortPricingCalendar = async (req: Request, res: Response): Pro
         });
       }
 
-      currentDate.setDate(currentDate.getDate() + 1);
+      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
     }
 
     res.json({

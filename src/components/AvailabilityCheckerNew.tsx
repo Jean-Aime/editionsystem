@@ -73,13 +73,13 @@ const AvailabilityCheckerNew = ({
   const fetchPricingData = async () => {
     setLoading(true);
     try {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const futureDate = new Date(today);
-      futureDate.setDate(today.getDate() + 365); // Fetch 1 year of pricing
-
-      const startDateStr = today.toISOString().split('T')[0];
-      const endDateStr = futureDate.toISOString().split('T')[0];
+      // Use UTC date parts to avoid timezone offset shifting the date
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const nowUtc = new Date();
+      const startDateStr = `${nowUtc.getUTCFullYear()}-${pad(nowUtc.getUTCMonth() + 1)}-${pad(nowUtc.getUTCDate())}`;
+      const futureUtc = new Date(nowUtc);
+      futureUtc.setUTCDate(futureUtc.getUTCDate() + 365);
+      const endDateStr = `${futureUtc.getUTCFullYear()}-${pad(futureUtc.getUTCMonth() + 1)}-${pad(futureUtc.getUTCDate())}`;
       
       console.log('🔄 NEW SYSTEM: Fetching resort pricing...');
       console.log('   Resort ID:', resortId);
@@ -147,12 +147,13 @@ const AvailabilityCheckerNew = ({
 
   const generateFallbackPricing = () => {
     const mockPricing: Record<string, RoomPricing> = {};
+    const pad = (n: number) => String(n).padStart(2, '0');
     const today = new Date();
     
     for (let i = 0; i < 90; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       
       mockPricing[dateStr] = {
         date: dateStr,
@@ -166,9 +167,13 @@ const AvailabilityCheckerNew = ({
     setPricingData(mockPricing);
   };
 
+  // Helper: build YYYY-MM-DD from local date parts (avoids UTC shift in toISOString)
+  const toLocalDateStr = (y: number, m: number, d: number) =>
+    `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
   const handleDateClick = (day: number, month: number, year: number) => {
     const clickedDate = new Date(year, month - 1, day);
-    const dateStr = clickedDate.toISOString().split('T')[0];
+    const dateStr = toLocalDateStr(year, month, day);
     const pricing = pricingData[dateStr];
     
     // Don't allow selecting blocked dates
@@ -184,8 +189,8 @@ const AvailabilityCheckerNew = ({
       
       // Call onDateChange callback if in modal mode
       if (showInModal && onDateChange) {
-        const checkInStr = startDate.toISOString().split('T')[0];
-        const checkOutStr = clickedDate.toISOString().split('T')[0];
+        const checkInStr = toLocalDateStr(startDate.getFullYear(), startDate.getMonth() + 1, startDate.getDate());
+        const checkOutStr = toLocalDateStr(clickedDate.getFullYear(), clickedDate.getMonth() + 1, clickedDate.getDate());
         onDateChange(checkInStr, checkOutStr, adults, children);
       }
       
@@ -220,14 +225,16 @@ const AvailabilityCheckerNew = ({
 
   const handleCheckAvailability = () => {
     if (startDate && endDate) {
-      navigate(`/resorts/${slug}/book?checkIn=${startDate.toISOString().split('T')[0]}&checkOut=${endDate.toISOString().split('T')[0]}&adults=${adults}&children=${children}&resortId=${resortId}`);
+      const checkIn = toLocalDateStr(startDate.getFullYear(), startDate.getMonth() + 1, startDate.getDate());
+      const checkOut = toLocalDateStr(endDate.getFullYear(), endDate.getMonth() + 1, endDate.getDate());
+      navigate(`/resorts/${slug}/book?checkIn=${checkIn}&checkOut=${checkOut}&adults=${adults}&children=${children}&resortId=${resortId}`);
     } else {
       setIsCalendarOpen(true);
     }
   };
 
   const getPriceForDate = (d: number, m: number, y: number): number => {
-    const dateStr = new Date(y, m - 1, d).toISOString().split('T')[0];
+    const dateStr = toLocalDateStr(y, m, d);
     const pricing = pricingData[dateStr];
     
     if (!pricing) {
@@ -248,7 +255,7 @@ const AvailabilityCheckerNew = ({
   };
 
   const isDateBlocked = (d: number, m: number, y: number): boolean => {
-    const dateStr = new Date(y, m - 1, d).toISOString().split('T')[0];
+    const dateStr = toLocalDateStr(y, m, d);
     const pricing = pricingData[dateStr];
     return pricing ? pricing.isBlocked : false;
   };

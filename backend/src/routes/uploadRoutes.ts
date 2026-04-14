@@ -1,7 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { uploadImage, uploadMultipleImages, uploadMediaFile } from '../controllers/uploadController';
 import { uploadResortImage, uploadMultipleImages as uploadMiddleware } from '../middleware/upload';
-import { uploadMedia } from '../config/cloudinary';
+import { uploadMedia, isCloudinaryConfigured } from '../config/cloudinary';
 import { authenticate, authorize, AuthRequest } from '../middleware/auth';
 
 const router = express.Router();
@@ -95,5 +95,15 @@ router.post(
   },
   uploadMediaFile
 );
+
+// Status check - verify Cloudinary is configured (no auth needed for debugging)
+router.get('/status', (_req, res) => {
+  res.json({
+    cloudinaryConfigured: isCloudinaryConfigured,
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || 'NOT SET',
+    apiKeySet: !!process.env.CLOUDINARY_API_KEY,
+    apiSecretSet: !!process.env.CLOUDINARY_API_SECRET,
+  });
+});
 
 export default router;
