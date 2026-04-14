@@ -75,11 +75,13 @@ const BookingHeader = () => {
             {/* Center — Logo */}
             <Link
               to="/"
-              className={`absolute left-1/2 -translate-x-1/2 ${opaque ? 'text-stone-900' : 'text-white'} transition-colors`}
+              className="absolute left-1/2 -translate-x-1/2"
             >
-              <span className="font-cormorant text-xl md:text-2xl font-light tracking-wider whitespace-nowrap">
-                MPHO EDITION
-              </span>
+              <img
+                src={opaque ? '/images/logo-dark-clean.svg' : '/images/logo-light-clean.svg'}
+                alt="Mpho Editions"
+                className="h-9 md:h-11 w-auto object-contain transition-all duration-300"
+              />
             </Link>
 
             {/* Right — Book button */}
@@ -111,7 +113,7 @@ const BookingHeader = () => {
           >
             {/* Top bar */}
             <div className="flex items-center justify-between px-8 py-6">
-              <span className="font-cormorant text-xl text-white tracking-widest">Mpho Editions</span>
+              <img src="/images/logo-light-clean.svg" alt="Mpho Editions" className="h-9 w-auto object-contain" />
               <button
                 onClick={() => setMenuOpen(false)}
                 className="text-white hover:opacity-60 transition-opacity p-2"
