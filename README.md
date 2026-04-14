@@ -1,331 +1,205 @@
-# 🏨 Edition Hotel Management System
+# Mpho Editions — Luxury Resort Management System
 
-> A complete, production-grade hotel management platform with React frontend and Express.js backend.
+> A full-stack hotel and resort management platform powering [mpho-editions.com](https://mpho-editions.com). Built with React, Node.js, PostgreSQL, and deployed on Namecheap + Render.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
-[![Express](https://img.shields.io/badge/Express.js-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
-[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Stripe](https://img.shields.io/badge/Stripe-008CDD?style=flat&logo=stripe&logoColor=white)](https://stripe.com/)
+[![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=flat&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
 
 ---
 
-## 🎯 What Is This?
+## Overview
 
-A **full-stack hotel management system** with:
-
-✅ **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS  
-✅ **Backend:** Express.js + TypeScript + Prisma ORM  
-✅ **Database:** MySQL with 15+ interconnected tables  
-✅ **Authentication:** JWT with role-based access control  
-✅ **Payments:** Stripe integration  
-✅ **Features:** Booking engine, guest management, operations tools  
+Mpho Editions is a luxury resort management system with a public-facing website and a full admin dashboard. It supports resort listings, room management, dynamic pricing calendars, bookings, image uploads, and rich content management for dining, experiences, and accommodation pages.
 
 ---
 
-## 🚀 Quick Start
+## Tech Stack
 
-### Prerequisites
-- Node.js 18+
-- MySQL (XAMPP or standalone)
-- npm or pnpm
-
-### Installation
-
-**Option 1: Automated Startup (Recommended)**
-```bash
-# Double-click this file to start everything:
-start-system.bat
-```
-This will automatically:
-- ✅ Check MySQL is running
-- ✅ Start backend server
-- ✅ Start frontend server
-- ✅ Open browser to application
-
-**Option 2: Manual Setup**
-```bash
-# 1. Install backend dependencies
-cd backend
-npm install
-
-# 2. Setup database
-npm run prisma:generate
-npm run prisma:migrate
-npm run prisma:seed
-
-# 3. Start backend
-npm run dev
-
-# 4. In new terminal, start frontend
-cd ..
-npm install
-npm run dev
-```
-
-### Access
-- **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:5000
-- **Prisma Studio:** http://localhost:5555 (run `npm run prisma:studio`)
-
-### Default Credentials
-- **Admin:** admin@editionsystem.com / admin123
-- **Guest:** guest@example.com / guest123
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS, Framer Motion |
+| **Backend** | Node.js, Express.js, TypeScript |
+| **Database** | PostgreSQL (hosted on Render) |
+| **ORM** | Prisma |
+| **Image Storage** | Cloudinary |
+| **Authentication** | JWT (JSON Web Tokens) |
+| **Frontend Hosting** | Namecheap cPanel |
+| **Backend Hosting** | Render |
 
 ---
 
-## 📚 Documentation
+## Features
 
-| Document | Description |
-|----------|-------------|
-| **[SETUP_GUIDE.md](SETUP_GUIDE.md)** | Complete setup instructions |
-| **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** | Fix connection issues |
-| **[CALENDAR_MANAGEMENT.md](CALENDAR_MANAGEMENT.md)** | Calendar & pricing guide |
-| **[ARCHITECTURE.md](ARCHITECTURE.md)** | System architecture overview |
-| **[IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)** | What was built |
-| **[backend/README.md](backend/README.md)** | Backend documentation |
-| **[backend/API_TESTS.http](backend/API_TESTS.http)** | API testing examples |
+### Public Website
+- **Homepage** — Hero video, resort showcase, experiences, dining highlights
+- **Resort Pages** — Detailed resort pages with galleries, pricing calendar, and booking
+- **Availability Calendar** — Dynamic pricing calendar with admin-set prices per date range
+- **Booking Flow** — Multi-step room selection and booking process
+- **Dining & Accommodation** — Content-managed pages per resort
+- **Experiences** — Curated experiences with rich media
+- **Responsive Design** — Fully optimised for mobile, tablet, and desktop
+
+### Admin Dashboard
+- **Resort Management** — Create, edit, and delete resorts with image/video uploads
+- **Room Management** — Manage rooms with galleries, pricing, and availability
+- **Calendar Pricing** — Set custom prices per resort for any date range
+- **Content Management** — Manage dining, accommodation, and experience pages
+- **Booking Management** — View and manage all guest bookings
+- **User Management** — Admin and Super Admin role management
+- **Dashboard Analytics** — Overview of bookings, revenue, and occupancy
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 editionsystem/
-├── backend/              # Express.js API
+├── src/                        # Frontend source (React + TypeScript)
+│   ├── components/             # Shared UI components (Navbar, Footer, Calendar...)
+│   ├── pages/                  # Route pages (Home, Resort, Admin, Booking...)
+│   │   └── admin/              # Admin dashboard pages
+│   └── services/               # API service layer
+├── backend/                    # Backend source (Express + TypeScript)
 │   ├── src/
-│   │   ├── config/      # Database, JWT config
-│   │   ├── controllers/ # Request handlers
-│   │   ├── middleware/  # Auth, error handling
-│   │   ├── routes/      # API routes
-│   │   └── server.ts    # Entry point
-│   ├── prisma/
-│   │   ├── schema.prisma # Database schema
-│   │   └── seed.ts       # Sample data
-│   └── package.json
-├── src/                 # React frontend
-│   ├── components/      # UI components
-│   ├── pages/           # Page components
-│   ├── data/            # Static data
-│   └── App.tsx
-└── package.json
+│   │   ├── controllers/        # Route handlers
+│   │   ├── routes/             # Express route definitions
+│   │   ├── middleware/         # Auth, error handling, upload middleware
+│   │   └── config/             # Database, Cloudinary configuration
+│   └── prisma/
+│       ├── schema.prisma       # Database schema
+│       └── migrations/         # Prisma migration history
+├── public/                     # Static assets (logos, images)
+├── docs/                       # Project documentation
+├── dist/                       # Built frontend (generated — upload to Namecheap)
+├── .env                        # Frontend environment variables
+├── .htaccess                   # Namecheap SPA routing config
+└── render.yaml                 # Render deployment config
 ```
 
 ---
 
-## 🔐 Features
+## Getting Started
 
-### Core Features
-- ✅ User authentication & authorization (JWT)
-- ✅ Role-based access control (7 roles)
-- ✅ Multi-property management
-- ✅ Real-time room availability
-- ✅ Booking engine with conflict prevention
-- ✅ Calendar management (block dates, custom pricing)
-- ✅ Beautiful user booking flow with dual-month calendar
-- ✅ Stripe payment processing
-- ✅ Guest profiles & loyalty program
-- ✅ Staff management
-- ✅ Housekeeping operations
-- ✅ Maintenance tracking
-- ✅ Review & rating system
-- ✅ Content management (blog/journal)
-- ✅ Promotions & offers
-- ✅ Automatic server connection monitoring
+### Prerequisites
+- Node.js 18+
+- PostgreSQL database
+- Cloudinary account
 
-### Admin Dashboard
-- ✅ Booking management
-- ✅ Resort management
-- ✅ User management
-- ✅ Payment tracking
-- ✅ Calendar management (block dates, set pricing)
-- ✅ Operations overview
+### 1. Clone the repository
 
----
-
-## 📡 API Endpoints
-
-### Authentication
-```
-POST /api/auth/register
-POST /api/auth/login
-GET  /api/auth/profile
-PUT  /api/auth/profile
-```
-
-### Resorts
-```
-GET    /api/resorts
-GET    /api/resorts/:slug
-POST   /api/resorts (admin)
-PUT    /api/resorts/:id (admin)
-DELETE /api/resorts/:id (admin)
-```
-
-### Bookings
-```
-GET   /api/bookings/availability
-POST  /api/bookings
-GET   /api/bookings/my-bookings
-GET   /api/bookings/:id
-PATCH /api/bookings/:id/status (admin)
-```
-
-### Payments
-```
-POST /api/payments/create-intent
-POST /api/payments/confirm
-GET  /api/payments/booking/:bookingId
-POST /api/payments/:paymentId/refund (admin)
-```
-
-### Calendar Management
-```
-POST   /api/calendar/block (admin)
-GET    /api/calendar/blocks/:roomId (admin)
-DELETE /api/calendar/block/:id (admin)
-POST   /api/calendar/price (admin)
-GET    /api/calendar/prices/:roomId (admin)
-DELETE /api/calendar/price/:id (admin)
-GET    /api/calendar/availability (public)
-```
-
----
-
-## 🗄️ Database Schema
-
-**17+ Tables:**
-- User Management: users, guest_profiles, staff_profiles
-- Properties: resorts, rooms, dining, experiences
-- Bookings: bookings, booking_rooms, payments, charges
-- Operations: housekeeping_tasks, maintenance_requests
-- Content: reviews, articles, offers
-- Calendar: room_availability, room_pricing
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-- React 19
-- TypeScript
-- Vite
-- Tailwind CSS
-- Framer Motion
-- React Router
-
-### Backend
-- Node.js
-- Express.js
-- TypeScript
-- Prisma ORM
-- JWT Authentication
-- bcryptjs
-
-### Database
-- MySQL 8.0+
-
-### External Services
-- Stripe (Payments)
-- SendGrid (Email) - Optional
-- Twilio (SMS) - Optional
-
----
-
-## 🧪 Testing
-
-### Test API Health
 ```bash
-curl http://localhost:5000/api/health
+git clone https://github.com/Jean-Aime/editionsystem.git
+cd editionsystem
 ```
 
-### Test Login
+### 2. Install frontend dependencies
+
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@editionsystem.com","password":"admin123"}'
+npm install
 ```
 
-### View Database
-```bash
-cd backend
-npm run prisma:studio
-```
+### 3. Install backend dependencies
 
----
-
-## 📊 System Status
-
-- ✅ Backend: 100% Complete
-- ✅ Database: 100% Complete
-- ✅ Authentication: 100% Complete
-- ✅ API Endpoints: 100% Complete
-- ✅ User Booking Flow: 100% Complete
-- ✅ Admin Calendar Management: 100% Complete
-- ✅ Connection Monitoring: 100% Complete
-- ⏳ Payment Integration: 50% (Stripe setup needed)
-
-**Overall: 95% Complete**
-
----
-
-## 🎯 Next Steps
-
-1. ✅ Backend setup complete
-2. ⏳ Connect frontend to backend API
-3. ⏳ Configure Stripe payment keys
-4. ⏳ Set up email notifications (optional)
-5. ⏳ Deploy to production
-
----
-
-## 🐛 Troubleshooting
-
-**Cannot connect to server:**
-```bash
-# Run automated check:
-check-backend.bat
-
-# Or start everything:
-start-system.bat
-```
-
-**Backend won't start:**
 ```bash
 cd backend
 npm install
-npm run prisma:generate
 ```
 
-**Database error:**
-- Check MySQL is running in XAMPP
-- Verify database `editionsystem` exists
-- Check `DATABASE_URL` in `backend/.env`
+### 4. Configure environment variables
 
-**Port already in use:**
-- Change `PORT` in `backend/.env`
+**Frontend** — create `.env` in the root:
+```env
+VITE_API_URL=http://localhost:5000
+```
 
-**For detailed troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)**
+**Backend** — create `backend/.env`:
+```env
+DATABASE_URL=postgresql://user:password@host/dbname
+JWT_SECRET=your_jwt_secret
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+NODE_ENV=development
+PORT=5000
+```
+
+### 5. Set up the database
+
+```bash
+cd backend
+npx prisma migrate deploy
+npx prisma generate
+```
+
+### 6. Start development servers
+
+**Backend:**
+```bash
+cd backend
+npm run dev
+```
+
+**Frontend** (in a new terminal):
+```bash
+npm run dev
+```
+
+Frontend runs at `http://localhost:5173` · Backend runs at `http://localhost:5000`
 
 ---
 
-## 📄 License
+## Deployment
 
-MIT
+### Backend → Render
+1. Push to GitHub — Render auto-deploys from `main` branch
+2. Set all environment variables in Render Dashboard → Environment
+3. Build command: `npm run build`
+4. Start command: `npm start`
 
----
-
-## 🤝 Contributing
-
-This is a private project. For questions or issues, contact the development team.
-
----
-
-## 📞 Support
-
-For detailed setup instructions, see **[SETUP_GUIDE.md](SETUP_GUIDE.md)**
+### Frontend → Namecheap cPanel
+1. Build the frontend: `npm run build`
+2. Upload the contents of `dist/` to `public_html` via File Manager or FTP
+3. The `.htaccess` file handles SPA client-side routing
 
 ---
 
-**Built with ❤️ using modern web technologies**
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Server health check |
+| `POST` | `/api/auth/login` | Admin login |
+| `GET` | `/api/resorts` | List all resorts |
+| `GET` | `/api/resorts/:slug` | Get resort by slug |
+| `GET` | `/api/resort-pricing/:id/calendar` | Public pricing calendar |
+| `POST` | `/api/resort-pricing/set` | Set resort pricing (Admin) |
+| `GET` | `/api/rooms` | List rooms |
+| `POST` | `/api/upload/image` | Upload image to Cloudinary |
+| `GET` | `/api/bookings` | List bookings (Admin) |
+| `POST` | `/api/bookings` | Create booking |
+| `GET` | `/api/dashboard/stats` | Dashboard statistics |
+
+---
+
+## Environment Variables Reference
+
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | ✅ | PostgreSQL connection string |
+| `JWT_SECRET` | ✅ | Secret key for JWT signing |
+| `CLOUDINARY_CLOUD_NAME` | ✅ | Cloudinary account cloud name |
+| `CLOUDINARY_API_KEY` | ✅ | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | ✅ | Cloudinary API secret |
+| `NODE_ENV` | ✅ | `development` or `production` |
+| `PORT` | ❌ | Server port (default: 5000) |
+| `FRONTEND_URL` | ❌ | Allowed CORS origin |
+
+---
+
+## License
+
+Private project — all rights reserved © Mpho Editions.
