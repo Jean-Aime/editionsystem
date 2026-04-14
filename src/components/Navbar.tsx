@@ -102,9 +102,9 @@ export default function Navbar() {
               className="flex-shrink-0"
             >
               <img
-                src={transparent ? '/images/logo-light.png' : '/images/logo-dark.png'}
+                src={transparent ? '/images/logo-light-clean.svg' : '/images/logo-dark-clean.svg'}
                 alt="Mpho Editions"
-                className="h-8 md:h-10 w-auto object-contain transition-all duration-500"
+                className="h-9 md:h-11 w-auto object-contain transition-all duration-500"
               />
             </Link>
 
@@ -189,7 +189,7 @@ export default function Navbar() {
             className="fixed inset-0 bg-stone-950 z-[60] flex flex-col"
           >
             <div className="flex items-center justify-between p-6">
-              <img src="/images/logo-light.png" alt="Mpho Editions" className="h-8 w-auto object-contain" />
+              <img src="/images/logo-light-clean.svg" alt="Mpho Editions" className="h-9 w-auto object-contain" />
               <button
                 onClick={() => setMenuOpen(false)}
                 className="text-white hover:opacity-60 transition-opacity p-2"
