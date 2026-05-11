@@ -1,10 +1,19 @@
 import { PrismaClient } from '@prisma/client';
 
-// Enhanced Prisma Client with connection pooling and error handling
-const prisma = new PrismaClient({
+// Singleton pattern to prevent multiple Prisma instances
+const globalForPrisma = global as unknown as { prisma: PrismaClient };
+
+const prisma = globalForPrisma.prisma || new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   errorFormat: 'pretty',
+  datasources: {
+    db: {
+      url: process.env.DATABASE_URL,
+    },
+  },
 });
+
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 // Connection test on startup
 prisma.$connect()
@@ -13,19 +22,18 @@ prisma.$connect()
   })
   .catch((error) => {
     console.error('❌ Database connection failed:', error.message);
-    console.error('\n🔧 TROUBLESHOOTING:');
-    console.error('  1. Ensure PostgreSQL is running');
-    console.error('  2. Check DATABASE_URL in .env file');
-    console.error('  3. Verify database "editionsystem" exists');
-    console.error('  4. Check credentials: postgres:BARIHUJE@localhost:5432');
-    console.error('  5. Open pgAdmin and verify connection\n');
     process.exit(1);
   });
 
 // Graceful shutdown
-process.on('beforeExit', async () => {
+process.on('SIGINT', async () => {
   await prisma.$disconnect();
-  console.log('\n👋 Database connection closed');
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
 });
 
 export default prisma;
