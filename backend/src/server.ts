@@ -3,7 +3,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 import path from 'path';
-// Restart trigger
+import { isDatabaseConnected } from './config/database';
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 // Import routes
@@ -83,9 +83,14 @@ if (process.env.NODE_ENV === 'development') {
 // ============================================
 
 app.get('/api/health', (_req, res) => {
-  res.json({
-    status: 'success',
-    message: 'Edition Hotel Management System API is running',
+  const dbStatus = isDatabaseConnected();
+  const statusCode = dbStatus ? 200 : 503;
+  res.status(statusCode).json({
+    status: dbStatus ? 'success' : 'degraded',
+    message: dbStatus
+      ? 'Edition Hotel Management System API is running'
+      : 'API is running but database is unavailable',
+    database: dbStatus ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
   });
 });

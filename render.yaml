@@ -1,9 +1,21 @@
 services:
+  - type: static_site
+    name: editionsystem-frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://editionsystem.onrender.com
+    routes:
+      - type: rewrite
+        source: /**
+        destination: /index.html
+
   - type: web
     name: editionsystem-api
     runtime: node
     rootDir: backend
-    buildCommand: npm install && npm run build && npx prisma migrate deploy
+    buildCommand: npm install && npx prisma generate && npx prisma db push --accept-data-loss && npm run build
     startCommand: npm start
     envVars:
       - key: NODE_ENV
